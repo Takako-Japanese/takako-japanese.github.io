@@ -2217,7 +2217,7 @@ a.chip-link:active { transform: scale(.97); }
 /* 使い分け：隣・横・側 の詳解パーツ */
 .pos-use-key-ko { font-size: 12px; font-weight: 700; color: var(--key-ink); line-height: 1.5; word-break: keep-all; }
 .pos-minih { margin: 16px 0 7px; font-size: 13.5px; font-weight: 800; line-height: 1.5; color: var(--text); }
-.pos-minih span[lang="ko"] { font-size: 11.5px; font-weight: 700; color: var(--key-ink); margin-left: 4px; }
+.pos-minih span[lang="ko"] { font-size: 11.5px; font-weight: 700; color: var(--key-ink); margin-left: 4px; word-break: keep-all; }
 .pos-cmp-wrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
 .pos-cmp-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; line-height: 1.6; }
 .pos-cmp-table th, .pos-cmp-table td { padding: 7px 9px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); word-break: keep-all; overflow-wrap: anywhere; }
