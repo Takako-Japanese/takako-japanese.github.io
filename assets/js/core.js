@@ -128,6 +128,15 @@
       var fsBtns = FONT_SIZES.map(function (f) {
         return '<button type="button" class="font-size-btn' + (f.value === current ? ' active' : '') + '" data-font-size="' + f.value + '" aria-pressed="' + (f.value === current) + '">' + f.label + '</button>';
       }).join('');
+      /* ---- 言語切替（한국어 | 日本語）：ヘッダー右上段 ---- */
+      var I18n = window.SiteI18n;
+      var curLang = (I18n && I18n.current) ? I18n.current() : 'ja';
+      var langSwitch =
+        '<div class="lang-switch" data-no-i18n role="group" aria-label="' + (curLang === 'ko' ? '언어 전환' : '言語切替') + '">' +
+          '<button type="button" class="lang-btn' + (curLang === 'ko' ? ' active' : '') + '" data-lang="ko" lang="ko" aria-pressed="' + (curLang === 'ko' ? 'true' : 'false') + '">한국어</button>' +
+          '<span class="lang-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="lang-btn' + (curLang === 'ja' ? ' active' : '') + '" data-lang="ja" lang="ja" aria-pressed="' + (curLang === 'ja' ? 'true' : 'false') + '">日本語</button>' +
+        '</div>';
       navHost.innerHTML =
         '<div class="site-topbar">' +
           '<a class="site-brand" href="' + ROOT + 'index.html">' +
@@ -135,6 +144,7 @@
             '<span class="site-brand-text"><span class="site-name">' + esc(CONFIG.siteName) + '</span>' +
             '<span class="site-sub">韓国語話者のための日本語教材</span></span>' +
           '</a>' +
+          langSwitch +
           '<div class="font-switch" role="group" aria-label="文字サイズ">' +
             '<span class="font-switch-label">文字</span>' + fsBtns +
           '</div>' +
@@ -149,6 +159,12 @@
             x.classList.toggle('active', on);
             x.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
+        });
+      });
+      navHost.querySelectorAll('.lang-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-lang');
+          if (window.SiteI18n && window.SiteI18n.setLang) window.SiteI18n.setLang(v);
         });
       });
     }
@@ -180,6 +196,7 @@
     newsCatClass: newsCatClass,
     fmtNewsDate: fmtNewsDate,
     Progress: Progress,
-    applyFontSize: applyFontSize
+    applyFontSize: applyFontSize,
+    I18n: window.SiteI18n || null
   };
 })();
