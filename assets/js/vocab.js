@@ -107,6 +107,14 @@
   async function init() {
     var DATA = await Site.Data.portal();
     ALL_VOCAB = buildVocab(DATA);
+    // URL の ?q= は語彙帳の検索の初期値（トップの検索結果から移動したとき）
+    var params = new URLSearchParams(window.location.search);
+    var q0 = params.get('q');
+    if (q0) {
+      state.vocabQuery = q0;
+      var vs0 = el('vocab-search');
+      if (vs0) vs0.value = q0;
+    }
     UI.on('vocab-search', 'input', function (e) { state.vocabQuery = e.target.value; renderVocab(); });
     UI.on('toggle-hide-btn', 'click', function (e) {
       state.hideMeaning = !state.hideMeaning;

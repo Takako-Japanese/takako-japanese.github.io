@@ -1832,6 +1832,13 @@
     var params = new URLSearchParams(window.location.search);
     var sub = params.get('sub');
     state.begSub = sub ? normBegSub(sub) : normBegSub(sessionStorage.getItem('ui:begSub'));
+    // URL の ?q= は文法検索の初期値（トップの検索結果から移動したとき）
+    var q0 = params.get('q');
+    if (q0) {
+      state.begQuery = q0;
+      var begSearch = el('beg-search');
+      if (begSearch) begSearch.value = q0;
+    }
 
     UI.on('beg-sub-gojuon', 'click', function () { setBegSub('gojuon'); });
     UI.on('beg-sub-grammar', 'click', function () { setBegSub('grammar'); });

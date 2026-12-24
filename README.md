@@ -9,7 +9,7 @@
 
 | ページ | 内容 |
 | --- | --- |
-| `index.html` | トップ（目的別カード・件数サマリー） |
+| `index.html` | トップ（サイト内検索・目的別カード・件数サマリー） |
 | `levels/index.html` | レベル別の入口 |
 | `levels/beginner.html` | 初級：五十音表（音声再生・発音コーチング）／数字・助数詞／位置表現（イラスト付きSVG）／複合動詞／文法30／会話6／比較表10／助詞一覧 |
 | `levels/intermediate.html` | 中級：文法・表現12／会話5／読み物8 |
@@ -24,6 +24,8 @@
 | `jlpt/index.html` | JLPT（N3・N2・N1）準備中 |
 
 各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`scenes/business.html?sub=graph`、`scenes/business.html?sub=email`、`scenes/business.html?sub=chat`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`）。
+
+トップ最上段の検索バーはサイト内検索です（`assets/js/home-search.js`）。語彙帳・五十音・数字・位置表現・複合動詞・助詞・初級／中級／上級の文法と読み物・ドラマ・ニュース・ビジネス・旅行の各データを横断して検索し、結果から各ページの該当タブへ移動します。`?q=` で検索語を引き継げるページ：`levels/beginner.html?sub=grammar&q=…`、`levels/intermediate.html?sub=grammar&q=…`、`levels/intermediate.html?sub=readings&q=…`、`levels/advanced.html?sub=readings&q=…`、`scenes/travel.html?sub=terms&q=…`、`tools/vocab.html?q=…`。
 
 ## フォルダ構成
 
@@ -53,6 +55,7 @@
         ├── core.js         … データ読み込み・共通ナビ・文字サイズ切替・進捗保存
         ├── common-ui.js    … 共通の描画パーツ（比較表・文法解説・会話本文・語彙カード）
         ├── home.js         … トップ／入口ページの件数表示
+        ├── home-search.js  … トップページのサイト内検索
         ├── beginner.js     … 初級ページ
         ├── level-pages.js  … 中級・上級ページ
         ├── travel.js       … 旅行ページ

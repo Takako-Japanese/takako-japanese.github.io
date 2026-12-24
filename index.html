@@ -18,28 +18,14 @@
 <div class="app">
   <div id="site-header"></div>
 
-  <section class="home-hero">
-    <span class="home-kicker">韓国語話者のための日本語教材</span>
-    <h1>日本語を、レベルとシーンから。</h1>
-    <p class="home-catch">五十音表の音声から、初級・中級・上級の文法と読み物、ビジネス・旅行の会話まで。韓国語の補足つきで、ひとりでも授業でも使える教材をまとめました。</p>
-    <p class="home-lead">画面の上の「文字」ボタンで、文字サイズを <strong>標準／大／特大</strong> に変えられます。学習の進み具合（授業済・覚えた）は、この端末のブラウザに保存されます。</p>
+  <section class="home-search" aria-label="サイト内検索">
+    <form class="home-search-form" id="home-search-form" role="search">
+      <label class="home-search-ico" for="home-search-input" aria-hidden="true">🔍</label>
+      <input id="home-search-input" class="home-search-input" type="search" name="q" placeholder="単語・文法・フレーズで検索（例：ありがとう、敬語、温泉）" autocomplete="off" enterkeyhint="search" aria-label="教材を検索" aria-controls="home-search-results">
+      <button class="home-search-submit" type="submit">検索</button>
+    </form>
+    <div id="home-search-results" class="home-search-results" aria-live="polite" hidden></div>
   </section>
-
-  <h2 class="home-section-title">はじめての方へ <small>3つのステップ</small></h2>
-  <div class="home-steps">
-    <div class="card home-step">
-      <span class="step-num">1</span>
-      <div><strong>レベルかシーンを選ぶ</strong><p>「レベル別」から自分のレベルへ。「シーン別」からビジネスや旅行など、使う場面で選ぶこともできます。</p></div>
-    </div>
-    <div class="card home-step">
-      <span class="step-num">2</span>
-      <div><strong>教材を開いて学ぶ</strong><p>項目をタップすると、文法解説・例文・会話・語彙・練習質問が1画面で開きます。五十音表はマスをタップすると音声が鳴ります。</p></div>
-    </div>
-    <div class="card home-step">
-      <span class="step-num">3</span>
-      <div><strong>「授業済」「覚える」で記録</strong><p>ボタンを押すと、この端末のブラウザに進み具合が残ります。サーバーには送信されません。</p></div>
-    </div>
-  </div>
 
   <h2 class="home-section-title">目的から探す <small>4つの入口</small></h2>
   <div class="home-purpose-grid">
@@ -159,5 +145,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/core.js"></script>
 <script src="assets/js/home.js"></script>
+<script src="assets/js/home-search.js"></script>
 </body>
 </html>

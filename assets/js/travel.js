@@ -255,6 +255,13 @@
     var params = new URLSearchParams(window.location.search);
     var sub = params.get('sub');
     if (sub === 'terms' || sub === 'real' || sub === 'conversation') state.travelSub = sub;
+    // URL の ?q= は旅行用語集の検索の初期値（トップの検索結果から移動したとき）
+    var q0 = params.get('q');
+    if (q0) {
+      state.travelQuery = q0;
+      var ts0 = el('travel-search');
+      if (ts0) ts0.value = q0;
+    }
 
     UI.on('travel-sub-conversation', 'click', function () { setTravelSub('conversation'); });
     UI.on('travel-sub-real', 'click', function () { setTravelSub('real'); });

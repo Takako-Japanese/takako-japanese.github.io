@@ -636,6 +636,16 @@
     var params = new URLSearchParams(window.location.search);
     var sub = params.get('sub');
     state.sub = (sub === 'conversation' || sub === 'readings' || sub === 'grammar') ? sub : 'grammar';
+    // URL の ?q= は読み物・文法の検索の初期値（トップの検索結果から移動したとき）
+    var q0 = params.get('q');
+    if (q0) {
+      state.query = q0;
+      state.midGrammarQuery = q0;
+      var rs0 = el('reading-search');
+      if (rs0) rs0.value = q0;
+      var mgs0 = el('mid-grammar-search');
+      if (mgs0) mgs0.value = q0;
+    }
 
     UI.on('sub-grammar', 'click', function () { setSub('grammar'); });
     UI.on('sub-conversation', 'click', function () { setSub('conversation'); });
