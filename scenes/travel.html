@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旅行会話・旅行用語集（3泊4日の日本国内旅行・8シーン・72語） | 日本語レッスン</title>
+<meta name="description" content="3泊4日の日本国内旅行で使える日本語。空港到着から帰路までの8シーン会話と、旅行用語72語をカテゴリ・検索で調べられます。">
+<meta property="og:title" content="旅行会話・旅行用語集 | 日本語レッスン">
+<meta property="og:description" content="3泊4日の日本国内旅行 8シーン会話＋旅行用語72語。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="日本語レッスン">
+<meta property="og:url" content="https://takako-japanese.github.io/scenes/travel.html">
+<meta name="theme-color" content="#0F8B7D">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-page="scenes">
+<div class="app">
+  <div id="site-header"></div>
+
+  <header class="page-intro card intro-card">
+    <div class="intro-line">
+      <span class="intro-ico" aria-hidden="true">✈️</span>
+      <div class="intro-text">
+        <h1>旅行会話・旅行用語集 — 3泊4日の日本国内旅行</h1>
+        <p class="intro-lead">Day 1の到着からDay 4の帰路まで、3泊4日の流れに沿った8シーンの会話と旅行用語72語。</p>
+      </div>
+    </div>
+    <details class="mini-tip">
+      <summary>使い方のヒント</summary>
+      <div class="mini-tip-body">「シーン別会話」は、空港に到着するDay 1、街歩きと温泉のDay 2、遠出してお土産を買うDay 3、帰る日とトラブル備えのDay 4の順に並んだオリジナル会話8本です。話者は「旅行者」とお店・駅・旅館の人に分かれているので、そのままロールプレイできます。各シーンの「旅のワンポイント」には、韓国の方がつまずきやすい文化・マナー（チップ不要・お通し・レジ袋・温泉の入り方・免税のパスポート提示など）をまとめています。「旅行用語集」は表記・読み・韓国語訳・例文をカテゴリと検索で絞り込めて、「覚える」ボタンで72語の進み具合を確認できます（語彙帳の168語とは別に数えています）。</div>
+    </details>
+  </header>
+
+  <div class="sub-seg level-seg" id="travel-sub-seg" role="tablist" aria-label="旅行の教材切替（シーン別会話・旅行用語集）">
+    <button id="travel-sub-conversation" type="button" role="tab" class="active" aria-selected="true">🗣️ シーン別会話（8）</button>
+    <button id="travel-sub-terms" type="button" role="tab" aria-selected="false">📖 旅行用語集（72語）</button>
+  </div>
+
+  <div id="travel-conv-view">
+    <div class="stats-line" style="margin-top:10px;">
+      <span id="travel-conv-count"></span>
+      <span id="travel-conv-done-count"></span>
+    </div>
+    <div id="travel-scene-list"></div>
+  </div>
+  <div id="travel-terms-view" style="display:none;">
+    <div class="controls" style="margin-top:10px;">
+      <input id="travel-search" class="search-input" type="search" placeholder="日本語・読み・韓国語で探す（例：乗り換え、保冷剤、약국）">
+      <div id="travel-cat-chips" class="chip-row" aria-label="旅行用語のカテゴリ"></div>
+    </div>
+    <div class="stats-line">
+      <span id="travel-terms-count"></span>
+      <span id="travel-terms-mastered-count"></span>
+    </div>
+    <div id="travel-terms-grid" class="vocab-grid"></div>
+  </div>
+
+  <div id="site-footer" class="footer-info card site-footer"></div>
+</div>
+<script>window.SITE_ROOT = '../';</script>
+<script src="../assets/js/site-config.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/common-ui.js"></script>
+<script src="../assets/js/travel.js"></script>
+</body>
+</html>

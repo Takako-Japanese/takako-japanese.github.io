@@ -1,0 +1,191 @@
+/* ============================================================
+   日本語レッスン — 旅行ページ（3泊4日の日本国内旅行）
+   シーン別会話8本＋旅行用語集72語
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var Site = window.Site;
+  var UI = window.UI;
+  var esc = Site.esc, rubyHtml = Site.rubyHtml, Progress = Site.Progress;
+  var el = UI.el;
+
+  var TRAVEL = null, TRAVEL_SCENES = [], TRAVEL_VOCAB = [], TRAVEL_CATS = [];
+  var state = {
+    travelSub: 'conversation',
+    travelCat: 'すべて',
+    travelQuery: '',
+    travelOpen: {}
+  };
+
+  function travelDayClass(day) {
+    if (day === 'Day 1') return 'kind-conv';
+    if (day === 'Day 2') return 'kind-kaiwa';
+    if (day === 'Day 3') return 'kind-topic';
+    return 'cat-bunka';
+  }
+
+  function renderTravelConv() {
+    var all = TRAVEL_SCENES;
+    var doneTotal = all.filter(function (s) { return Progress.isDone(s.id); }).length;
+    el('travel-conv-count').textContent = '全' + all.length + 'シーン（Day 1〜Day 4・タップで開く）';
+    el('travel-conv-done-count').textContent = '授業済 ' + doneTotal + ' / ' + all.length;
+    var box = el('travel-scene-list');
+    if (!all.length) {
+      box.innerHTML = '<div class="empty-note card">旅行会話がありません。</div>';
+      return;
+    }
+    box.innerHTML = all.map(function (s, i) {
+      var done = Progress.isDone(s.id);
+      var lvClass = s.level === '初級' ? 'cat-kotoba' : 'cat-bunka';
+      return '\n      <details class="card drama-fold travel-fold" id="travel-card-' + esc(s.id) + '" data-travel-id="' + esc(s.id) + '"' + (state.travelOpen && state.travelOpen[s.id] ? ' open' : '') + '>\n' +
+        '        <summary class="drama-summary">\n' +
+        '          <span class="tag-row">\n' +
+        '            <span class="tag ' + travelDayClass(s.day) + '">🗓️ ' + esc(s.day) + '</span>\n' +
+        '            <span class="tag ' + lvClass + '">' + esc(s.levelTag) + '</span>\n' +
+        '            <span class="tag">' + esc(s.cat) + '</span>\n' +
+        (done ? '            <span class="tag done">授業済</span>\n' : '') +
+        '            <span class="fold-caret" aria-hidden="true">▶</span>\n' +
+        '          </span>\n' +
+        '          <span class="reading-title beg-title">' + esc(s.icon) + ' ' + esc(s.title) + '</span>\n' +
+        '          <span class="beg-sub">' + esc(s.summary) + '</span>\n' +
+        '        </summary>\n' +
+        '        <div class="fold-body drama-body-pad">\n' +
+        '          <div class="note-label" style="margin-top:0;">会話例（ロールプレイ用）</div>\n' +
+        s.dialogue.map(function (x) {
+          return '          <div class="grammar-ex tr-line' + (x[0] === '旅行者' ? ' tr-you' : '') + '"><div class="tr-who">' + esc(x[0]) + '</div><div class="tr-jp">' + rubyHtml(x[1]) + '</div><div class="ko">' + esc(x[2]) + '</div></div>\n';
+        }).join('') +
+        '          <div class="note-label">よく使う定番フレーズ</div>\n' +
+        '          <div class="tr-phrase-grid">\n' +
+        s.phrases.map(function (p) {
+          return '            <div class="tr-phrase"><div class="jp">' + rubyHtml(p[0]) + '</div><div class="ko">' + esc(p[1]) + '</div></div>\n';
+        }).join('') +
+        '          </div>\n' +
+        '          <details class="sub-fold travel-tip">\n' +
+        '            <summary><span class="fold-ico" aria-hidden="true">💡</span><span class="fold-title">旅のワンポイント（文化・マナー）</span><span class="fold-caret" aria-hidden="true">▶</span></summary>\n' +
+        '            <div class="fold-body">\n' +
+        '              <ul class="tr-tip-list">\n' +
+        s.tips.map(function (t) { return '                <li>' + rubyHtml(t[0]) + '<span class="ko">' + esc(t[1]) + '</span></li>\n'; }).join('') +
+        '              </ul>\n' +
+        '            </div>\n' +
+        '          </details>\n' +
+        '          <div class="action-bar">\n' +
+        '            <button type="button" class="btn ' + (done ? 'done-on' : 'primary') + '" data-travel-done="' + esc(s.id) + '">' + (done ? '授業済（解除する）' : 'このシーンを「授業済」にする') + '</button>\n' +
+        '          </div>\n' +
+        '        </div>\n' +
+        '      </details>';
+    }).join('');
+    if (box.querySelectorAll) {
+      box.querySelectorAll('details.travel-fold').forEach(function (det) {
+        det.addEventListener('toggle', function () {
+          if (!state.travelOpen) state.travelOpen = {};
+          state.travelOpen[det.dataset.travelId] = det.open;
+        });
+      });
+      box.querySelectorAll('[data-travel-done]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          Progress.toggleDone(b.dataset.travelDone);
+          renderTravelConv();
+        });
+      });
+    }
+  }
+
+  function renderTravelTerms() {
+    UI.renderChips('travel-cat-chips', TRAVEL_CATS, state.travelCat, function (c) { state.travelCat = c; renderTravelTerms(); });
+    var q = state.travelQuery.trim().toLowerCase();
+    var list = TRAVEL_VOCAB.filter(function (v) {
+      if (state.travelCat !== 'すべて' && v.cat !== state.travelCat) return false;
+      if (q) {
+        var hay = [v.word, v.reading, v.ko, v.ex, v.exKo, v.cat].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    var mCount = TRAVEL_VOCAB.filter(function (v) { return Progress.isMastered(v.id); }).length;
+    el('travel-terms-count').textContent = list.length + '語を表示中（全' + TRAVEL_VOCAB.length + '語・6カテゴリ）';
+    el('travel-terms-mastered-count').textContent = '覚えた ' + mCount + ' / ' + TRAVEL_VOCAB.length;
+    var grid = el('travel-terms-grid');
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty-note card">該当する旅行用語がありません。</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    list.forEach(function (v) {
+      var card = document.createElement('div');
+      card.className = 'vocab-card on-ground';
+      var m = Progress.isMastered(v.id);
+      card.innerHTML =
+        '<div class="vocab-top">' +
+          '<div><span class="vocab-word">' + esc(v.word) + '</span> <span class="vocab-read">' + esc(v.reading) + '</span></div>' +
+          '<button type="button" class="vocab-check ' + (m ? 'mastered' : '') + '">' + (m ? '覚えた' : '覚える') + '</button>' +
+        '</div>' +
+        '<div class="vocab-ko" style="margin-top:6px;font-weight:700;color:var(--text);">' + esc(v.ko) + '</div>' +
+        '<div class="vocab-mean" style="font-size:13.5px;">例：' + rubyHtml(v.ex) + '</div>' +
+        '<div class="vocab-ko">' + esc(v.exKo) + '</div>' +
+        '<div style="margin-top:8px;font-size:12px;color:var(--faint);">' + esc(v.cat) + '</div>';
+      card.querySelector('.vocab-check').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var nm = Progress.toggleMastered(v.id);
+        e.target.classList.toggle('mastered', nm);
+        e.target.textContent = nm ? '覚えた' : '覚える';
+        el('travel-terms-mastered-count').textContent = '覚えた ' + TRAVEL_VOCAB.filter(function (x) { return Progress.isMastered(x.id); }).length + ' / ' + TRAVEL_VOCAB.length;
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderTravel() {
+    var sub = state.travelSub;
+    ['conversation', 'terms'].forEach(function (s) {
+      var b = el('travel-sub-' + s);
+      if (!b) return;
+      var on = s === sub;
+      b.classList.toggle('active', on);
+      if (b.setAttribute) b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    el('travel-conv-view').style.display = sub === 'conversation' ? 'block' : 'none';
+    el('travel-terms-view').style.display = sub === 'terms' ? 'block' : 'none';
+    if (sub === 'conversation') renderTravelConv();
+    else renderTravelTerms();
+  }
+
+  function setTravelSub(sub) {
+    state.travelSub = (sub === 'terms') ? 'terms' : 'conversation';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderTravel();
+  }
+
+  async function init() {
+    TRAVEL = await Site.Data.travel();
+    TRAVEL_SCENES = TRAVEL.scenes || [];
+    TRAVEL_VOCAB = TRAVEL.vocab || [];
+    TRAVEL_CATS = ['すべて'].concat(TRAVEL_VOCAB.map(function (v) { return v.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+
+    el('travel-sub-conversation').textContent = '🗣️ シーン別会話（' + TRAVEL_SCENES.length + '）';
+    el('travel-sub-terms').textContent = '📖 旅行用語集（' + TRAVEL_VOCAB.length + '語）';
+
+    var params = new URLSearchParams(window.location.search);
+    var sub = params.get('sub');
+    if (sub === 'terms' || sub === 'conversation') state.travelSub = sub;
+
+    UI.on('travel-sub-conversation', 'click', function () { setTravelSub('conversation'); });
+    UI.on('travel-sub-terms', 'click', function () { setTravelSub('terms'); });
+    UI.on('travel-search', 'input', function (e) { state.travelQuery = e.target.value; renderTravelTerms(); });
+
+    renderTravel();
+  }
+
+  function showError(err) {
+    var host = document.querySelector('.app');
+    if (!host) return;
+    var div = document.createElement('div');
+    div.className = 'empty-note card';
+    div.style.marginTop = '12px';
+    div.textContent = 'データの読み込みに失敗しました。ページを再読み込みしてください。（' + (err && err.message ? err.message : err) + '）';
+    host.appendChild(div);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init().catch(showError); });
+  else init().catch(showError);
+})();

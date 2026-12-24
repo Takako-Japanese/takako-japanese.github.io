@@ -1,0 +1,68 @@
+# 日本語レッスン
+
+韓国語話者のための日本語学習教材サイトです。初級・中級・上級の文法、会話、読み物、ビジネス日本語、旅行会話、語彙帳、五十音表の音声などを、レベル別・シーン別にまとめています。
+
+- 公開URL: https://takako-japanese.github.io/
+- 構成: ビルド不要の素の HTML + CSS + JavaScript + JSON + MP3（GitHub Pages でそのまま配信）
+
+## ページ構成
+
+| ページ | 内容 |
+| --- | --- |
+| `index.html` | トップ（目的別カード・件数サマリー） |
+| `levels/index.html` | レベル別の入口 |
+| `levels/beginner.html` | 初級：五十音表（音声再生・発音コーチング）／文法30／会話6／比較表10／助詞一覧／数字・助数詞 |
+| `levels/intermediate.html` | 中級：文法・表現12／会話5／読み物8 |
+| `levels/advanced.html` | 上級：文法5／会話2＋ディスカッション4／読み物4 |
+| `scenes/index.html` | シーン別の入口 |
+| `scenes/travel.html` | 旅行：3泊4日のシーン別会話8／旅行用語集72語 |
+| `scenes/business.html` | ビジネス：会話4／敬語ガイド／記事4／ミーティング／プレゼンテーション／グラフ説明6 |
+| `scenes/drama.html` | ドラマ・映画：10教材 |
+| `scenes/news.html` | ニュース記事：2本（要約・語彙・質問・元記事リンク） |
+| `tools/index.html` | 辞書・ツールの入口（語彙帳・敬語早見表・助詞・数字・旅行用語集・五十音表） |
+| `tools/vocab.html` | 語彙帳：168語（レベル別・ジャンル別・検索・テスト） |
+| `jlpt/index.html` | JLPT（N3・N2・N1）準備中 |
+
+各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`scenes/business.html?sub=graph`、`scenes/travel.html?sub=terms`）。
+
+## フォルダ構成
+
+```
+.
+├── index.html
+├── favicon.svg
+├── .nojekyll
+├── levels/       … 初級・中級・上級
+├── scenes/       … 旅行・ビジネス・ドラマ・映画・ニュース記事
+├── tools/        … 語彙帳・辞書ツール
+├── jlpt/         … JLPT（準備中）
+├── data/
+│   ├── portal-data.json   … 教材データ（読み物・文法・会話・ビジネス・ドラマ・ニュースなど）
+│   ├── gojuon.json        … 五十音表（104音）と発音コーチング
+│   ├── joshi.json         … 助詞一覧
+│   ├── numbers.json       … 数字・助数詞・カレンダー
+│   └── travel.json        … 旅行会話8シーンと旅行用語72語
+├── audio/        … 五十音表の音声（MP3・74ファイル）
+└── assets/
+    ├── css/site.css      … 共通スタイル（アイボリー×ミント・ティール）
+    └── js/
+        ├── site-config.js  … サイト名・説明などの共通設定
+        ├── core.js         … データ読み込み・共通ナビ・文字サイズ切替・進捗保存
+        ├── common-ui.js    … 共通の描画パーツ（比較表・文法解説・会話本文・語彙カード）
+        ├── home.js         … トップ／入口ページの件数表示
+        ├── beginner.js     … 初級ページ
+        ├── level-pages.js  … 中級・上級ページ
+        ├── travel.js       … 旅行ページ
+        ├── business.js     … ビジネスページ
+        ├── drama.js        … ドラマ・映画ページ
+        ├── news.js         … ニュース記事ページ
+        └── vocab.js        … 語彙帳ページ
+```
+
+## 編集のメモ
+
+- サイト名・キャッチコピーは `assets/js/site-config.js` にまとめています。各ページの `<title>` も変える場合は HTML を直接書き換えてください。
+- 教材データは `data/*.json` を編集します（ページは `fetch` で読み込みます）。
+- 学習の進み具合（「授業済」「覚える」）は、各訪問者のブラウザの `localStorage` に保存されます。サーバーには送信しません。
+- 画像・外部ライブラリは使っていません（グラフはインラインSVG、アイコンは絵文字、faviconはSVG）。
+- 読み物・ニュース記事は著作権に配慮し、本文の転載ではなく、要約・語彙・質問と元記事リンクで紹介しています。ドラマ・映画はオリジナル会話です。

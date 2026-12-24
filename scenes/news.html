@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ニュース記事で学ぶ日本語 | 日本語レッスン</title>
+<meta name="description" content="実際のニュース・コラムを教材化。本文転載なしで、要点・要約・重要語彙・ディスカッション質問・元記事リンクをまとめています。">
+<meta property="og:title" content="ニュース記事で学ぶ日本語 | 日本語レッスン">
+<meta property="og:description" content="要点・要約・重要語彙8語・ディスカッション質問3問。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="日本語レッスン">
+<meta property="og:url" content="https://takako-japanese.github.io/scenes/news.html">
+<meta name="theme-color" content="#0F8B7D">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-page="scenes">
+<div class="app">
+  <div id="site-header"></div>
+
+  <header class="page-intro card intro-card">
+    <div class="intro-line">
+      <span class="intro-ico" aria-hidden="true">📰</span>
+      <div class="intro-text">
+        <h1>ニュース記事で学ぶ日本語</h1>
+        <p class="intro-lead">要点・要約・重要語彙8語・ディスカッション質問3問を1画面で。</p>
+      </div>
+    </div>
+    <details class="mini-tip">
+      <summary>使い方のヒント</summary>
+      <div class="mini-tip-body">実際のニュース・コラムを教材化したコーナーです。記事本文は転載せず、正確なタイトル・著者・媒体・公開日・元記事リンクと、自分の言葉でまとめた要点・要約、重要語彙8語（読み・韓国語訳つき）、授業用ディスカッション質問3問を1画面で確認できます。</div>
+    </details>
+  </header>
+
+  <div class="controls">
+    <input id="news-search" class="search-input" type="search" placeholder="タイトル・著者・媒体・語彙で探す（例：呼吸、知識、東洋経済）">
+    <div id="news-genre-chips" class="chip-row"></div>
+  </div>
+  <div class="stats-line">
+    <span id="news-count"></span>
+    <span id="news-done-count"></span>
+  </div>
+  <div id="news-list-view">
+    <div id="news-list" class="reading-list"></div>
+  </div>
+  <div id="news-detail-view" style="display:none;"></div>
+
+  <div id="site-footer" class="footer-info card site-footer"></div>
+</div>
+<script>window.SITE_ROOT = '../';</script>
+<script src="../assets/js/site-config.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/common-ui.js"></script>
+<script src="../assets/js/news.js"></script>
+</body>
+</html>
