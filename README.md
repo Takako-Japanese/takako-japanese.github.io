@@ -19,13 +19,13 @@
 | `scenes/business.html` | ビジネス：会話4／敬語ガイド／記事4／✉️メール（2026年実務テンプレ8種）／💬チャット（2026年実務テンプレ8種）／ミーティング（オンライン会議の表現つき）／プレゼンテーション／グラフ説明6 |
 | `scenes/drama.html` | ドラマ・映画：10教材 |
 | `scenes/news.html` | ニュース記事：2本（要約・語彙・質問・元記事リンク） |
-| `tools/index.html` | 辞書・ツールの入口（語彙帳・敬語早見表・助詞・数字・旅行用語集・五十音表） |
-| `tools/vocab.html` | 語彙帳：184語（レベル別・ジャンル別・検索・テスト） |
+| `tools/index.html` | 辞書・ツールの入口（語彙帳・い形容詞・な形容詞・敬語早見表・助詞・数字・旅行用語集・五十音表） |
+| `tools/vocab.html` | 語彙帳：184語（レベル別・ジャンル別・検索・テスト）＋ 🎨 い形容詞・な形容詞（`?sub=adj`、テーマ別・活用早見表・検索・テスト） |
 | `jlpt/index.html` | JLPT（N3・N2・N1）準備中 |
 
-各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`scenes/business.html?sub=graph`、`scenes/business.html?sub=email`、`scenes/business.html?sub=chat`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`）。
+各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`scenes/business.html?sub=graph`、`scenes/business.html?sub=email`、`scenes/business.html?sub=chat`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`、`tools/vocab.html?sub=adj`）。
 
-トップ最上段の検索バーはサイト内検索です（`assets/js/home-search.js`）。語彙帳・五十音・数字・位置表現・複合動詞・助詞・初級／中級／上級の文法と読み物・ドラマ・ニュース・ビジネス・旅行の各データを横断して検索し、結果から各ページの該当タブへ移動します。`?q=` で検索語を引き継げるページ：`levels/beginner.html?sub=grammar&q=…`、`levels/intermediate.html?sub=grammar&q=…`、`levels/intermediate.html?sub=readings&q=…`、`levels/advanced.html?sub=readings&q=…`、`scenes/travel.html?sub=terms&q=…`、`tools/vocab.html?q=…`。
+トップ最上段の検索バーはサイト内検索です（`assets/js/home-search.js`）。語彙帳・い形容詞・な形容詞・五十音・数字・位置表現・複合動詞・助詞・初級／中級／上級の文法と読み物・ドラマ・ニュース・ビジネス・旅行の各データを横断して検索し、結果から各ページの該当タブへ移動します。`?q=` で検索語を引き継げるページ：`levels/beginner.html?sub=grammar&q=…`、`levels/intermediate.html?sub=grammar&q=…`、`levels/intermediate.html?sub=readings&q=…`、`levels/advanced.html?sub=readings&q=…`、`scenes/travel.html?sub=terms&q=…`、`tools/vocab.html?q=…`、`tools/vocab.html?sub=adj&q=…`。
 
 ## フォルダ構成
 
@@ -46,7 +46,8 @@
 │   ├── position.json      … 位置表現（17語・部屋の地図・文型・使い分け）
 │   ├── compound.json      … 複合動詞（後項動詞28個・4カテゴリ）
 │   ├── business-2026.json … ビジネス2026年実務表現（メール・チャット・オンライン会議）
-│   └── travel.json        … 旅行会話11シーン・リアル表現7テーマと旅行用語72語
+│   ├── travel.json        … 旅行会話11シーン・リアル表現7テーマと旅行用語72語
+│   └── adjectives.json    … い形容詞・な形容詞の語彙リスト（い形容詞57語・な形容詞40語・い終わりのな形容詞6語・活用早見表）
 ├── audio/        … 五十音表の音声（MP3・74ファイル）
 └── assets/
     ├── css/site.css      … 共通スタイル（アイボリー×ミント・ティール）
@@ -62,7 +63,8 @@
         ├── business.js     … ビジネスページ
         ├── drama.js        … ドラマ・映画ページ
         ├── news.js         … ニュース記事ページ
-        └── vocab.js        … 語彙帳ページ
+        ├── vocab.js        … 語彙帳ページ（184語＋タブ切替）
+        └── adjectives.js   … 語彙帳「い形容詞・な形容詞」タブ
 ```
 
 ## 編集のメモ

@@ -382,6 +382,43 @@
     }
   }
 
+  /* ---- い形容詞・な形容詞（data/adjectives.json） ---- */
+  function buildAdjectiveEntries(A) {
+    if (!A) return;
+    var base = ROOT + 'tools/vocab.html?sub=adj&q=';
+    var themeLabel = {};
+    var adjTitle = function (w) {
+      return plain(w.kanji) === '綺麗' ? 'きれい（綺麗）' : plain(w.kanji) + '（' + w.reading + '）';
+    };
+    ['i', 'na'].forEach(function (t) {
+      ((A.themes && A.themes[t]) || []).forEach(function (th) { themeLabel[t + ':' + th.id] = th.label; });
+    });
+    (A.iWords || []).forEach(function (w) {
+      var f = w.forms || {};
+      var qWord = plain(w.kanji) === '綺麗' ? w.reading : plain(w.kanji);
+      var keys = [w.kanji, w.reading, w.ko, f.basic, f.neg, f.past, f.pastNeg, stripRuby(w.ex), w.exKo, w.point,
+        themeLabel['i:' + w.theme] || '', w.pair, 'い形容詞 形容詞 活用 反対語 対義語 語彙帳'].join(' ');
+      add('い形容詞', adjTitle(w),
+        [w.ko, '否定：' + (f.neg || '') + '／過去：' + (f.past || '')].filter(Boolean).join(' / '),
+        keys, base + encodeURIComponent(qWord));    });
+    (A.naWords || []).forEach(function (w) {
+      var f = w.forms || {};
+      var qWord = plain(w.kanji) === '綺麗' ? w.reading : plain(w.kanji);
+      var keys = [w.kanji, w.reading, w.ko, f.attr, f.neg, f.past, f.pastNeg, stripRuby(w.ex), w.exKo, w.point,
+        themeLabel['na:' + w.theme] || '', w.pair,
+        w.iEnd ? '⚠️ い終わり い終わりのな形容詞 い形容詞とまちがえやすい' : '',
+        'な形容詞 形容詞 活用 反対語 対義語 語彙帳'].join(' ');
+      add(w.iEnd ? 'な形容詞 ⚠️い終わり' : 'な形容詞', adjTitle(w),
+        [w.ko, w.iEnd ? '⚠️ い終わりのな形容詞（な形容詞）' : 'な形容詞', '否定：' + (f.neg || '')].filter(Boolean).join(' / '),
+        keys, base + encodeURIComponent(qWord));
+    });
+    var iN = (A.iWords || []).length, naN = (A.naWords || []).length, iendN = (A.naWords || []).filter(function (w) { return w.iEnd; }).length;
+    add('ページ', 'い形容詞・な形容詞の語彙リスト（' + (iN + naN) + '語）',
+      'い形容詞' + iN + '語・な形容詞' + naN + '語・⚠️ い終わりのな形容詞' + iendN + '語・活用ミニ早見表',
+      'い形容詞 な形容詞 形容詞 語彙リスト 活用 早見表 対義語 反対語 い終わり きれい おおきい 유명하다',
+      ROOT + 'tools/vocab.html?sub=adj');
+  }
+
   /* ---- 各ページ・コーナーへの入口 ---- */
   function buildSectionEntries(vocabCount) {
     var B = ROOT + 'levels/beginner.html?sub=';
@@ -390,7 +427,7 @@
     var S = ROOT + 'scenes/';
     add('ページ', 'レベル別（初級・中級・上級）', '五十音表・文法・会話・読み物を、レベルに合わせて', 'レベル別 初級 中級 上級', ROOT + 'levels/index.html');
     add('ページ', 'シーン別（旅行・ビジネス・ドラマ・ニュース）', '旅行・ビジネス・ドラマ・ニュースの会話や記事', 'シーン別 旅行 ビジネス ドラマ ニュース', ROOT + 'scenes/index.html');
-    add('ページ', '辞書・ツール（語彙帳・敬語早見表・助詞・数字）', '語彙帳・敬語早見表・助詞・数字・旅行用語集', '辞書 ツール 語彙帳 敬語早見表 助詞 数字 旅行用語集', ROOT + 'tools/index.html');
+    add('ページ', '辞書・ツール（語彙帳・い形容詞・な形容詞・敬語早見表・助詞・数字）', '語彙帳・い形容詞・な形容詞・敬語早見表・助詞・数字・旅行用語集', '辞書 ツール 語彙帳 い形容詞 な形容詞 形容詞 敬語早見表 助詞 数字 旅行用語集', ROOT + 'tools/index.html');
     add('ページ', 'JLPT（N3・N2・N1）準備中', 'JLPTの語彙・文法・読解・聴解の教材を順次追加予定', 'JLPT N3 N2 N1 準備中', ROOT + 'jlpt/index.html');
     add('初級 ページ', '五十音表（音声つき・104マス）', 'タップで発音が鳴る五十音表と発音のコツ', '五十音表 五十音 ひらがな カタカナ 音声', B + 'gojuon');
     add('初級 ページ', '数字・助数詞・カレンダー', '数字・助数詞・日付・月・曜日の読み方', '数字 助数詞 カレンダー 日付 月 曜日', B + 'numbers');
@@ -424,7 +461,8 @@
       Site.Data.travel(),
       Site.Data.position(),
       Site.Data.compound(),
-      Site.loadJSON('data/business-2026.json')
+      Site.loadJSON('data/business-2026.json'),
+      Site.Data.adjectives()
     ]).then(function (res) {
       entries.length = 0;
       var DATA = res[0];
@@ -439,6 +477,7 @@
       buildPositionEntries(res[5]);
       buildCompoundEntries(res[6]);
       buildBiz26Entries(res[7]);
+      buildAdjectiveEntries(res[8]);
       buildBeginnerEntries(DATA);
       buildLevelEntries(DATA);
       buildReadingEntries(DATA);

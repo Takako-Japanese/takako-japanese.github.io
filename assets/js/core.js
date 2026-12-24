@@ -38,7 +38,8 @@
     numbers: function () { return cached('numbers', 'data/numbers.json'); },
     position: function () { return cached('position', 'data/position.json'); },
     compound: function () { return cached('compound', 'data/compound.json'); },
-    travel:  function () { return cached('travel',  'data/travel.json'); }
+    travel:  function () { return cached('travel',  'data/travel.json'); },
+    adjectives: function () { return cached('adjectives', 'data/adjectives.json'); }
   };
 
   /* ---- 文字列ユーティリティ ---- */

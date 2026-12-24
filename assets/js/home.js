@@ -17,8 +17,8 @@
   }
 
   async function init() {
-    var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers(), Site.Data.travel()]);
-    var DATA = res[0], GOJUON = res[1], JOSHI = res[2], NUM = res[3], TRAVEL = res[4];
+    var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers(), Site.Data.travel(), Site.Data.adjectives()]);
+    var DATA = res[0], GOJUON = res[1], JOSHI = res[2], NUM = res[3], TRAVEL = res[4], ADJ = res[5];
 
     var gradeOf = function (g) { return g.grade || (String(g.level || '').indexOf('N1') !== -1 ? '上級' : '中級'); };
     var grammar = DATA.grammar || [];
@@ -63,7 +63,11 @@
       'news-all': (DATA.news || []).length,
       'travel-scenes': (TRAVEL.scenes || []).length,
       'travel-vocab': (TRAVEL.vocab || []).length,
-      'vocab-all': buildVocabCount(DATA)
+      'vocab-all': buildVocabCount(DATA),
+      'adj-all': (ADJ.iWords || []).length + (ADJ.naWords || []).length,
+      'adj-i': (ADJ.iWords || []).length,
+      'adj-na': (ADJ.naWords || []).length,
+      'adj-iend': (ADJ.naWords || []).filter(function (w) { return w.iEnd; }).length
     };
 
     document.querySelectorAll('[data-count]').forEach(function (node) {

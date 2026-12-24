@@ -12,7 +12,46 @@
 
   var ALL_VOCAB = [];
   var VOCAB_LEVELS = ['すべて', '初級', '中級', '上級', 'ビジネス', 'ニュース'];
-  var state = { vocabLevel: 'すべて', vocabGenre: 'すべて', vocabQuery: '', hideMeaning: false };
+  var state = { sub: 'all', vocabLevel: 'すべて', vocabGenre: 'すべて', vocabQuery: '', hideMeaning: false };
+  var subListeners = [];
+
+  function emitChange() {
+    subListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+
+  /* タブ切替（語彙リスト ／ い形容詞・な形容詞）。?sub=adj で直接開けます */
+  function applySub(sub) {
+    state.sub = sub === 'adj' ? 'adj' : 'all';
+    var allView = el('vocab-view'), adjView = el('adj-view');
+    if (allView) allView.style.display = state.sub === 'all' ? 'block' : 'none';
+    if (adjView) adjView.style.display = state.sub === 'adj' ? 'block' : 'none';
+    var bAll = el('vocab-tab-all'), bAdj = el('vocab-tab-adj');
+    if (bAll) {
+      bAll.classList.toggle('active', state.sub === 'all');
+      bAll.setAttribute('aria-selected', state.sub === 'all' ? 'true' : 'false');
+    }
+    if (bAdj) {
+      bAdj.classList.toggle('active', state.sub === 'adj');
+      bAdj.setAttribute('aria-selected', state.sub === 'adj' ? 'true' : 'false');
+    }
+    updateTag();
+    emitChange();
+  }
+
+  function updateTag() {
+    var tag = el('vocab-list-tag');
+    if (!tag) return;
+    if (state.sub === 'adj') {
+      tag.textContent = '🎨 い形容詞・な形容詞';
+    } else {
+      tag.textContent = '📚 語彙リスト（' + ALL_VOCAB.length + '語）';
+    }
+  }
+
+  function setTag(text) {
+    var tag = el('vocab-list-tag');
+    if (tag) tag.textContent = text;
+  }
 
   function buildVocab(DATA) {
     var list = [];
@@ -107,23 +146,46 @@
   async function init() {
     var DATA = await Site.Data.portal();
     ALL_VOCAB = buildVocab(DATA);
-    // URL の ?q= は語彙帳の検索の初期値（トップの検索結果から移動したとき）
+    // URL の ?sub=adj で「い形容詞・な形容詞」タブを直接開く
     var params = new URLSearchParams(window.location.search);
+    var sub0 = params.get('sub') === 'adj' ? 'adj' : 'all';
+    // URL の ?q= は語彙帳の検索の初期値（トップの検索結果から移動したとき）
     var q0 = params.get('q');
-    if (q0) {
+    if (q0 && sub0 === 'all') {
       state.vocabQuery = q0;
       var vs0 = el('vocab-search');
       if (vs0) vs0.value = q0;
     }
     UI.on('vocab-search', 'input', function (e) { state.vocabQuery = e.target.value; renderVocab(); });
+    UI.on('vocab-tab-all', 'click', function () {
+      if (state.sub === 'all') return;
+      applySub('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    UI.on('vocab-tab-adj', 'click', function () {
+      if (state.sub === 'adj') return;
+      applySub('adj');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
     UI.on('toggle-hide-btn', 'click', function (e) {
       state.hideMeaning = !state.hideMeaning;
       e.target.classList.toggle('active', state.hideMeaning);
       e.target.textContent = state.hideMeaning ? 'テスト中（タップで表示）' : '意味を隠してテスト';
       renderVocab();
+      emitChange();
     });
     renderVocab();
+    applySub(sub0);
   }
+
+  // い形容詞・な形容詞タブ（adjectives.js）から使う共有窓口
+  window.VocabUI = {
+    sub: function () { return state.sub; },
+    hide: function () { return state.hideMeaning; },
+    allCount: function () { return ALL_VOCAB.length; },
+    onChange: function (fn) { if (typeof fn === 'function') subListeners.push(fn); },
+    setTag: setTag
+  };
 
   function showError(err) {
     var host = document.querySelector('.app');
