@@ -42,14 +42,11 @@
     { value: 'both', label: '両方' }
   ];
   var GOJUON_NOTE_MAP = {};
-  var GOJUON_AUDIO = ["audio/001_a.mp3", "audio/002_i.mp3", "audio/003_u.mp3", "audio/004_e.mp3", "audio/005_o.mp3", "audio/006_ka.mp3", "audio/007_ki.mp3", "audio/008_ku.mp3", "audio/009_ke.mp3", "audio/010_ko.mp3", "audio/011_sa.mp3", "audio/012_shi.mp3", "audio/013_su.mp3", "audio/014_se.mp3", "audio/015_so.mp3", "audio/016_ta.mp3", "audio/017_chi.mp3", "audio/018_tsu.mp3", "audio/019_te.mp3", "audio/020_to.mp3", "audio/021_na.mp3", "audio/022_ni.mp3", "audio/023_nu.mp3", "audio/024_ne.mp3", "audio/025_no.mp3", "audio/026_ha.mp3", "audio/027_hi.mp3", "audio/028_fu.mp3", "audio/029_he.mp3", "audio/030_ho.mp3", "audio/031_ma.mp3", "audio/032_mi.mp3", "audio/033_mu.mp3", "audio/034_me.mp3", "audio/035_mo.mp3", "audio/036_ya.mp3", "audio/037_yu.mp3", "audio/038_yo.mp3", "audio/039_ra.mp3", "audio/040_ri.mp3", "audio/041_ru.mp3", "audio/042_re.mp3", "audio/043_ro.mp3", "audio/044_wa.mp3", "audio/045_wo.mp3", "audio/046_n.mp3", "audio/047_ga.mp3", "audio/048_gi.mp3", "audio/049_gu.mp3", "audio/050_ge.mp3", "audio/051_go.mp3", "audio/052_za.mp3", "audio/053_ji.mp3", "audio/054_zu.mp3", "audio/055_ze.mp3", "audio/056_zo.mp3", "audio/057_da.mp3", "audio/058_ji.mp3", "audio/059_zu.mp3", "audio/060_de.mp3", "audio/061_do.mp3", "audio/062_ba.mp3", "audio/063_bi.mp3", "audio/064_bu.mp3", "audio/065_be.mp3", "audio/066_bo.mp3", "audio/067_pa.mp3", "audio/068_pi.mp3", "audio/069_pu.mp3", "audio/070_pe.mp3", "audio/071_po.mp3", ["audio/yoon_a.mp3", 0.21, 0.53], ["audio/yoon_a.mp3", 2.24, 2.65], ["audio/yoon_a.mp3", 4.36, 4.64], ["audio/yoon_a.mp3", 6.41, 6.8], ["audio/yoon_a.mp3", 8.51, 8.89], ["audio/yoon_a.mp3", 10.61, 11.0], ["audio/yoon_a.mp3", 12.71, 13.1], ["audio/yoon_a.mp3", 14.81, 15.14], ["audio/yoon_a.mp3", 16.89, 17.16], ["audio/yoon_a.mp3", 18.86, 19.23], ["audio/yoon_a.mp3", 20.92, 21.24], ["audio/yoon_a.mp3", 22.92, 23.35], ["audio/yoon_b.mp3", 0.21, 0.73], ["audio/yoon_b.mp3", 2.47, 2.79], ["audio/yoon_b.mp3", 4.59, 4.84], ["audio/yoon_b.mp3", 6.54, 7.1], ["audio/yoon_b.mp3", 8.8, 9.39], ["audio/yoon_b.mp3", 11.08, 11.47], ["audio/yoon_b.mp3", 13.18, 13.54], ["audio/yoon_b.mp3", 15.24, 15.59], ["audio/yoon_b.mp3", 17.3, 17.7], ["audio/yoon_b.mp3", 19.44, 19.81], ["audio/yoon_b.mp3", 21.53, 21.97], ["audio/yoon_b.mp3", 23.72, 24.07], ["audio/yoon_c.mp3", 0.21, 0.48], ["audio/yoon_c.mp3", 2.19, 2.6], ["audio/yoon_c.mp3", 4.31, 4.68], ["audio/yoon_c.mp3", 6.43, 6.72], ["audio/yoon_c.mp3", 8.42, 8.76], ["audio/yoon_c.mp3", 10.48, 10.87], ["audio/yoon_c.mp3", 12.61, 12.9], ["audio/yoon_c.mp3", 14.62, 14.97], ["audio/yoon_c.mp3", 16.66, 17.03]];
+  var GOJUON_AUDIO = ["audio/001_a.mp3", "audio/002_i.mp3", "audio/003_u.mp3", "audio/004_e.mp3", "audio/005_o.mp3", "audio/006_ka.mp3", "audio/007_ki.mp3", "audio/008_ku.mp3", "audio/009_ke.mp3", "audio/010_ko.mp3", "audio/011_sa.mp3", "audio/012_shi.mp3", "audio/013_su.mp3", "audio/014_se.mp3", "audio/015_so.mp3", "audio/016_ta.mp3", "audio/017_chi.mp3", "audio/018_tsu.mp3", "audio/019_te.mp3", "audio/020_to.mp3", "audio/021_na.mp3", "audio/022_ni.mp3", "audio/023_nu.mp3", "audio/024_ne.mp3", "audio/025_no.mp3", "audio/026_ha.mp3", "audio/027_hi.mp3", "audio/028_fu.mp3", "audio/029_he.mp3", "audio/030_ho.mp3", "audio/031_ma.mp3", "audio/032_mi.mp3", "audio/033_mu.mp3", "audio/034_me.mp3", "audio/035_mo.mp3", "audio/036_ya.mp3", "audio/037_yu.mp3", "audio/038_yo.mp3", "audio/039_ra.mp3", "audio/040_ri.mp3", "audio/041_ru.mp3", "audio/042_re.mp3", "audio/043_ro.mp3", "audio/044_wa.mp3", "audio/045_wo.mp3", "audio/046_n.mp3", "audio/047_ga.mp3", "audio/048_gi.mp3", "audio/049_gu.mp3", "audio/050_ge.mp3", "audio/051_go.mp3", "audio/052_za.mp3", "audio/053_ji.mp3", "audio/054_zu.mp3", "audio/055_ze.mp3", "audio/056_zo.mp3", "audio/057_da.mp3", "audio/058_ji2.mp3", "audio/059_zu2.mp3", "audio/060_de.mp3", "audio/061_do.mp3", "audio/062_ba.mp3", "audio/063_bi.mp3", "audio/064_bu.mp3", "audio/065_be.mp3", "audio/066_bo.mp3", "audio/067_pa.mp3", "audio/068_pi.mp3", "audio/069_pu.mp3", "audio/070_pe.mp3", "audio/071_po.mp3", "audio/072_kya.mp3", "audio/073_kyu.mp3", "audio/074_kyo.mp3", "audio/075_sha.mp3", "audio/076_shu.mp3", "audio/077_sho.mp3", "audio/078_cha.mp3", "audio/079_chu.mp3", "audio/080_cho.mp3", "audio/081_nya.mp3", "audio/082_nyu.mp3", "audio/083_nyo.mp3", "audio/084_hya.mp3", "audio/085_hyu.mp3", "audio/086_hyo.mp3", "audio/087_mya.mp3", "audio/088_myu.mp3", "audio/089_myo.mp3", "audio/090_rya.mp3", "audio/091_ryu.mp3", "audio/092_ryo.mp3", "audio/093_gya.mp3", "audio/094_gyu.mp3", "audio/095_gyo.mp3", "audio/096_ja.mp3", "audio/097_ju.mp3", "audio/098_jo.mp3", "audio/099_bya.mp3", "audio/100_byu.mp3", "audio/101_byo.mp3", "audio/102_pya.mp3", "audio/103_pyu.mp3", "audio/104_pyo.mp3"];
 
   var gojuonAudioSeq = 0;
   var gojuonAudioEl = null;
   var gojuonPlayingCell = null;
-  var gojuonStopTimer = null;
-  var GOJUON_AUDIO_IDS = ['gojuon-audio', 'gojuon-sprite-0', 'gojuon-sprite-1', 'gojuon-sprite-2'];
-  var GOJUON_SPRITE_FILES = ['audio/yoon_a.mp3', 'audio/yoon_b.mp3', 'audio/yoon_c.mp3'];
 
   function audioUrl(file) {
     if (!file) return '';
@@ -58,11 +55,9 @@
   }
 
   function gojuonStopAudio() {
-    if (gojuonStopTimer) { clearInterval(gojuonStopTimer); gojuonStopTimer = null; }
-    GOJUON_AUDIO_IDS.forEach(function (id) {
-      var a = el(id);
-      if (a) { try { a.pause(); a.currentTime = 0; a.muted = false; } catch (e) {} }
-    });
+    if (gojuonAudioEl) {
+      try { gojuonAudioEl.pause(); gojuonAudioEl.currentTime = 0; } catch (e) {}
+    }
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
@@ -72,9 +67,7 @@
     }
   }
 
-  function gojuonGetAudio(file) {
-    var si = GOJUON_SPRITE_FILES.indexOf(file);
-    if (si >= 0) return el('gojuon-sprite-' + si);
+  function gojuonGetAudio() {
     if (!gojuonAudioEl) {
       gojuonAudioEl = el('gojuon-audio');
       if (gojuonAudioEl) {
@@ -108,27 +101,21 @@
     if (!cellEl) return;
     var file = cellEl.dataset.audio || '';
     var kana = cellEl.dataset.kana || '';
-    var startStr = cellEl.dataset.audioStart;
-    var endStr = cellEl.dataset.audioEnd;
-    var start = (startStr !== undefined && startStr !== '') ? parseFloat(startStr) : null;
-    var end = (endStr !== undefined && endStr !== '') ? parseFloat(endStr) : null;
     if (!file && !kana) return;
     gojuonStopAudio();
     cellEl.classList.add('is-playing');
     gojuonPlayingCell = cellEl;
-    var audio = gojuonGetAudio(file);
+    var audio = gojuonGetAudio();
     if (!audio) { gojuonFallbackSpeak(kana, cellEl); return; }
     var fellBack = false;
     var fail = function () {
       if (fellBack) return;
       fellBack = true;
-      if (gojuonStopTimer) { clearInterval(gojuonStopTimer); gojuonStopTimer = null; }
       cellEl.classList.remove('is-playing');
       if (gojuonPlayingCell === cellEl) gojuonPlayingCell = null;
       gojuonFallbackSpeak(kana, cellEl);
     };
     var finish = function () {
-      if (gojuonStopTimer) { clearInterval(gojuonStopTimer); gojuonStopTimer = null; }
       try { audio.pause(); audio.currentTime = 0; } catch (e) {}
       cellEl.classList.remove('is-playing');
       if (gojuonPlayingCell === cellEl) gojuonPlayingCell = null;
@@ -136,59 +123,16 @@
     audio.onended = finish;
     audio.onerror = fail;
     try {
-      if (start !== null) {
-        // 拗音はグループ音声ファイル（yoon_a/b/c）内のオフセットから再生
-        if (audio.getAttribute('src') !== file) {
-          audio.src = file;
-          audio.load();
-        }
-        var begin = function () {
-          if (gojuonPlayingCell !== cellEl) return;
-          try {
-            audio.muted = false;
-            audio.currentTime = start;
-            var p = audio.play();
-            if (p && typeof p.catch === 'function') p.catch(fail);
-            if (end !== null) {
-              gojuonStopTimer = setInterval(function () {
-                if (gojuonPlayingCell !== cellEl) {
-                  clearInterval(gojuonStopTimer); gojuonStopTimer = null; return;
-                }
-                if (audio.currentTime >= end - 0.015 || audio.ended) finish();
-              }, 15);
-            }
-          } catch (e) { fail(); }
-        };
-        if (audio.readyState >= 1) {
-          begin();
-        } else {
-          // iOS Safari はジェスチャー内で play() しないと再生が止められることがあるため、
-          // muted で先に再生を開始してメタデータ後にシークする
-          var onMeta = function () {
-            audio.removeEventListener('loadedmetadata', onMeta);
-            if (gojuonPlayingCell !== cellEl) return;
-            try { audio.pause(); audio.currentTime = start; audio.muted = false; } catch (e) {}
-            begin();
-          };
-          audio.addEventListener('loadedmetadata', onMeta);
-          try {
-            audio.muted = true;
-            audio.load();
-            var p0 = audio.play();
-            if (p0 && typeof p0.catch === 'function') p0.catch(function () {});
-          } catch (e) {}
-        }
+      // 1マス＝1音声ファイル（清音46・濁音半濁音25・拗音33の全104音）。タップしたマスの音声へ切り替える
+      if (audio.dataset.src !== file) {
+        audio.src = file;
+        audio.dataset.src = file;
+        audio.load();
       } else {
-        if (audio.dataset.src !== file) {
-          audio.src = file;
-          audio.dataset.src = file;
-          audio.load();
-        } else {
-          audio.currentTime = 0;
-        }
-        var p = audio.play();
-        if (p && typeof p.catch === 'function') p.catch(fail);
+        audio.currentTime = 0;
       }
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(fail);
     } catch (e) {
       fail();
     }
@@ -198,13 +142,9 @@
     if (!cell) return '<div class="gojuon-cell blank" aria-hidden="true"></div>';
     var hira = cell[0], kata = cell[1], ko = cell[2], rom = cell[3], noteKey = cell[4], koSub = cell[5];
     var hasNote = !!(noteKey && GOJUON_NOTE_MAP[noteKey]);
-    var audioEntry = GOJUON_AUDIO[gojuonAudioSeq++] || '';
-    var audioFile = Array.isArray(audioEntry) ? (audioEntry[0] || '') : audioEntry;
-    var audioStart = (Array.isArray(audioEntry) && audioEntry[1] !== undefined) ? String(audioEntry[1]) : '';
-    var audioEnd = (Array.isArray(audioEntry) && audioEntry[2] !== undefined) ? String(audioEntry[2]) : '';
+    var audioFile = GOJUON_AUDIO[gojuonAudioSeq++] || '';
     return '\n      <div class="gojuon-cell' + (hasNote ? ' has-note' : '') + (wide ? ' wide' : '') + '" role="button" tabindex="0" data-audio="' + esc(audioUrl(audioFile)) + '"' +
-      (audioStart ? ' data-audio-start="' + esc(audioStart) + '"' : '') + (audioEnd ? ' data-audio-end="' + esc(audioEnd) + '"' : '') +
-      ' data-kana="' + esc(hira) + '" aria-label="' + esc(hira) + '（' + esc(rom) + '）の発音を聞く"' + (hasNote ? ' data-note="' + esc(noteKey) + '"' : '') + '>\n' +
+      ' data-kana="' + esc(hira) + '" data-kana-kata="' + esc(kata) + '" aria-label="' + esc(hira) + '・' + esc(kata) + '（' + esc(rom) + '）の発音を聞く"' + (hasNote ? ' data-note="' + esc(noteKey) + '"' : '') + '>\n' +
       (hasNote ? '        <button type="button" class="gnote-mark" data-note-jump="' + esc(noteKey) + '" aria-label="' + esc(hira) + ' の発音ワンポイントへ"><span class="gnote-pill" aria-hidden="true">※</span></button>\n' : '') +
       '        <div class="gk gk-hira" lang="ja">' + esc(hira) + '</div>\n' +
       '        <div class="gk gk-kata" lang="ja">' + esc(kata) + '</div>\n' +
@@ -306,10 +246,7 @@
       '        <p class="gojuon-desc">つ・ふ・う・ら行・ざ行・し/ち/じ・じゃ行・ん・を、そして濁音と清音の違い。韓国語話者が間違えやすい10のポイントを、👄口の形／👅舌の位置／💨息・声／💡違い・コツの4つで解説します（日本語＋韓国語）。マスの※印を押すと、その解説へ移動します。</p>\n' +
       '        <div class="gojuon-notes-grid">' + notes + '</div>\n' +
       '      </section>\n' +
-      '      <audio id="gojuon-audio" preload="none" playsinline hidden></audio>\n' +
-      '      <audio id="gojuon-sprite-0" src="' + audioUrl('audio/yoon_a.mp3') + '" preload="auto" playsinline hidden></audio>\n' +
-      '      <audio id="gojuon-sprite-1" src="' + audioUrl('audio/yoon_b.mp3') + '" preload="auto" playsinline hidden></audio>\n' +
-      '      <audio id="gojuon-sprite-2" src="' + audioUrl('audio/yoon_c.mp3') + '" preload="auto" playsinline hidden></audio>\n    ';
+      '      <audio id="gojuon-audio" preload="none" playsinline hidden></audio>\n    ';
     box.querySelectorAll('#gojuon-script-seg button').forEach(function (b) {
       b.addEventListener('click', function () {
         state.gojuonScript = b.dataset.script;
