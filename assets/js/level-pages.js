@@ -912,6 +912,23 @@
     host.appendChild(div);
   }
 
+  /* 共通の「← 前のページへ戻る」：詳細画面（文法・会話・ディスカッション・読み物）を開いていれば、先に一覧へ閉じる */
+  document.addEventListener('site:back', function (e) {
+    function shown(id) { var n = el(id); return !!(n && n.style.display !== 'none'); }
+    var closed = false;
+    if (shown('grammar-detail-view') && state.activeGrammarId) { state.activeGrammarId = null; closed = true; }
+    else if (shown('mid-detail-view') && state.activeMidId) { state.activeMidId = null; closed = true; }
+    else if (shown('conv-detail-view') && state.activeConvId) { state.activeConvId = null; closed = true; }
+    else if (shown('topic-detail-view') && state.activeTopicId) { state.activeTopicId = null; closed = true; }
+    else if (shown('disc-detail-view') && state.activeDiscId) { state.activeDiscId = null; closed = true; }
+    else if (shown('reading-detail-view') && state.activeReadingId) { state.activeReadingId = null; closed = true; }
+    if (closed) {
+      e.preventDefault();
+      renderPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
   window.LevelPages = {
     initIntermediate: function () { return initFor('中級').catch(showError); },
     initAdvanced: function () { return initFor('上級').catch(showError); }

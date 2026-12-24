@@ -2043,6 +2043,23 @@
     renderBeginner();
   }
 
+  /* 共通の「← 前のページへ戻る」：文法・会話の詳細を開いていれば、先に一覧へ閉じる */
+  document.addEventListener('site:back', function (e) {
+    if (state.activeBegId && state.begSub === 'grammar') {
+      e.preventDefault();
+      state.activeBegId = null;
+      renderBeginner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (state.activeBegConvId && state.begSub === 'conversation') {
+      e.preventDefault();
+      state.activeBegConvId = null;
+      renderBeginner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init().catch(showError); });
   else init().catch(showError);
 

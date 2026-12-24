@@ -113,6 +113,57 @@
     try { localStorage.setItem('ui:appFontSize', v); } catch (e) {}
   }
 
+  /* ---- 前のページへ戻る（トップ以外の全サブページ共通） ----
+     ・同じサイト内から来た（referrer が同一オリジン・別URL・履歴あり）なら history.back()
+     ・直接リンク・外部サイトから来たときは親ハブ（同じ階層の index.html／ハブなら ../index.html）へ
+     ・ページ内の詳細画面を開いているときは、各コンテンツJSが site:back イベントで
+       先に一覧へ閉じる（preventDefault）＝詳細があれば一覧へ、なければ前のページへ */
+  function isIndexPage() {
+    try {
+      var name = (window.location.pathname || '').split('/').pop() || '';
+      return name === '' || name === 'index.html' || name === 'index.htm';
+    } catch (e) { return false; }
+  }
+  function parentHubHref() {
+    if (isIndexPage()) return ROOT + 'index.html'; // 例：levels/index.html → ../index.html（トップ）
+    return 'index.html';                            // 例：levels/beginner.html → levels/index.html
+  }
+  function cameFromSameSite() {
+    var ref = '';
+    try { ref = document.referrer || ''; } catch (e) { return false; }
+    if (!ref) return false;
+    try {
+      var r = new URL(ref, window.location.href);
+      if (r.origin !== window.location.origin) return false;
+      if (r.pathname === window.location.pathname && r.search === window.location.search) return false;
+      return !!(window.history && window.history.length > 1);
+    } catch (e) { return false; }
+  }
+  function requestBack() {
+    var handled = false;
+    try {
+      var ev = new CustomEvent('site:back', { cancelable: true, bubbles: true });
+      handled = !document.dispatchEvent(ev); // preventDefault されたら true
+    } catch (e) { handled = false; }
+    if (handled) return; // ページ内の詳細を閉じて一覧へ戻った
+    if (cameFromSameSite()) {
+      try { window.history.back(); return; } catch (e) {}
+    }
+    window.location.href = parentHubHref();
+  }
+  function renderBackBar(navHost) {
+    var page = document.body.getAttribute('data-page') || 'home';
+    if (page === 'home') return; // トップページには置かない
+    if (!navHost || document.getElementById('site-back-bar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'site-back-bar';
+    bar.className = 'back-bar';
+    bar.innerHTML = '<button type="button" id="site-back-btn" class="back-btn">← 前のページへ戻る</button>';
+    navHost.insertAdjacentElement('afterend', bar);
+    var btn = document.getElementById('site-back-btn');
+    if (btn) btn.addEventListener('click', requestBack);
+  }
+
   /* ---- ヘッダー・ナビ・フッターの描画 ---- */
   function renderChrome() {
     var page = document.body.getAttribute('data-page') || 'home';
@@ -168,6 +219,7 @@
         });
       });
     }
+    renderBackBar(navHost);
     var footHost = document.getElementById('site-footer');
     if (footHost) {
       footHost.innerHTML =
@@ -197,6 +249,8 @@
     fmtNewsDate: fmtNewsDate,
     Progress: Progress,
     applyFontSize: applyFontSize,
+    requestBack: requestBack,
+    parentHubHref: parentHubHref,
     I18n: window.SiteI18n || null
   };
 })();

@@ -149,6 +149,17 @@
     host.appendChild(div);
   }
 
+  /* 共通の「← 前のページへ戻る」：ニュース記事の詳細を開いていれば、先に一覧へ閉じる */
+  document.addEventListener('site:back', function (e) {
+    var box = el('news-detail-view');
+    if (state.activeNewsId && box && box.style.display !== 'none') {
+      e.preventDefault();
+      state.activeNewsId = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderNews();
+    }
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init().catch(showError); });
   else init().catch(showError);
 })();

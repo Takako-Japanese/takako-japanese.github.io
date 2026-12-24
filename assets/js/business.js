@@ -1279,6 +1279,17 @@
     host.appendChild(div);
   }
 
+  /* 共通の「← 前のページへ戻る」：ビジネス記事の詳細を開いていれば、先に記事一覧へ閉じる */
+  document.addEventListener('site:back', function (e) {
+    var box = el('biz-article-detail-view');
+    if (state.activeBizArticleId && box && box.style.display !== 'none') {
+      e.preventDefault();
+      state.activeBizArticleId = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderBizTop();
+    }
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init().catch(showError); });
   else init().catch(showError);
 })();
