@@ -7,16 +7,17 @@
 
   var Site = window.Site;
   var UI = window.UI;
-  var esc = Site.esc, Progress = Site.Progress;
+  var esc = Site.esc, Progress = Site.Progress, rubyHtml = Site.rubyHtml;
   var el = UI.el;
 
   var DATA = null, GRAMMAR = [], MID_LESSONS = [], DRAMA = [], READINGS = [];
   var GRAMMAR_MID = [], GRAMMAR_ADV = [], MID_EXPR = [], MID_CULTURE = [], DRAMA_MID = [], DRAMA_ADV = [];
   var READINGS_MID = [], READINGS_ADV = [], ADV_TOPICS = [];
+  var DISCUSSIONS = null;
 
   var state = {
     level: '中級',            // '中級' or '上級'
-    sub: 'grammar',           // 'grammar' | 'conversation' | 'readings'
+    sub: 'grammar',           // 'grammar' | 'conversation' | 'discussion' | 'readings'
     genre: 'すべて',
     query: '',
     midGrammarQuery: '',
@@ -24,7 +25,13 @@
     activeMidId: null,
     activeConvId: null,
     activeGrammarId: null,
-    activeTopicId: null
+    activeTopicId: null,
+    discYear: 'all',          // 'all' | '2026' ...（データから動的生成）
+    discCat: 'すべて',         // 'すべて' | カテゴリID
+    discQuery: '',
+    discSort: 'new',          // 'new'（新着順）| 'cat'（カテゴリ順）
+    discLastRandom: null,
+    activeDiscId: null
   };
 
   function gradeOf(g) { return g.grade || (String(g.level || '').indexOf('N1') !== -1 ? '上級' : '中級'); }
@@ -485,9 +492,244 @@
     });
   }
 
+  /* ---- 上級：ディスカッションのテーマ（年次・カテゴリ別） ---- */
+  function stripRuby(s) {
+    return String(s == null ? '' : s).replace(/\{([^{}|]+)\|[^{}|]+\}/g, '$1');
+  }
+  function discBadgeClass(b) {
+    return b === '議論しやすい' ? 'b-easy' : b === '少し深め' ? 'b-deep' : 'b-split';
+  }
+  function discYearList() {
+    if (!DISCUSSIONS) return [];
+    var ys = [];
+    DISCUSSIONS.themes.forEach(function (t) {
+      if (ys.indexOf(t.year) === -1) ys.push(t.year);
+    });
+    ys.sort();
+    return ys.reverse(); // 新しい年を左に
+  }
+  function discCatLabel(c) { return c.emoji + ' ' + c.name; }
+  function discCatMap() {
+    var map = {};
+    if (DISCUSSIONS) DISCUSSIONS.categories.forEach(function (c) { map[c.id] = c; });
+    return map;
+  }
+  function phraseBodyHtml() {
+    if (!DISCUSSIONS) return '';
+    return DISCUSSIONS.phraseGroups.map(function (g) {
+      return '<section class="disc-phrase-group">' +
+        '<div class="disc-phrase-grouphead">' +
+          '<span class="disc-phrase-ico" aria-hidden="true">' + esc(g.icon) + '</span>' +
+          '<h3 class="disc-phrase-label">' + esc(g.label) + '<span class="disc-phrase-labelko" lang="ko">' + esc(g.labelKo) + '</span></h3>' +
+        '</div>' +
+        '<p class="disc-phrase-hint">' + esc(g.hint) + '<span class="disc-phrase-hintko" lang="ko">' + esc(g.hintKo) + '</span></p>' +
+        '<ul class="disc-phrase-list">' + g.phrases.map(function (p) {
+          return '<li class="disc-phrase-item"><span class="disc-phrase-ja" lang="ja">' + esc(p.ja) + '</span><span class="disc-phrase-ko" lang="ko">' + esc(p.ko) + '</span></li>';
+        }).join('') + '</ul>' +
+      '</section>';
+    }).join('');
+  }
+  function renderDiscPhrases() {
+    var box = el('disc-phrase-body');
+    if (box && DISCUSSIONS) box.innerHTML = phraseBodyHtml();
+  }
+  function renderDiscYears() {
+    var box = el('disc-year-row');
+    if (!box || !DISCUSSIONS) return;
+    var years = discYearList();
+    if (state.discYear !== 'all' && years.indexOf(state.discYear) === -1) state.discYear = 'all';
+    var items = [{ key: 'all', label: 'すべて' }].concat(years.map(function (y) { return { key: y, label: y + '年' }; }));
+    box.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      var on = state.discYear === it.key;
+      b.className = 'disc-year-tab' + (on ? ' active' : '');
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.textContent = it.label;
+      if (it.key !== 'all') {
+        var n = document.createElement('span');
+        n.className = 'disc-year-n';
+        n.textContent = String(DISCUSSIONS.themes.filter(function (t) { return t.year === it.key; }).length);
+        b.appendChild(n);
+      }
+      b.addEventListener('click', function () {
+        if (state.discYear === it.key) return;
+        state.discYear = it.key;
+        state.activeDiscId = null;
+        renderDiscList();
+      });
+      box.appendChild(b);
+    });
+  }
+  function filteredDiscussions() {
+    if (!DISCUSSIONS) return [];
+    var q = state.discQuery.trim().toLowerCase();
+    var cmap = discCatMap();
+    var list = DISCUSSIONS.themes.filter(function (t) {
+      if (state.discYear !== 'all' && t.year !== state.discYear) return false;
+      if (state.discCat !== 'すべて' && t.cat !== state.discCat) return false;
+      if (!q) return true;
+      var c = cmap[t.cat] || {};
+      var hay = [
+        t.title, t.titleKo, t.badge, t.subcat, t.year + '/' + t.month, t.year + '年' + Number(t.month) + '月', t.roundLabel,
+        c.name || '', c.nameKo || '', t.background || '', t.backgroundKo || '',
+        t.questions.map(function (x) { return x.ja + ' ' + x.ko; }).join(' '),
+        t.keywords.map(function (k) { return stripRuby(k.ja) + ' ' + k.def + ' ' + k.ko + ' ' + k.defKo; }).join(' ')
+      ].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (state.discSort === 'cat') {
+      var order = {};
+      DISCUSSIONS.categories.forEach(function (c, i) { order[c.id] = i; });
+      list.sort(function (a, b) {
+        var ca = order[a.cat] != null ? order[a.cat] : 99;
+        var cb = order[b.cat] != null ? order[b.cat] : 99;
+        if (ca !== cb) return ca - cb;
+        return a.seq - b.seq;
+      });
+    } else {
+      list.sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return a.seq - b.seq;
+      });
+    }
+    return list;
+  }
+  function renderDiscList() {
+    if (!DISCUSSIONS) return;
+    renderDiscYears();
+    var cmap = discCatMap();
+    var cats = DISCUSSIONS.categories;
+    var labels = ['すべて'].concat(cats.map(discCatLabel));
+    var activeLabel = state.discCat === 'すべて' ? 'すべて' : discCatLabel(cmap[state.discCat] || cats[0]);
+    UI.renderChips('disc-chips', labels, activeLabel, function (lbl) {
+      if (lbl === 'すべて') {
+        state.discCat = 'すべて';
+      } else {
+        var hit = cats.filter(function (c) { return discCatLabel(c) === lbl; })[0];
+        state.discCat = hit ? hit.id : 'すべて';
+      }
+      state.activeDiscId = null;
+      renderDiscList();
+    });
+
+    var filtered = filteredDiscussions();
+    var inYear = DISCUSSIONS.themes.filter(function (t) { return state.discYear === 'all' || t.year === state.discYear; });
+    var doneTotal = inYear.filter(function (t) { return Progress.isDone(t.id); }).length;
+    el('disc-count').textContent = (state.discYear === 'all' ? '全' : state.discYear + '年 ') + filtered.length + 'テーマを表示中（' + inYear.length + 'テーマ中）';
+    el('disc-done-count').textContent = '授業済 ' + doneTotal + ' / ' + inYear.length;
+
+    ['new', 'cat'].forEach(function (k) {
+      var b = el('disc-sort-' + k);
+      if (!b) return;
+      var on = state.discSort === k;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    var grid = el('disc-grid');
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty-note card">条件に合うディスカッションテーマが見つかりませんでした。年次・カテゴリを「すべて」に戻すか、別のキーワードで探してみてください。</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    filtered.forEach(function (t) {
+      var c = cmap[t.cat] || { emoji: '', name: '' };
+      var done = Progress.isDone(t.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card reading-row disc-row';
+      btn.innerHTML =
+        '<div class="tag-row">' +
+          '<span class="tag disc-cat-tag">' + esc(discCatLabel(c)) + '</span>' +
+          '<span class="tag disc-badge ' + discBadgeClass(t.badge) + '">' + esc(t.badge) + '</span>' +
+          (done ? '<span class="tag done">授業済</span>' : '') +
+          '<span class="disc-date-badge" title="' + esc(t.date + ' ' + t.roundLabel) + '">' + esc(t.year + '/' + t.month) + '</span>' +
+        '</div>' +
+        '<div class="reading-title beg-title">' + esc(t.title) + '</div>' +
+        '<div class="disc-ko-title" lang="ko">' + esc(t.titleKo) + '</div>' +
+        '<div class="disc-card-q"><span class="disc-q-mark" aria-hidden="true">Q</span>' + esc(t.questions[0].ja) + '</div>' +
+        '<div class="disc-card-foot">' +
+          '<span class="disc-card-kws">' + t.keywords.map(function (k) { return '<span class="disc-kw">' + esc(stripRuby(k.ja)) + '</span>'; }).join('') + '</span>' +
+          '<span class="disc-card-meta">' + esc(t.roundLabel) + '・' + esc(t.subcat) + '</span>' +
+        '</div>';
+      btn.addEventListener('click', function () {
+        state.activeDiscId = t.id;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderPanel();
+      });
+      grid.appendChild(btn);
+    });
+  }
+  function pickRandomDiscussion() {
+    var list = filteredDiscussions();
+    if (!list.length) return;
+    var pool = list.length > 1 ? list.filter(function (t) { return t.id !== state.discLastRandom; }) : list;
+    if (!pool.length) pool = list;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    state.discLastRandom = pick.id;
+    state.activeDiscId = pick.id;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderPanel();
+  }
+  function renderDiscDetail(id) {
+    if (!DISCUSSIONS) return;
+    var t = DISCUSSIONS.themes.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    var c = discCatMap()[t.cat] || { emoji: '', name: '' };
+    var done = Progress.isDone(t.id);
+    var box = el('disc-detail-view');
+    box.innerHTML =
+      '<div class="reader-head">' +
+        '<button id="disc-back" class="btn" type="button">← テーマ一覧へ</button>' +
+        '<button id="disc-detail-random" class="btn" type="button">🎲 別のテーマを選ぶ</button>' +
+      '</div>' +
+      '<article class="card disc-detail">' +
+        '<div class="tag-row" style="margin-bottom:10px;">' +
+          '<span class="tag disc-cat-tag">' + esc(discCatLabel(c)) + '</span>' +
+          '<span class="tag disc-badge ' + discBadgeClass(t.badge) + '">' + esc(t.badge) + '</span>' +
+          '<span class="disc-date-badge">' + esc(t.year + '/' + t.month) + '</span>' +
+          '<span class="tag">' + esc(t.roundLabel) + '・' + esc(t.subcat) + '</span>' +
+          (done ? '<span class="tag done">授業済</span>' : '') +
+        '</div>' +
+        '<h2 class="disc-detail-title">' + esc(t.title) + '</h2>' +
+        '<p class="disc-detail-kotitle" lang="ko">' + esc(t.titleKo) + '</p>' +
+        (t.background ? '<div class="disc-bg">' +
+          '<div class="disc-bg-label">背景</div>' +
+          '<p class="disc-bg-ja">' + esc(t.background) + '</p>' +
+          (t.backgroundKo ? '<p class="disc-bg-ko" lang="ko">' + esc(t.backgroundKo) + '</p>' : '') +
+        '</div>' : '') +
+        '<h3 class="section-h">投げかけの質問（3問）</h3>' +
+        '<ol class="q-list disc-qlist">' + t.questions.map(function (q) {
+          return '<li><div class="disc-q-ja">' + esc(q.ja) + '</div><div class="disc-q-ko" lang="ko">' + esc(q.ko) + '</div></li>';
+        }).join('') + '</ol>' +
+        '<h3 class="section-h">使える表現・視点キーワード（3語）</h3>' +
+        '<ul class="disc-kw-list">' + t.keywords.map(function (k) {
+          return '<li class="disc-kw-item">' +
+            '<div class="disc-kw-head"><span class="disc-kw-ja">' + rubyHtml(k.ja) + '</span><span class="disc-kw-sep" aria-hidden="true">/</span><span class="disc-kw-ko" lang="ko">' + esc(k.ko) + '</span></div>' +
+            '<div class="disc-kw-def">' + esc(k.def) + '</div>' +
+            '<div class="disc-kw-defko" lang="ko">' + esc(k.defKo) + '</div>' +
+          '</li>';
+        }).join('') + '</ul>' +
+        '<div class="action-bar">' +
+          '<button id="disc-done-btn" class="btn ' + (done ? 'done-on' : 'primary') + '" type="button">' + (done ? '授業済（解除する）' : 'このテーマを「授業済」にする') + '</button>' +
+        '</div>' +
+      '</article>' +
+      '<details class="disc-phrases card disc-phrases-inline">' +
+        '<summary class="disc-phrases-sum"><span class="disc-phrases-ico" aria-hidden="true">🗣️</span><span class="disc-phrases-tit">意見の切り口フレーズ<span class="disc-phrases-sub">賛成・反対・条件・例・質問の20表現（日韓）</span></span><span class="disc-phrases-open" aria-hidden="true">開く</span></summary>' +
+        '<div class="disc-phrase-body">' + phraseBodyHtml() + '</div>' +
+      '</details>';
+    UI.on('disc-back', 'click', function () { state.activeDiscId = null; renderPanel(); });
+    UI.on('disc-detail-random', 'click', pickRandomDiscussion);
+    UI.on('disc-done-btn', 'click', function () { Progress.toggleDone(t.id); renderDiscDetail(t.id); });
+  }
+
   /* ---- サブ切替とパネル表示 ---- */
   function hidePanes() {
     ['mid-grammar-view', 'mid-conv-view', 'adv-grammar-view', 'adv-conv-view',
+      'adv-disc-view', 'disc-detail-view',
       'readings-list-view', 'reading-detail-view', 'mid-detail-view', 'conv-detail-view',
       'grammar-detail-view', 'topic-detail-view'].forEach(function (id) {
       var node = el(id);
@@ -499,7 +741,7 @@
     var isMid = state.level === '中級';
     var sub = state.sub;
 
-    ['grammar', 'conversation', 'readings'].forEach(function (s) {
+    ['grammar', 'conversation', 'discussion', 'readings'].forEach(function (s) {
       var b = el('sub-' + s);
       if (!b) return;
       var on = s === sub;
@@ -546,6 +788,23 @@
       return;
     }
 
+    if (sub === 'discussion') {
+      if (!DISCUSSIONS) {
+        // データが読めないときは文法タブへ戻す
+        state.sub = 'grammar';
+        renderPanel();
+        return;
+      }
+      if (state.activeDiscId) {
+        el('disc-detail-view').style.display = 'block';
+        renderDiscDetail(state.activeDiscId);
+      } else {
+        el('adv-disc-view').style.display = 'block';
+        renderDiscList();
+      }
+      return;
+    }
+
     if (state.activeReadingId) {
       el('reading-detail-view').style.display = 'block';
       renderReadingDetail(state.activeReadingId);
@@ -562,6 +821,7 @@
     state.activeConvId = null;
     state.activeTopicId = null;
     state.activeReadingId = null;
+    state.activeDiscId = null;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderPanel();
   }
@@ -588,8 +848,19 @@
     });
 
     var isMid = level === '中級';
+    // 上級：ディスカッションのテーマ（年次・カテゴリ別の別ファイル）
+    if (!isMid) {
+      try {
+        DISCUSSIONS = await Site.loadJSON('data/discussions.json');
+      } catch (e2) {
+        DISCUSSIONS = null;
+      }
+    }
+
     el('sub-grammar').textContent = isMid ? ('📘 文法・表現（' + (MID_EXPR.length + GRAMMAR_MID.length) + '）') : ('📘 文法（' + GRAMMAR_ADV.length + '）');
     el('sub-conversation').textContent = isMid ? ('💬 会話（' + (MID_CULTURE.length + DRAMA_MID.length) + '）') : ('💬 会話（' + (DRAMA_ADV.length + ADV_TOPICS.length) + '）');
+    var discBtn = el('sub-discussion');
+    if (discBtn) discBtn.textContent = DISCUSSIONS ? ('🗣️ ディスカッション（' + DISCUSSIONS.themes.length + '）') : '🗣️ ディスカッション';
     el('sub-readings').textContent = '📖 読み物（' + (isMid ? READINGS_MID.length : READINGS_ADV.length) + '）';
 
     // 中級専用の見出し（文化トーク・会話教材の分け）
@@ -599,23 +870,34 @@
 
     var params = new URLSearchParams(window.location.search);
     var sub = params.get('sub');
-    state.sub = (sub === 'conversation' || sub === 'readings' || sub === 'grammar') ? sub : 'grammar';
-    // URL の ?q= は読み物・文法の検索の初期値（トップの検索結果から移動したとき）
+    var allowedSubs = ['conversation', 'readings', 'grammar'];
+    if (!isMid && DISCUSSIONS) allowedSubs.push('discussion');
+    state.sub = allowedSubs.indexOf(sub) !== -1 ? sub : 'grammar';
+    // URL の ?q= は読み物・文法・ディスカッションの検索の初期値（トップの検索結果から移動したとき）
     var q0 = params.get('q');
     if (q0) {
       state.query = q0;
       state.midGrammarQuery = q0;
+      state.discQuery = q0;
       var rs0 = el('reading-search');
       if (rs0) rs0.value = q0;
       var mgs0 = el('mid-grammar-search');
       if (mgs0) mgs0.value = q0;
+      var ds0 = el('disc-search');
+      if (ds0) ds0.value = q0;
     }
+    if (DISCUSSIONS) renderDiscPhrases();
 
     UI.on('sub-grammar', 'click', function () { setSub('grammar'); });
     UI.on('sub-conversation', 'click', function () { setSub('conversation'); });
+    UI.on('sub-discussion', 'click', function () { setSub('discussion'); });
     UI.on('sub-readings', 'click', function () { setSub('readings'); });
     UI.on('reading-search', 'input', function (e) { state.query = e.target.value; renderReadings(); });
     UI.on('mid-grammar-search', 'input', function (e) { state.midGrammarQuery = e.target.value; renderMidGrammar(); });
+    UI.on('disc-search', 'input', function (e) { state.discQuery = e.target.value; renderDiscList(); });
+    UI.on('disc-sort-new', 'click', function () { state.discSort = 'new'; renderDiscList(); });
+    UI.on('disc-sort-cat', 'click', function () { state.discSort = 'cat'; renderDiscList(); });
+    UI.on('disc-random-btn', 'click', pickRandomDiscussion);
 
     renderPanel();
   }

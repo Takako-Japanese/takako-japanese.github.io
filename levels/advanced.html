@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>上級（文法5・会話2＋ディスカッション4・読み物4） | 日本語レッスン</title>
-<meta name="description" content="上級の日本語教材。N1重要文法5項目、会話教材2本とディスカッショントピック4本、上級読み物4編をまとめています。">
+<title>上級（文法5・会話2・ディスカッション150テーマ・読み物4） | 日本語レッスン</title>
+<meta name="description" content="上級の日本語教材。N1重要文法5項目、会話教材2本とディスカッショントピック4本、年次・カテゴリ別のディスカッションテーマ150（韓国語訳・質問・使える表現つき）、上級読み物4編をまとめています。">
 <meta property="og:title" content="上級 | 日本語レッスン">
-<meta property="og:description" content="N1重要文法5項目、会話2本＋ディスカッション4本、読み物4編。">
+<meta property="og:description" content="N1重要文法5項目、会話2本＋ディスカッション4本、年次別ディスカッションテーマ150、読み物4編。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="日本語レッスン">
 <meta property="og:url" content="https://takako-japanese.github.io/levels/advanced.html">
@@ -18,11 +18,12 @@
 <div class="app">
   <div id="site-header"></div>
 
-  <h1 class="sr-only">上級 — 文法・会話・読み物</h1>
+  <h1 class="sr-only">上級 — 文法・会話・ディスカッション・読み物</h1>
 
-  <div class="sub-seg level-seg" id="sub-seg" role="tablist" aria-label="上級の教材切替（文法・会話・読み物）">
+  <div class="sub-seg level-seg" id="sub-seg" role="tablist" aria-label="上級の教材切替（文法・会話・ディスカッション・読み物）">
     <button id="sub-grammar" type="button" role="tab" class="active" aria-selected="true">文法</button>
     <button id="sub-conversation" type="button" role="tab" aria-selected="false">会話</button>
+    <button id="sub-discussion" type="button" role="tab" aria-selected="false">🗣️ ディスカッション</button>
     <button id="sub-readings" type="button" role="tab" aria-selected="false">読み物</button>
   </div>
 
@@ -70,6 +71,42 @@
     <h3 class="section-h">上級ディスカッショントピック（質問付き）<span class="h-count" id="adv-topic-count"></span></h3>
     <div id="adv-topic-list" class="reading-list"></div>
   </div>
+
+  <!-- 上級：ディスカッションのテーマ（年次・カテゴリ別） -->
+  <div id="adv-disc-view" style="display:none;">
+    <details class="disc-phrases card" id="disc-phrase-card">
+      <summary class="disc-phrases-sum">
+        <span class="disc-phrases-ico" aria-hidden="true">🗣️</span>
+        <span class="disc-phrases-tit">意見の切り口フレーズ<span class="disc-phrases-sub">賛成・反対・条件・例・質問の20表現（日韓）</span></span>
+        <span class="disc-phrases-open" aria-hidden="true">開く</span>
+      </summary>
+      <div id="disc-phrase-body" class="disc-phrase-body"></div>
+    </details>
+
+    <p class="disc-lead">1つのテーマについて、意見・理由・具体例・反対意見を話し合います。<strong>🎲 ボタン</strong>で、いま絞り込んでいる年次・カテゴリの中からテーマを1つ選べます。</p>
+
+    <div class="disc-year-row" id="disc-year-row" role="tablist" aria-label="年次で絞り込み"></div>
+
+    <div class="controls">
+      <input id="disc-search" class="search-input" type="search" placeholder="テーマ・韓国語・キーワードで探す（例：AI、環境、결혼）">
+      <div id="disc-chips" class="chip-row" role="group" aria-label="カテゴリで絞り込み"></div>
+      <div class="disc-toolbar">
+        <div class="disc-sort" role="group" aria-label="並び順">
+          <button id="disc-sort-new" type="button" class="disc-sort-btn active" aria-pressed="true">🆕 新着順</button>
+          <button id="disc-sort-cat" type="button" class="disc-sort-btn" aria-pressed="false">📚 カテゴリ順</button>
+        </div>
+        <button id="disc-random-btn" type="button" class="btn disc-random-btn">🎲 ランダムで1テーマ選ぶ</button>
+      </div>
+    </div>
+
+    <div class="stats-line">
+      <span id="disc-count"></span>
+      <span id="disc-done-count"></span>
+    </div>
+
+    <div id="disc-grid" class="reading-list"></div>
+  </div>
+  <div id="disc-detail-view" style="display:none;"></div>
 
   <!-- 読み物（中級・上級 共通ビュー） -->
   <div id="readings-list-view" style="display:none;">
