@@ -3642,6 +3642,7 @@ html[data-lang="ko"] .beg-to-top .top-ko { font-size: 13.5px; color: var(--text)
 .dr-head h2 { margin: 0; font-size: clamp(18px, 4.5vw, 22px); font-weight: 800; line-height: 1.45; }
 .dr-lead { margin: 6px 0 0; font-size: 13px; line-height: 1.75; color: var(--quiet); }
 .dr-section .controls { margin-bottom: 10px; }
+.dr-section .dn-list { grid-template-columns: 1fr; }
 .dr-section .stats-line { flex-wrap: wrap; gap: 2px 12px; }
 .tag.dr-lv-mid { background: var(--green-soft); color: var(--green); }
 .tag.dr-lv-adv { background: var(--sky-soft); color: var(--sky); }
