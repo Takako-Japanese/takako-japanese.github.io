@@ -91,12 +91,35 @@
     </a>
   </div>
 
+  <section class="dr-section" id="daily-readings" aria-labelledby="dr-heading">
+    <div class="dr-head">
+      <h2 id="dr-heading">📖 毎朝の読み物アーカイブ（中級・上級）</h2>
+      <p class="dr-lead">毎朝07:15更新の読み物（中級3本・上級3本）。年・レベル・配信日で絞り込めます。本文は転載せず、要約（日韓）・重要語彙8語・質問3問・元記事リンクで紹介しています。</p>
+    </div>
+    <div class="controls">
+      <input id="dr-search" class="search-input" type="search" placeholder="毎朝の読み物を検索（例：正月、プルトニウム、ことば）" aria-label="毎朝の読み物を検索">
+    </div>
+    <div class="dn-year-row" id="dr-year-row" role="tablist" aria-label="年で絞り込み（データに新しい年が増えるとタブが自動で増えます）"></div>
+    <div class="dn-filter-label" id="dr-level-label">レベルで絞り込み（中級・上級）</div>
+    <div id="dr-level-chips" class="chip-row dn-chips" role="group" aria-labelledby="dr-level-label"></div>
+    <div class="stats-line">
+      <span id="dr-count"></span>
+      <span id="dr-latest"></span>
+    </div>
+    <div id="dr-list-view">
+      <div id="dr-list" class="reading-list dn-list"></div>
+    </div>
+    <div id="dr-detail-view" style="display:none;"></div>
+  </section>
+
   <div id="site-footer" class="footer-info card site-footer"></div>
 </div>
 <script>window.SITE_ROOT = '../';</script>
 <script src="../assets/js/site-config.js"></script>
 <script src="../assets/js/core.js"></script>
 <script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/common-ui.js"></script>
 <script src="../assets/js/home.js"></script>
+<script src="../assets/js/daily-readings.js"></script>
 </body>
 </html>

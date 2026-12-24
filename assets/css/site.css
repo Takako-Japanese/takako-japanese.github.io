@@ -3632,3 +3632,27 @@ html[data-lang="ko"] .beg-to-top .top-ko { font-size: 13.5px; color: var(--text)
   .dn-gchip.active .dn-gchip-n { background: rgba(15, 23, 26, .25); color: var(--on-key); }
 }
 #news-daily-view .stats-line { flex-wrap: wrap; gap: 2px 12px; }
+
+/* ============================================================
+   レベル別：📖 毎朝の読み物アーカイブ（data/daily-readings.json）— .dr-*
+   年次タブ・レベルチップ・配信日/月タグ・日韓要約・重要語彙・質問・元記事リンク
+   ============================================================ */
+.dr-section { margin-top: 22px; }
+.dr-head { margin: 0 2px 10px; }
+.dr-head h2 { margin: 0; font-size: clamp(18px, 4.5vw, 22px); font-weight: 800; line-height: 1.45; }
+.dr-lead { margin: 6px 0 0; font-size: 13px; line-height: 1.75; color: var(--quiet); }
+.dr-section .controls { margin-bottom: 10px; }
+.dr-section .stats-line { flex-wrap: wrap; gap: 2px 12px; }
+.tag.dr-lv-mid { background: var(--green-soft); color: var(--green); }
+.tag.dr-lv-adv { background: var(--sky-soft); color: var(--sky); }
+.tag.dr-genre { background: var(--fill); color: var(--text); }
+.dr-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 2px; }
+.dr-foot .dn-link { cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; }
+.dr-detail-title { margin: 0 0 8px; font-size: 20px; line-height: 1.45; overflow-wrap: anywhere; }
+.dr-summary-ja { margin: 0; font-size: 15px; line-height: 1.85; color: var(--text); word-break: break-word; }
+.dr-summary-ko { margin: 0; font-size: 14px; line-height: 1.7; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+#dr-detail-view .news-url { display: block; overflow-wrap: anywhere; }
+.dr-section .empty-note { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .dr-foot .dn-link { flex: 1 1 auto; text-align: center; }
+}
