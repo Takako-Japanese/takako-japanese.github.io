@@ -829,6 +829,109 @@
     return '<svg class="psvg pos-room-svg" viewBox="0 0 400 280" role="img" aria-label="部屋の地図：つくえ、いす、ベッド、ねこ、本、かばん、時計、まど、ごみ箱" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
   }
 
+  function posRichHtml(s) {
+    var src = String(s == null ? '' : s);
+    function marks(t) {
+      return t.replace(/○/g, '<span class="pm pm-ok">○</span>')
+        .replace(/×/g, '<span class="pm pm-ng">×</span>')
+        .replace(/△/g, '<span class="pm pm-mid">△</span>');
+    }
+    var out = '', last = 0, m;
+    var re = /«([^»]+)»/g;
+    while ((m = re.exec(src))) {
+      out += marks(esc(src.slice(last, m.index)));
+      out += '<strong class="em-key">' + esc(m[1]) + '</strong>';
+      last = re.lastIndex;
+    }
+    return out + marks(esc(src.slice(last)));
+  }
+
+  function posCmpCellLines(cell) {
+    var lines = Array.isArray(cell) ? cell : [cell];
+    return lines.map(function (ln) { return '<span class="pos-cmp-line" lang="ja">' + posRichHtml(ln) + '</span>'; }).join('');
+  }
+
+  function posCompareHtml(c) {
+    if (!c) return '';
+    var head = (c.head || []).map(function (h, i) {
+      return '<th scope="col"' + (i === 0 ? ' class="pos-cmp-corner"' : '') + ' lang="ja">' + (i === 0 ? esc(h) : rubyHtml(h)) + '</th>';
+    }).join('');
+    var rows = (c.rows || []).map(function (r) {
+      return '<tr><th scope="row" lang="ja">' + esc(r.label) + '</th>' + (r.cells || []).map(function (cell) {
+        return '<td>' + posCmpCellLines(cell) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var mcards = '';
+    if (c.head && c.head.length > 1) {
+      mcards = c.head.slice(1).map(function (w, wi) {
+        var mrows = (c.rows || []).map(function (r) {
+          return '<div class="pos-cmp-mrow"><span class="pos-cmp-mlabel" lang="ja">' + esc(r.label) + '</span><span class="pos-cmp-mval">' + posCmpCellLines((r.cells || [])[wi]) + '</span></div>';
+        }).join('');
+        return '<div class="pos-cmp-mcard"><div class="pos-cmp-mword" lang="ja">' + rubyHtml(w) + '</div>' + mrows + '</div>';
+      }).join('');
+    }
+    return '<h5 class="pos-minih">' + esc(c.titleJa || '比較') + ' <span lang="ko">' + esc(c.titleKo || '') + '</span></h5>' +
+      '<div class="pos-cmp-wrap"><table class="pos-cmp-table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="pos-cmp-mobile">' + mcards + '</div>';
+  }
+
+  function posCheckHtml(list) {
+    if (!list || !list.length) return '';
+    var META = {
+      ok:  { lbl: '○ 自然', ko: '자연스러움', mark: '○' },
+      mid: { lbl: '△ → ○ こっちが自然', ko: '이쪽이 자연스러움', mark: '△' },
+      ng:  { lbl: '× → ○ 正しい言い方', ko: '올바른 표현', mark: '×' }
+    };
+    var cards = list.map(function (ex) {
+      var v = META[ex.verdict] ? ex.verdict : 'ok';
+      var meta = META[v];
+      var origCls = v === 'ok' ? 'is-ok' : (v === 'mid' ? 'is-mid' : 'is-ng');
+      var html = '<div class="pos-chk pos-chk-' + v + '">' +
+        '<div class="pos-chk-badge">' + esc(meta.lbl) + ' <span lang="ko">' + esc(meta.ko) + '</span></div>' +
+        '<div class="pos-chk-line ' + origCls + '"><span class="pos-chk-mark" aria-hidden="true">' + meta.mark + '</span><span lang="ja">' + emphHtml(ex.jp) + '</span></div>';
+      if (ex.fixJp) {
+        html += '<div class="pos-chk-line is-ok"><span class="pos-chk-mark" aria-hidden="true">○</span><span lang="ja">' + emphHtml(ex.fixJp) + '</span></div>';
+      }
+      html += '<div class="pos-chk-ko" lang="ko">' + emphHtml(ex.ko) + '</div>' +
+        '<p class="pos-chk-note" lang="ja">' + esc(ex.noteJa) + '</p>' +
+        '<p class="pos-chk-note ko" lang="ko">' + esc(ex.noteKo) + '</p>' +
+      '</div>';
+      return html;
+    }).join('');
+    return '<h5 class="pos-minih">例文でチェック（○・△・×） <span lang="ko">예문으로 확인</span></h5>' +
+      '<div class="pos-chk-grid">' + cards + '</div>';
+  }
+
+  function posKoPointHtml(kp) {
+    if (!kp) return '';
+    var rows = (kp.rows || []).map(function (r) {
+      var w = r.ruby ? rubyHtml(r.ruby) : esc(r.word);
+      return '<div class="pos-kp-row">' +
+        '<div class="pos-kp-word" lang="ja">' + w + '</div>' +
+        '<div class="pos-kp-body">' +
+          '<div class="pos-kp-cue" lang="ko">' + posRichHtml(r.cueKo) + '</div>' +
+          '<div class="pos-kp-ex" lang="ja">' + esc(r.exJa) + ' <span class="ko" lang="ko">' + esc(r.exKo) + '</span></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    return '<div class="pos-kopoint">' +
+      '<p class="pos-kopoint-title">🇰🇷 ' + esc(kp.titleJa || '') + ' <span class="ko" lang="ko">' + esc(kp.titleKo || '') + '</span></p>' +
+      '<p class="pos-kopoint-desc" lang="ja">' + esc(kp.descJa || '') + '</p>' +
+      '<p class="pos-kopoint-desc ko" lang="ko">' + esc(kp.descKo || '') + '</p>' +
+      '<div class="pos-kp-rows">' + rows + '</div>' +
+      (kp.summaryJa ? '<div class="pos-kopoint-sum"><p lang="ja">' + esc(kp.summaryJa) + '</p><p class="ko" lang="ko">' + esc(kp.summaryKo || '') + '</p></div>' : '') +
+    '</div>';
+  }
+
+  function posReadNoteHtml(rn) {
+    if (!rn) return '';
+    return '<div class="pos-readnote">' +
+      '<p class="pos-readnote-title">🔤 ' + esc(rn.titleJa || '') + ' <span lang="ko">' + esc(rn.titleKo || '') + '</span></p>' +
+      '<p lang="ja">' + esc(rn.jp || '') + '</p>' +
+      '<p class="ko" lang="ko">' + esc(rn.ko || '') + '</p>' +
+    '</div>';
+  }
+
   function renderPosition() {
     var box = el('beg-position-view');
     if (!box) return;
@@ -877,7 +980,8 @@
         var wHtml = it.ruby ? rubyHtml(it.ruby) : esc(it.word);
         return '<div class="pos-use-item">' +
           '<div class="pos-use-top"><span class="pos-use-word" lang="ja">' + wHtml + '</span><span class="pos-use-ko" lang="ko">' + esc(it.ko) + '</span></div>' +
-          '<div class="pos-use-key">' + esc(it.key) + '</div>' +
+          '<div class="pos-use-key" lang="ja">' + esc(it.key) + '</div>' +
+          (it.keyKo ? '<div class="pos-use-key-ko" lang="ko">' + posRichHtml(it.keyKo) + '</div>' : '') +
           '<p class="pos-desc" lang="ja">' + esc(it.descJa) + '</p>' +
           '<p class="pos-desc-ko" lang="ko">' + esc(it.descKo) + '</p>' +
           '<div class="pos-ex"><div class="pos-ex-jp" lang="ja">' + emphHtml(it.exJa) + '</div><div class="pos-ex-ko" lang="ko">' + emphHtml(it.exKo) + '</div></div>' +
@@ -888,6 +992,10 @@
         '<h4 class="pos-subh">' + esc(u.title) + ' <span class="pos-subh-ko" lang="ko">' + esc(u.titleKo) + '</span></h4>' +
         '<p class="pos-usage-desc">' + esc(u.descJa) + ' <span lang="ko">' + esc(u.descKo) + '</span></p>' +
         '<div class="pos-use-grid" style="--pos-cols:' + n + ';">' + items + '</div>' +
+        posCompareHtml(u.compare) +
+        posCheckHtml(u.examples) +
+        posKoPointHtml(u.koPoint) +
+        posReadNoteHtml(u.readingNote) +
         '<div class="pos-tip"><span class="pos-tip-lbl">💡 ポイント</span><p>' + esc(u.tipJa) + '</p><p class="pos-tip-ko" lang="ko">' + esc(u.tipKo) + '</p></div>' +
       '</div>';
     }).join('');
