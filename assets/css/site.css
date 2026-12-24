@@ -3631,3 +3631,4 @@ html[data-lang="ko"] .beg-to-top .top-ko { font-size: 13.5px; color: var(--text)
   .dn-year-tab.active .dn-year-n { background: rgba(15, 23, 26, .25); color: var(--on-key); }
   .dn-gchip.active .dn-gchip-n { background: rgba(15, 23, 26, .25); color: var(--on-key); }
 }
+#news-daily-view .stats-line { flex-wrap: wrap; gap: 2px 12px; }
