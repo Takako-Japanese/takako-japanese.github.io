@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#0F8B7D">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/weekly-readings.css">
 </head>
 <body data-page="levels">
 <div class="app">
@@ -25,6 +26,7 @@
     <button id="sub-conversation" type="button" role="tab" aria-selected="false">会話</button>
     <button id="sub-readings" type="button" role="tab" aria-selected="false">読み物</button>
     <button id="sub-discussion" type="button" role="tab" aria-selected="false">🗣️ ディスカッション</button>
+    <button id="sub-reading40" type="button" role="tab" aria-selected="false" data-no-i18n>📚 40分読み物</button>
   </div>
 
   <!-- 文法・表現 -->
@@ -123,6 +125,9 @@
     <div id="mdisc-list"></div>
   </div>
 
+  <!-- 40分授業用読み物（ことばコラム3本＋ストーリー2本・毎週金曜追加） -->
+  <div id="reading40-view" style="display:none;" data-no-i18n></div>
+
   <div id="reading-detail-view" style="display:none;"></div>
   <div id="mid-detail-view" style="display:none;"></div>
   <div id="conv-detail-view" style="display:none;"></div>
@@ -139,5 +144,6 @@
 <script src="../assets/js/level-pages.js"></script>
 <script>LevelPages.initIntermediate();</script>
 <script src="../assets/js/mid-discussions.js"></script>
+<script src="../assets/js/weekly-readings.js"></script>
 </body>
 </html>
