@@ -16,14 +16,14 @@
 | `levels/advanced.html` | 上級：文法5／会話2＋ディスカッション4／読み物4 |
 | `scenes/index.html` | シーン別の入口 |
 | `scenes/travel.html` | 旅行：3泊4日のシーン別会話11／リアル表現7テーマ／旅行用語集72語 |
-| `scenes/business.html` | ビジネス：会話4／敬語ガイド／記事4／ミーティング／プレゼンテーション／グラフ説明6 |
+| `scenes/business.html` | ビジネス：会話4／敬語ガイド／記事4／✉️メール（2026年実務テンプレ8種）／💬チャット（2026年実務テンプレ8種）／ミーティング（オンライン会議の表現つき）／プレゼンテーション／グラフ説明6 |
 | `scenes/drama.html` | ドラマ・映画：10教材 |
 | `scenes/news.html` | ニュース記事：2本（要約・語彙・質問・元記事リンク） |
 | `tools/index.html` | 辞書・ツールの入口（語彙帳・敬語早見表・助詞・数字・旅行用語集・五十音表） |
 | `tools/vocab.html` | 語彙帳：184語（レベル別・ジャンル別・検索・テスト） |
 | `jlpt/index.html` | JLPT（N3・N2・N1）準備中 |
 
-各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`scenes/business.html?sub=graph`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`）。
+各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`scenes/business.html?sub=graph`、`scenes/business.html?sub=email`、`scenes/business.html?sub=chat`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`）。
 
 ## フォルダ構成
 
@@ -43,6 +43,7 @@
 │   ├── numbers.json       … 数字・助数詞・カレンダー
 │   ├── position.json      … 位置表現（17語・部屋の地図・文型・使い分け）
 │   ├── compound.json      … 複合動詞（後項動詞28個・4カテゴリ）
+│   ├── business-2026.json … ビジネス2026年実務表現（メール・チャット・オンライン会議）
 │   └── travel.json        … 旅行会話11シーン・リアル表現7テーマと旅行用語72語
 ├── audio/        … 五十音表の音声（MP3・74ファイル）
 └── assets/

@@ -2471,3 +2471,219 @@ a.chip-link:active { transform: scale(.97); }
 .pot-notes { margin: 10px 0 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 5px; }
 .pot-notes li { font-size: 12.5px; line-height: 1.65; color: var(--text); }
 .pot-note-ko { display: block; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
+
+/* ============================================================
+   ビジネス：2026年実務表現（メール・チャット・オンライン会議）
+   ============================================================ */
+.biz26-quicknav { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.biz26-nav-chip {
+  appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--key-ink);
+  border-radius: 999px; padding: 7px 12px; min-height: 38px; font: inherit; font-size: 12.5px;
+  font-weight: 800; cursor: pointer; box-shadow: var(--shadow);
+}
+.biz26-nav-chip:active { transform: scale(.97); }
+.biz26-cross { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.biz26-cross-btn {
+  appearance: none; border: 1px solid var(--key); background: var(--key-soft); color: var(--key-ink);
+  border-radius: 999px; padding: 8px 13px; min-height: 40px; font: inherit; font-size: 12.5px;
+  font-weight: 800; cursor: pointer; text-align: left;
+}
+.biz26-cross-btn:active { transform: scale(.97); }
+.biz26-panel { margin-bottom: 14px; }
+.biz26-anchor { scroll-margin-top: 70px; }
+.biz26-sec { scroll-margin-top: 70px; }
+
+.biz26-p { margin: 7px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.biz26-p-ko { margin: 3px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+.biz26-tip { margin: 8px 0 0; padding: 7px 10px; border-radius: 9px; background: var(--key-soft); font-size: 12.5px; line-height: 1.6; font-weight: 700; color: var(--key-ink); }
+.biz26-tip-ko { margin: 3px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
+.biz26-ko-label { margin: 10px 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: var(--sky); }
+.biz26-ko-block { background: var(--sky-soft); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.biz26-tip-ko-inline { display: block; margin-top: 4px; font-size: 12px; line-height: 1.55; color: var(--quiet); font-weight: 500; word-break: keep-all; }
+.biz26-ng-ko { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+.biz26-ng-ko.ok { color: var(--quiet); }
+
+/* 6パーツ構成 */
+.biz26-steps { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 720px) { .biz26-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-step { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 12px; min-width: 0; }
+.biz26-step-head { display: flex; align-items: center; gap: 8px; }
+.biz26-step-no { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; }
+.biz26-step-ico { font-size: 18px; line-height: 1; }
+.biz26-step-titles { min-width: 0; }
+.biz26-step-name { font-size: 15px; font-weight: 800; line-height: 1.4; }
+.biz26-step-ko { font-size: 11.5px; font-weight: 700; color: var(--key-ink); word-break: keep-all; }
+.biz26-ex { margin-top: 7px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.biz26-ex-jp { font-size: 13.5px; font-weight: 700; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.biz26-ex-ko { margin-top: 2px; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+.biz26-sample { margin-top: 12px; background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 12px; }
+.biz26-sample-head { font-size: 12.5px; font-weight: 800; color: var(--key-ink); margin-bottom: 6px; }
+.biz26-pre, .biz26-tpl-body {
+  margin: 0; padding: 10px 11px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  font-family: inherit; font-size: 12.5px; line-height: 1.75; color: var(--text);
+  white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-width: 100%;
+}
+
+/* 件名 */
+.biz26-formula { background: var(--key-soft); border: 1px solid var(--key); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; }
+.biz26-formula-lbl { font-size: 11px; font-weight: 800; color: var(--key-ink); }
+.biz26-formula-main { font-size: 13.5px; font-weight: 800; line-height: 1.55; margin-top: 2px; }
+.biz26-formula-ex { font-size: 12.5px; line-height: 1.55; color: var(--quiet); margin-top: 3px; overflow-wrap: anywhere; }
+.biz26-subj-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-subj-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-subj { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-subj-line { display: flex; align-items: flex-start; gap: 6px; }
+.biz26-subj-line + .biz26-subj-line { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.biz26-mark { flex: 0 0 auto; font-size: 15px; font-weight: 800; line-height: 1.4; }
+.biz26-subj-line.ng .biz26-mark { color: var(--coral); }
+.biz26-subj-line.ok .biz26-mark { color: #106B3D; }
+@media (prefers-color-scheme: dark) { .biz26-subj-line.ok .biz26-mark { color: var(--green); } }
+.biz26-subj-body { min-width: 0; }
+.biz26-subj-jp { font-size: 13.5px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; }
+.biz26-subj-line.ng .biz26-subj-jp { color: var(--coral); font-weight: 600; }
+.biz26-subj-ko { font-size: 11.5px; line-height: 1.5; color: var(--quiet); margin-top: 1px; overflow-wrap: anywhere; }
+
+/* テンプレート */
+.biz26-tpl { scroll-margin-top: 70px; }
+.biz26-tpl-scene-ko { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--key-ink); }
+.biz26-copy-wrap { margin-top: 10px; }
+.biz26-tpl-label { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--quiet); margin: 8px 0 4px; }
+.biz26-tpl-label:first-child { margin-top: 0; }
+.biz26-tpl-subject { background: var(--key-soft); border: 1px solid var(--key); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 800; line-height: 1.55; overflow-wrap: anywhere; }
+.biz26-tpl-subject-ko { margin-top: 3px; font-size: 11.5px; color: var(--quiet); overflow-wrap: anywhere; }
+.biz26-copy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.biz26-copy-btn { font-size: 12.5px; padding: 8px 12px; min-height: 42px; }
+.biz26-copy-btn.is-copied { background: #106B3D; border-color: #106B3D; color: #fff; }
+@media (prefers-color-scheme: dark) { .biz26-copy-btn.is-copied { background: var(--green); border-color: var(--green); color: #0F171A; } }
+
+/* 敬語強度・行き違い */
+.biz26-level-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-level-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.biz26-level { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-level-target { font-size: 12px; font-weight: 800; color: var(--key-ink); }
+.biz26-level-target-ko { display: block; font-size: 11px; font-weight: 700; color: var(--quiet); word-break: keep-all; }
+.biz26-level-jp { margin-top: 5px; font-size: 14.5px; font-weight: 800; line-height: 1.5; }
+.biz26-level-ko { font-size: 12px; color: var(--quiet); line-height: 1.5; word-break: keep-all; }
+.biz26-mismatch { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 720px) { .biz26-mismatch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-mismatch-item { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-mismatch-jp { font-size: 14px; font-weight: 800; line-height: 1.55; }
+.biz26-mismatch-ko { font-size: 12.5px; color: var(--quiet); line-height: 1.5; margin-top: 2px; word-break: keep-all; }
+
+/* カタカナ語 */
+.biz26-kata-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-kata-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-kata { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-kata-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.biz26-kata-word { font-size: 14px; font-weight: 800; color: var(--coral); }
+.biz26-kata-arrow { font-size: 12px; color: var(--quiet); font-weight: 800; }
+.biz26-kata-better { font-size: 14.5px; font-weight: 800; color: #106B3D; line-height: 1.45; }
+@media (prefers-color-scheme: dark) { .biz26-kata-better { color: var(--green); } }
+.biz26-kata-ko { font-size: 11.5px; color: var(--quiet); margin-top: 2px; overflow-wrap: anywhere; }
+
+/* AI */
+.biz26-ai-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-ai-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-ai-point { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-ai-head { display: flex; align-items: flex-start; gap: 8px; }
+.biz26-ai-no { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--teal); color: #fff; font-size: 12px; font-weight: 800; }
+.biz26-ai-jp { font-size: 14px; font-weight: 800; line-height: 1.45; }
+.biz26-ai-ko { font-size: 11.5px; font-weight: 700; color: var(--key-ink); line-height: 1.45; word-break: keep-all; }
+.biz26-tone-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-tone-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-tone { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-tone-target { font-size: 13.5px; font-weight: 800; color: var(--key-ink); margin-bottom: 5px; }
+.biz26-tone-target-ko { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--quiet); word-break: keep-all; }
+.biz26-tone-row { display: flex; align-items: flex-start; gap: 6px; background: var(--card); border-radius: 9px; padding: 6px 8px; }
+.biz26-tone-row + .biz26-tone-row { margin-top: 5px; }
+.biz26-tone-lbl { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--key-ink); background: var(--key-soft); border-radius: 999px; padding: 1px 7px; margin-top: 2px; white-space: nowrap; }
+.biz26-tone-val { min-width: 0; }
+.biz26-tone-jp { font-size: 13px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.biz26-tone-ko { font-size: 11.5px; color: var(--quiet); line-height: 1.5; margin-top: 1px; overflow-wrap: anywhere; }
+.biz26-check-box { margin-top: 12px; background: var(--amber-soft); border-radius: 12px; padding: 10px 12px; }
+.biz26-check-title { font-size: 13px; font-weight: 800; color: var(--amber); }
+.biz26-check { margin: 6px 0 0; padding-left: 1.15em; font-size: 13px; line-height: 1.7; }
+.biz26-check li + li { margin-top: 2px; }
+
+/* チャット：ルール・略語 */
+.biz26-rule-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-rule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-rule { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-rule-head { display: flex; align-items: flex-start; gap: 7px; }
+.biz26-rule-no { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 800; }
+.biz26-rule-ico { font-size: 17px; line-height: 1.2; }
+.biz26-rule-titles { min-width: 0; }
+.biz26-rule-jp { font-size: 14.5px; font-weight: 800; line-height: 1.45; }
+.biz26-rule-ko { font-size: 11.5px; font-weight: 700; color: var(--key-ink); line-height: 1.45; word-break: keep-all; }
+.biz26-abbr-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-abbr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-abbr { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-abbr-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.biz26-abbr-code { font-size: 13.5px; font-weight: 800; letter-spacing: .03em; color: var(--sky); background: var(--sky-soft); border-radius: 8px; padding: 1px 7px; }
+.biz26-abbr-arrow { font-size: 12px; color: var(--quiet); font-weight: 800; }
+.biz26-abbr-jp { font-size: 13.5px; font-weight: 800; line-height: 1.45; }
+.biz26-abbr-ko { font-size: 11.5px; color: var(--quiet); margin-top: 2px; word-break: keep-all; }
+.biz26-abbr-note { margin: 5px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+
+/* チャット：メール比較 */
+.biz26-pair-list { display: flex; flex-direction: column; gap: 10px; }
+.biz26-pair { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-pair-scene { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: var(--key-ink); margin-bottom: 7px; }
+.biz26-pair-ico { font-size: 16px; }
+.biz26-pair-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+@media (min-width: 720px) { .biz26-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-side { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; min-width: 0; }
+.biz26-side.mail { border-left: 4px solid var(--sky); }
+.biz26-side.chat { border-left: 4px solid var(--teal); }
+.biz26-side-lbl { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 8px; margin-bottom: 4px; }
+.biz26-side.mail .biz26-side-lbl { background: var(--sky-soft); color: var(--sky); }
+.biz26-side.chat .biz26-side-lbl { background: var(--teal-soft); color: var(--teal); }
+.biz26-side-jp { font-size: 13.5px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.biz26-side-ko { font-size: 12px; color: var(--quiet); line-height: 1.55; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+.biz26-point { margin: 7px 0 0; font-size: 12.5px; line-height: 1.6; }
+.biz26-point-ko { margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
+
+/* メール vs チャット 比較表（スマホはカード、PCは3列テーブル） */
+.biz26-cmp { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.biz26-cmp-head { display: none; }
+.biz26-cmp-row { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--line); min-width: 0; }
+.biz26-cmp-row:last-child { border-bottom: 0; }
+.biz26-cmp-aspect { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 7px 11px; background: var(--key-soft); color: var(--key-ink); font-size: 13px; font-weight: 800; }
+.biz26-cmp-aspect-ko { font-size: 10.5px; font-weight: 700; color: var(--quiet); word-break: keep-all; }
+.biz26-cmp-cell { padding: 8px 11px; border-top: 1px dashed var(--line); min-width: 0; }
+.biz26-cmp-lbl { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 8px; margin-bottom: 3px; }
+.biz26-cmp-lbl.mail { background: var(--sky-soft); color: var(--sky); }
+.biz26-cmp-lbl.chat { background: var(--teal-soft); color: var(--teal); }
+.biz26-cmp-jp { font-size: 13px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.biz26-cmp-ko { font-size: 11.5px; color: var(--quiet); line-height: 1.55; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+@media (min-width: 720px) {
+  .biz26-cmp-head { display: grid; grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr); background: var(--key-soft); border-bottom: 2px solid var(--key); font-size: 12.5px; font-weight: 800; }
+  .biz26-cmp-head span { padding: 8px 10px; border-right: 1px solid var(--line); }
+  .biz26-cmp-head span:last-child { border-right: 0; }
+  .biz26-cmp-row { grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr); }
+  .biz26-cmp-aspect { display: flex; flex-direction: column; justify-content: center; gap: 1px; border-right: 1px solid var(--line); }
+  .biz26-cmp-cell { border-top: 0; border-right: 1px solid var(--line); }
+  .biz26-cmp-cell:last-child { border-right: 0; }
+  .biz26-cmp-lbl { display: none; }
+}
+
+/* リアクション */
+.biz26-react-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 720px) { .biz26-react-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.biz26-react { background: var(--fill); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 11px; min-width: 0; }
+.biz26-react-target { font-size: 13.5px; font-weight: 800; color: var(--key-ink); margin-bottom: 5px; }
+.biz26-react-target-ko { display: block; font-size: 11px; font-weight: 700; color: var(--quiet); word-break: keep-all; }
+.biz26-react-row { display: flex; align-items: flex-start; gap: 6px; background: var(--card); border-radius: 9px; padding: 6px 8px; }
+.biz26-react-row + .biz26-react-row { margin-top: 5px; }
+.biz26-react-mark { flex: 0 0 auto; font-size: 14px; font-weight: 800; line-height: 1.4; }
+.biz26-react-row.ok .biz26-react-mark { color: #106B3D; }
+.biz26-react-row.ng .biz26-react-mark { color: var(--coral); }
+@media (prefers-color-scheme: dark) { .biz26-react-row.ok .biz26-react-mark { color: var(--green); } }
+.biz26-react-jp { font-size: 13px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; }
+.biz26-react-ko { font-size: 11.5px; color: var(--quiet); line-height: 1.5; margin-top: 1px; word-break: keep-all; overflow-wrap: anywhere; }
+
+@media (max-width: 420px) {
+  .biz26-nav-chip { font-size: 12px; padding: 6px 10px; }
+  .biz26-pre, .biz26-tpl-body { font-size: 12px; padding: 9px 9px; }
+  .biz26-copy-btn { flex: 1 1 auto; }
+}

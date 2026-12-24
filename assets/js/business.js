@@ -11,7 +11,8 @@
   var el = UI.el;
 
   var DATA = null;
-  var BIZ_SUBS = ['conversation', 'keigo', 'articles', 'meeting', 'presentation', 'graph'];
+  var BIZ26 = null;
+  var BIZ_SUBS = ['conversation', 'keigo', 'articles', 'email', 'chat', 'meeting', 'presentation', 'graph'];
   var state = {
     bizSub: 'conversation',
     activeBizArticleId: null,
@@ -50,16 +51,501 @@
     el('biz-keigo-view').style.display = sub === 'keigo' ? 'block' : 'none';
     el('biz-article-list-view').style.display = (sub === 'articles' && !detailMode) ? 'block' : 'none';
     el('biz-article-detail-view').style.display = detailMode ? 'block' : 'none';
+    el('biz-email-view').style.display = sub === 'email' ? 'block' : 'none';
+    el('biz-chat-view').style.display = sub === 'chat' ? 'block' : 'none';
     el('biz-meeting-view').style.display = sub === 'meeting' ? 'block' : 'none';
     el('biz-presentation-view').style.display = sub === 'presentation' ? 'block' : 'none';
     el('biz-graph-view').style.display = sub === 'graph' ? 'block' : 'none';
     if (sub === 'conversation') { renderBizConversation(); return; }
     if (sub === 'keigo') { renderBizKeigo(); return; }
+    if (sub === 'email') { renderBizEmail(); return; }
+    if (sub === 'chat') { renderBizChat(); return; }
     if (sub === 'meeting') { renderBizMeeting(); return; }
     if (sub === 'presentation') { renderBizPresentation(); return; }
     if (sub === 'graph') { renderBizGraph(); return; }
     if (detailMode) { renderBizArticleDetail(state.activeBizArticleId); return; }
     renderBizArticleList();
+  }
+
+  /* ---- 2026年 実務表現：メール・チャット共通ヘルパー ---- */
+  function koPointBox(text) {
+    if (!text) return '';
+    return '<div class="keigo-ko-point"><strong>韓国語ポイント</strong>' + esc(text) + '</div>';
+  }
+
+  function quickNavHtml(items) {
+    return '<div class="biz26-quicknav" role="navigation" aria-label="このタブの内容">' + items.map(function (it) {
+      return '<button type="button" class="biz26-nav-chip" data-jump="' + esc(it.id) + '">' + esc(it.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function crossLinksHtml(items) {
+    return '<div class="biz26-cross">' + items.map(function (it) {
+      return '<button type="button" class="biz26-cross-btn" data-goto-sub="' + esc(it.sub) + '">' + esc(it.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function openQuickJump(box, id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    var d = target;
+    while (d && d !== box) {
+      if (d.tagName === 'DETAILS') d.open = true;
+      d = d.parentElement;
+    }
+    if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done();
+  }
+
+  function bindCopyButtons(box) {
+    box.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var wrap = btn.closest ? btn.closest('.biz26-copy-wrap') : null;
+        var sel = btn.getAttribute('data-copy-target');
+        var src = wrap ? wrap.querySelector(sel) : null;
+        if (!src) return;
+        var text = (src.textContent || '').replace(/\u00a0/g, ' ');
+        var label = btn.getAttribute('data-label') || btn.textContent;
+        btn.setAttribute('data-label', label);
+        var done = function () {
+          btn.textContent = '✓ コピーしました';
+          btn.classList.add('is-copied');
+          setTimeout(function () { btn.textContent = label; btn.classList.remove('is-copied'); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+    });
+  }
+
+  function bindJumpAndSub(box) {
+    box.querySelectorAll('[data-jump]').forEach(function (b) {
+      b.addEventListener('click', function () { openQuickJump(box, b.getAttribute('data-jump')); });
+    });
+    box.querySelectorAll('[data-goto-sub]').forEach(function (b) {
+      b.addEventListener('click', function () { setBizSub(b.getAttribute('data-goto-sub')); });
+    });
+  }
+
+  function ngOkHtml(it) {
+    return '<div class="ng-item biz26-ng">' +
+      '<div class="ng-ng">× ' + esc(it.ng) + '</div>' +
+      '<div class="biz26-ng-ko">' + esc(it.ngKo) + '</div>' +
+      '<div class="ng-arrow">↓ 言いかえ</div>' +
+      '<div class="ng-ok">○ ' + esc(it.ok) + '</div>' +
+      '<div class="biz26-ng-ko ok">' + esc(it.okKo) + '</div>' +
+      '<p class="ng-why">' + esc(it.why) + '</p>' +
+      '<p class="ng-ko">' + esc(it.whyKo) + '</p>' +
+    '</div>';
+  }
+
+  function exampleHtml(jp, ko) {
+    return '<div class="biz26-ex"><div class="biz26-ex-jp">' + esc(jp).replace(/\n/g, '<br>') + '</div>' +
+      '<div class="biz26-ex-ko">' + esc(ko) + '</div></div>';
+  }
+
+  function koreanBlock(label, text) {
+    return '<div class="biz26-ko-label">' + esc(label) + '</div>' +
+      '<div class="biz26-ko-block">' + esc(text).replace(/\n/g, '<br>') + '</div>';
+  }
+
+  /* ---- メール ---- */
+  function renderBizEmail() {
+    var box = el('biz-email-view');
+    if (!box) return;
+    var E = BIZ26 && BIZ26.email;
+    if (!E) { box.innerHTML = '<div class="empty-note card">メールの教材データを読み込めませんでした。ページを再読み込みしてください。</div>'; return; }
+    var I = E.intro, S = E.structure, Sub = E.subjects, T = E.templates, C = E.cushion, L = E.levels, M = E.mismatch, K = E.katakana, A = E.ai;
+
+    var quick = quickNavHtml([
+      { id: 'biz26-email-structure', label: '① 6パーツ構成' },
+      { id: 'biz26-email-subjects', label: '② 件名' },
+      { id: 'biz26-email-templates', label: '③ テンプレ8種' },
+      { id: 'biz26-email-cushion', label: '④ クッション言葉' },
+      { id: 'biz26-email-levels', label: '⑤ 敬語3段階' },
+      { id: 'biz26-email-katakana', label: '⑥ カタカナ語' },
+      { id: 'biz26-email-ai', label: '⑦ AIトーン調整' }
+    ]);
+
+    var parts = S.parts.map(function (p) {
+      return '<div class="biz26-step">' +
+        '<div class="biz26-step-head">' +
+          '<span class="biz26-step-no">' + esc(p.no) + '</span>' +
+          '<span class="biz26-step-ico" aria-hidden="true">' + esc(p.icon) + '</span>' +
+          '<div class="biz26-step-titles"><div class="biz26-step-name">' + esc(p.name) + '</div><div class="biz26-step-ko">' + esc(p.nameKo) + '</div></div>' +
+        '</div>' +
+        '<p class="biz26-p">' + esc(p.desc) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(p.descKo) + '</p>' +
+        (p.examples || []).map(function (e) { return exampleHtml(e.jp, e.ko); }).join('') +
+        '<p class="biz26-tip">💡 ' + esc(p.tip) + '</p>' +
+        '<p class="biz26-tip-ko">' + esc(p.tipKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var structureHtml =
+      '<details class="fold-card biz26-sec" id="biz26-email-structure" open>' +
+        '<summary><span class="fold-ico" aria-hidden="true">🧩</span><span class="fold-title">① ' + esc(S.title) + '</span><span class="cnt-badge teal">6パーツ</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(S.lead) + '</p>' +
+          '<div class="biz26-steps">' + parts + '</div>' +
+          '<div class="biz26-sample">' +
+            '<div class="biz26-sample-head">📄 ' + esc(S.sampleLabel) + '</div>' +
+            '<pre class="biz26-pre">' + esc(S.sample) + '</pre>' +
+            koreanBlock('한국어', S.sampleKo) +
+          '</div>' +
+          koPointBox(I.koPoint) +
+        '</div>' +
+      '</details>';
+
+    var subjRows = Sub.rows.map(function (r) {
+      return '<div class="biz26-subj">' +
+        '<div class="biz26-subj-line ng"><span class="biz26-mark" aria-hidden="true">×</span><div class="biz26-subj-body"><div class="biz26-subj-jp">' + esc(r.ng) + '</div><div class="biz26-subj-ko">' + esc(r.ngKo) + '</div></div></div>' +
+        '<div class="biz26-subj-line ok"><span class="biz26-mark" aria-hidden="true">○</span><div class="biz26-subj-body"><div class="biz26-subj-jp">' + esc(r.ok) + '</div><div class="biz26-subj-ko">' + esc(r.okKo) + '</div></div></div>' +
+        '<p class="biz26-p">' + esc(r.why) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(r.whyKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var subjectsHtml =
+      '<details class="fold-card biz26-sec" id="biz26-email-subjects" open>' +
+        '<summary><span class="fold-ico" aria-hidden="true">✏️</span><span class="fold-title">② ' + esc(Sub.title) + '</span><span class="cnt-badge sky">' + Sub.rows.length + '組</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(Sub.lead) + '</p>' +
+          '<div class="biz26-formula">' +
+            '<div class="biz26-formula-lbl">2026年の件名の型</div>' +
+            '<div class="biz26-formula-main">' + esc(Sub.formula) + '</div>' +
+            '<div class="biz26-formula-ex">例：' + esc(Sub.formulaEx) + '</div>' +
+          '</div>' +
+          '<div class="biz26-subj-list">' + subjRows + '</div>' +
+        '</div>' +
+      '</details>';
+
+    var emailTpls = T.items.map(function (t, idx) {
+      return '<details class="fold-card biz26-tpl" id="' + esc(t.id) + '"' + (idx === 0 ? ' open' : '') + '>' +
+        '<summary><span class="fold-ico" aria-hidden="true">' + esc(t.icon) + '</span><span class="fold-title">' + esc(t.scene) + '</span><span class="cnt-badge teal">コピペ</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="biz26-tpl-scene-ko">' + esc(t.sceneKo) + '</p>' +
+          '<p class="fold-desc"><strong>使いどころ：</strong>' + esc(t.use) + '</p>' +
+          '<p class="biz26-p-ko">' + esc(t.useKo) + '</p>' +
+          '<div class="biz26-copy-wrap">' +
+            '<div class="biz26-tpl-label">件名</div>' +
+            '<div class="biz26-tpl-subject">' + esc(t.subject) + '</div>' +
+            '<div class="biz26-tpl-subject-ko">' + esc(t.subjectKo) + '</div>' +
+            '<div class="biz26-tpl-label">本文</div>' +
+            '<pre class="biz26-tpl-body">' + esc(t.body) + '</pre>' +
+            '<div class="biz26-copy-row">' +
+              '<button type="button" class="btn primary biz26-copy-btn" data-copy-target=".biz26-tpl-body" data-label="📋 本文をコピー">📋 本文をコピー</button>' +
+              '<button type="button" class="btn biz26-copy-btn" data-copy-target=".biz26-tpl-subject" data-label="📋 件名をコピー">📋 件名をコピー</button>' +
+            '</div>' +
+          '</div>' +
+          koreanBlock('한국어（本文の意味）', t.bodyKo) +
+          '<div class="cmp-tip"><strong>ポイント：</strong>' + esc(t.point) + '<div class="biz26-tip-ko-inline">' + esc(t.pointKo) + '</div></div>' +
+        '</div>' +
+      '</details>';
+    }).join('');
+
+    var templatesWrap =
+      '<div class="biz26-anchor" id="biz26-email-templates">' +
+        '<div class="section-head-strip"><span class="fold-ico" aria-hidden="true">📋</span><h2>③ ' + esc(T.title) + '</h2><span class="cnt-badge amber">' + T.items.length + '種</span></div>' +
+        '<p class="fold-desc" style="margin:0 2px 10px;">' + esc(T.lead) + '</p>' +
+        emailTpls +
+      '</div>';
+
+    var cushionHtml =
+      '<details class="fold-card biz26-sec" id="biz26-email-cushion">' +
+        '<summary><span class="fold-ico" aria-hidden="true">🛡️</span><span class="fold-title">④ ' + esc(C.title) + '</span><span class="cnt-badge coral">' + C.items.length + '選</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(C.lead) + '</p>' +
+          '<div class="ng-list">' + C.items.map(ngOkHtml).join('') + '</div>' +
+        '</div>' +
+      '</details>';
+
+    var levelCards = L.rows.map(function (r) {
+      return '<div class="biz26-level">' +
+        '<div class="biz26-level-target">' + esc(r.target) + '<span class="biz26-level-target-ko">' + esc(r.targetKo) + '</span></div>' +
+        '<div class="biz26-level-jp">' + esc(r.jp) + '</div>' +
+        '<div class="biz26-level-ko">' + esc(r.ko) + '</div>' +
+        '<p class="biz26-p">' + esc(r.desc) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(r.descKo) + '</p>' +
+      '</div>';
+    }).join('');
+    var mismatchCards = M.items.map(function (it) {
+      return '<div class="biz26-mismatch-item">' +
+        '<div class="biz26-mismatch-jp">「' + esc(it.jp) + '」</div>' +
+        '<div class="biz26-mismatch-ko">' + esc(it.ko) + '</div>' +
+        '<p class="biz26-p">' + esc(it.desc) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(it.descKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var levelsHtml =
+      '<details class="fold-card biz26-sec" id="biz26-email-levels">' +
+        '<summary><span class="fold-ico" aria-hidden="true">🎚️</span><span class="fold-title">⑤ ' + esc(L.title) + '</span><span class="cnt-badge amber">3段階</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(L.lead) + '</p>' +
+          '<div class="biz26-level-list">' + levelCards + '</div>' +
+          '<div class="ng-item biz26-ng" style="margin-top:10px;"><div class="ng-ng">' + esc(L.note) + '</div><div class="ng-ko">' + esc(L.noteKo) + '</div></div>' +
+          '<h3 class="keigo-subhead">💬 ' + esc(M.title) + '</h3>' +
+          '<p class="fold-desc">' + esc(M.lead) + '</p>' +
+          '<div class="biz26-mismatch">' + mismatchCards + '</div>' +
+        '</div>' +
+      '</details>';
+
+    var kataCards = K.items.map(function (it) {
+      return '<div class="biz26-kata">' +
+        '<div class="biz26-kata-top"><span class="biz26-kata-word">' + esc(it.katakana) + '</span><span class="biz26-kata-arrow" aria-hidden="true">→</span><span class="biz26-kata-better">' + esc(it.better) + '</span></div>' +
+        '<div class="biz26-kata-ko">' + esc(it.katakanaKo) + ' → ' + esc(it.betterKo) + '</div>' +
+        exampleHtml(it.example, it.exampleKo) +
+        '<p class="biz26-p">' + esc(it.why) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(it.whyKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var katakanaHtml =
+      '<details class="fold-card biz26-sec" id="biz26-email-katakana">' +
+        '<summary><span class="fold-ico" aria-hidden="true">🔁</span><span class="fold-title">⑥ ' + esc(K.title) + '</span><span class="cnt-badge sky">' + K.items.length + '語</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(K.lead) + '</p>' +
+          '<div class="biz26-kata-list">' + kataCards + '</div>' +
+          koPointBox(K.koPoint) +
+        '</div>' +
+      '</details>';
+
+    var aiPoints = A.points.map(function (p) {
+      return '<div class="biz26-ai-point">' +
+        '<div class="biz26-ai-head"><span class="biz26-ai-no">' + esc(p.no) + '</span><div><div class="biz26-ai-jp">' + esc(p.jp) + '</div><div class="biz26-ai-ko">' + esc(p.ko) + '</div></div></div>' +
+        '<p class="biz26-p">' + esc(p.desc) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(p.descKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var toneCards = A.toneRows.map(function (r) {
+      var row = function (lbl, jp, ko) {
+        return '<div class="biz26-tone-row"><span class="biz26-tone-lbl">' + esc(lbl) + '</span><div class="biz26-tone-val"><div class="biz26-tone-jp">' + esc(jp) + '</div><div class="biz26-tone-ko">' + esc(ko) + '</div></div></div>';
+      };
+      return '<div class="biz26-tone">' +
+        '<div class="biz26-tone-target">' + esc(r.target) + '<span class="biz26-tone-target-ko">' + esc(r.targetKo) + '</span></div>' +
+        row('挨拶', r.greeting, r.greetingKo) +
+        row('依頼の文末', r.request, r.requestKo) +
+        row('結び', r.closing, r.closingKo) +
+        '<p class="biz26-p">' + esc(r.tip) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(r.tipKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var aiHtml =
+      '<details class="fold-card biz26-sec" id="biz26-email-ai">' +
+        '<summary><span class="fold-ico" aria-hidden="true">🤖</span><span class="fold-title">⑦ ' + esc(A.title) + '</span><span class="cnt-badge teal">' + A.points.length + 'ポイント</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(A.lead) + '</p>' +
+          '<div class="biz26-ai-list">' + aiPoints + '</div>' +
+          '<h3 class="keigo-subhead">🎯 ' + esc(A.toneTitle) + '</h3>' +
+          '<div class="biz26-tone-list">' + toneCards + '</div>' +
+          '<div class="biz26-check-box"><div class="biz26-check-title">✅ ' + esc(A.checkTitle) + '</div><ul class="biz26-check">' + A.checklist.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
+          koPointBox(A.koPoint) +
+        '</div>' +
+      '</details>';
+
+    box.innerHTML =
+      '<div class="card intro-card" style="margin-bottom:12px;">' +
+        '<div class="intro-line">' +
+          '<span class="intro-ico" aria-hidden="true">✉️</span>' +
+          '<div class="intro-text"><h2>' + esc(I.title) + '</h2><p class="intro-lead">' + esc(I.lead) + '</p></div>' +
+        '</div>' +
+        '<details class="mini-tip"><summary>使い方のヒント</summary><div class="mini-tip-body">' + esc(I.intro) + '</div></details>' +
+        quick +
+        crossLinksHtml([
+          { sub: 'chat', label: '💬 チャットの実務表現も見る' },
+          { sub: 'meeting', label: '🗣️ オンライン会議の表現へ' },
+          { sub: 'keigo', label: '🙇 敬語ガイドへ' }
+        ]) +
+      '</div>' +
+      structureHtml + subjectsHtml + templatesWrap + cushionHtml + levelsHtml + katakanaHtml + aiHtml;
+
+    bindCopyButtons(box);
+    bindJumpAndSub(box);
+  }
+
+  /* ---- チャット ---- */
+  function renderBizChat() {
+    var box = el('biz-chat-view');
+    if (!box) return;
+    var C = BIZ26 && BIZ26.chat;
+    if (!C) { box.innerHTML = '<div class="empty-note card">チャットの教材データを読み込めませんでした。ページを再読み込みしてください。</div>'; return; }
+    var I = C.intro, R = C.rules, AB = C.abbr, T = C.templates, CS = C.compareScenes, CA = C.compareAspects, N = C.ngOk, RE = C.reactions;
+
+    var quick = quickNavHtml([
+      { id: 'biz26-chat-rules', label: '① 基本ルール5つ' },
+      { id: 'biz26-chat-abbr', label: '② 略語注意' },
+      { id: 'biz26-chat-templates', label: '③ テンプレ8種' },
+      { id: 'biz26-chat-compare', label: '④ メール比較' },
+      { id: 'biz26-chat-ngok', label: '⑤ NG→OK' },
+      { id: 'biz26-chat-reactions', label: '⑥ リアクション' }
+    ]);
+
+    var ruleCards = R.items.map(function (r) {
+      return '<div class="biz26-rule">' +
+        '<div class="biz26-rule-head"><span class="biz26-rule-no">' + esc(r.no) + '</span><span class="biz26-rule-ico" aria-hidden="true">' + esc(r.icon) + '</span><div class="biz26-rule-titles"><div class="biz26-rule-jp">' + esc(r.jp) + '</div><div class="biz26-rule-ko">' + esc(r.ko) + '</div></div></div>' +
+        '<p class="biz26-p">' + esc(r.desc) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(r.descKo) + '</p>' +
+        exampleHtml(r.example, r.exampleKo) +
+      '</div>';
+    }).join('');
+
+    var rulesHtml =
+      '<section class="card biz26-panel" id="biz26-chat-rules">' +
+        '<div class="fold-head"><h2 class="keigo-h">① ' + esc(R.title) + '</h2><span class="cnt-badge teal">' + R.items.length + 'ルール</span></div>' +
+        '<p class="keigo-lead">' + esc(R.lead) + '</p>' +
+        '<div class="biz26-rule-grid">' + ruleCards + '</div>' +
+      '</section>';
+
+    var abbrCards = AB.items.map(function (a) {
+      return '<div class="biz26-abbr">' +
+        '<div class="biz26-abbr-top"><span class="biz26-abbr-code">' + esc(a.abbr) + '</span><span class="biz26-abbr-arrow" aria-hidden="true">→</span><span class="biz26-abbr-jp">' + esc(a.jp) + '</span></div>' +
+        '<div class="biz26-abbr-ko">' + esc(a.ko) + '</div>' +
+        exampleHtml(a.example, a.exampleKo) +
+        '<p class="biz26-abbr-note">' + esc(a.note) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(a.noteKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var abbrHtml =
+      '<section class="card biz26-panel" id="biz26-chat-abbr">' +
+        '<div class="fold-head"><h2 class="keigo-h">② ' + esc(AB.title) + '</h2><span class="cnt-badge amber">' + AB.items.length + '語</span></div>' +
+        '<p class="keigo-lead">' + esc(AB.lead) + '</p>' +
+        '<div class="biz26-abbr-grid">' + abbrCards + '</div>' +
+      '</section>';
+
+    var chatTpls = T.items.map(function (t, idx) {
+      return '<details class="fold-card biz26-tpl" id="' + esc(t.id) + '"' + (idx === 0 ? ' open' : '') + '>' +
+        '<summary><span class="fold-ico" aria-hidden="true">' + esc(t.icon) + '</span><span class="fold-title">' + esc(t.scene) + '</span><span class="cnt-badge teal">コピペ</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="biz26-tpl-scene-ko">' + esc(t.sceneKo) + '</p>' +
+          '<div class="biz26-copy-wrap">' +
+            '<div class="biz26-tpl-label">メッセージ</div>' +
+            '<pre class="biz26-tpl-body">' + esc(t.text) + '</pre>' +
+            '<div class="biz26-copy-row">' +
+              '<button type="button" class="btn primary biz26-copy-btn" data-copy-target=".biz26-tpl-body" data-label="📋 コピー">📋 コピー</button>' +
+            '</div>' +
+          '</div>' +
+          koreanBlock('한국어', t.textKo) +
+          '<div class="cmp-tip"><strong>ポイント：</strong>' + esc(t.point) + '<div class="biz26-tip-ko-inline">' + esc(t.pointKo) + '</div></div>' +
+        '</div>' +
+      '</details>';
+    }).join('');
+
+    var templatesWrap =
+      '<div class="biz26-anchor" id="biz26-chat-templates">' +
+        '<div class="section-head-strip"><span class="fold-ico" aria-hidden="true">📋</span><h2>③ ' + esc(T.title) + '</h2><span class="cnt-badge amber">' + T.items.length + '種</span></div>' +
+        '<p class="fold-desc" style="margin:0 2px 10px;">' + esc(T.lead) + '</p>' +
+        chatTpls +
+      '</div>';
+
+    var pairCards = CS.items.map(function (it) {
+      return '<div class="biz26-pair">' +
+        '<div class="biz26-pair-scene"><span class="biz26-pair-ico" aria-hidden="true">' + esc(it.icon) + '</span>' + esc(it.scene) + '</div>' +
+        '<div class="biz26-pair-grid">' +
+          '<div class="biz26-side mail"><div class="biz26-side-lbl">✉️ 社外メール（格式体）</div><div class="biz26-side-jp">' + esc(it.mail) + '</div><div class="biz26-side-ko">' + esc(it.mailKo) + '</div></div>' +
+          '<div class="biz26-side chat"><div class="biz26-side-lbl">💬 社内チャット（半格式体）</div><div class="biz26-side-jp">' + esc(it.chat) + '</div><div class="biz26-side-ko">' + esc(it.chatKo) + '</div></div>' +
+        '</div>' +
+        '<p class="biz26-point"><strong>ポイント：</strong>' + esc(it.point) + '</p>' +
+        '<p class="biz26-point-ko">' + esc(it.pointKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var aspectRows = CA.rows.map(function (r) {
+      return '<div class="biz26-cmp-row">' +
+        '<div class="biz26-cmp-aspect">' + esc(r.aspect) + '<span class="biz26-cmp-aspect-ko">' + esc(r.aspectKo) + '</span></div>' +
+        '<div class="biz26-cmp-cell"><span class="biz26-cmp-lbl mail">✉️ メール</span><div class="biz26-cmp-jp">' + esc(r.email) + '</div><div class="biz26-cmp-ko">' + esc(r.emailKo) + '</div></div>' +
+        '<div class="biz26-cmp-cell"><span class="biz26-cmp-lbl chat">💬 チャット</span><div class="biz26-cmp-jp">' + esc(r.chat) + '</div><div class="biz26-cmp-ko">' + esc(r.chatKo) + '</div></div>' +
+      '</div>';
+    }).join('');
+
+    var aspectTable =
+      '<details class="sub-fold" id="biz26-chat-aspects">' +
+        '<summary><span class="fold-ico" aria-hidden="true">⚖️</span><span class="fold-title">' + esc(CA.title) + '</span><span class="cnt-badge">' + CA.rows.length + '項目</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(CA.lead) + '</p>' +
+          '<div class="biz26-cmp">' +
+            '<div class="biz26-cmp-head"><span>' + esc(CA.headers.aspect) + '</span><span>' + esc(CA.headers.email) + '</span><span>' + esc(CA.headers.chat) + '</span></div>' +
+            aspectRows +
+          '</div>' +
+          koPointBox(CA.koPoint) +
+        '</div>' +
+      '</details>';
+
+    var compareHtml =
+      '<section class="card biz26-panel" id="biz26-chat-compare">' +
+        '<div class="fold-head"><h2 class="keigo-h">④ ' + esc(CS.title) + '</h2><span class="cnt-badge teal">' + CS.items.length + '場面</span></div>' +
+        '<p class="keigo-lead">' + esc(CS.lead) + '</p>' +
+        '<div class="biz26-pair-list">' + pairCards + '</div>' +
+        aspectTable +
+      '</section>';
+
+    var ngOkFold =
+      '<details class="fold-card biz26-sec" id="biz26-chat-ngok">' +
+        '<summary><span class="fold-ico" aria-hidden="true">🔄</span><span class="fold-title">⑤ ' + esc(N.title) + '</span><span class="cnt-badge coral">' + N.items.length + '選</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(N.lead) + '</p>' +
+          '<div class="ng-list">' + N.items.map(ngOkHtml).join('') + '</div>' +
+        '</div>' +
+      '</details>';
+
+    var reactCards = RE.rows.map(function (r) {
+      return '<div class="biz26-react">' +
+        '<div class="biz26-react-target">' + esc(r.target) + '<span class="biz26-react-target-ko">' + esc(r.targetKo) + '</span></div>' +
+        '<div class="biz26-react-row ok"><span class="biz26-react-mark" aria-hidden="true">○</span><div><div class="biz26-react-jp">' + esc(r.ok) + '</div><div class="biz26-react-ko">' + esc(r.okKo) + '</div></div></div>' +
+        '<div class="biz26-react-row ng"><span class="biz26-react-mark" aria-hidden="true">×</span><div><div class="biz26-react-jp">' + esc(r.ng) + '</div><div class="biz26-react-ko">' + esc(r.ngKo) + '</div></div></div>' +
+        '<p class="biz26-p">' + esc(r.note) + '</p>' +
+        '<p class="biz26-p-ko">' + esc(r.noteKo) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var reactFold =
+      '<details class="fold-card biz26-sec" id="biz26-chat-reactions">' +
+        '<summary><span class="fold-ico" aria-hidden="true">😊</span><span class="fold-title">⑥ ' + esc(RE.title) + '</span><span class="cnt-badge sky">4場面</span><span class="fold-caret" aria-hidden="true">▶</span></summary>' +
+        '<div class="fold-body">' +
+          '<p class="fold-desc">' + esc(RE.lead) + '</p>' +
+          '<div class="biz26-react-list">' + reactCards + '</div>' +
+          koPointBox(RE.koPoint) +
+        '</div>' +
+      '</details>';
+
+    box.innerHTML =
+      '<div class="card intro-card" style="margin-bottom:12px;">' +
+        '<div class="intro-line">' +
+          '<span class="intro-ico" aria-hidden="true">💬</span>' +
+          '<div class="intro-text"><h2>' + esc(I.title) + '</h2><p class="intro-lead">' + esc(I.lead) + '</p></div>' +
+        '</div>' +
+        '<details class="mini-tip"><summary>使い方のヒント</summary><div class="mini-tip-body">' + esc(I.intro) + '</div></details>' +
+        quick +
+        crossLinksHtml([
+          { sub: 'email', label: '✉️ メールのテンプレートも見る' },
+          { sub: 'meeting', label: '🗣️ オンライン会議の表現へ' },
+          { sub: 'keigo', label: '🙇 敬語ガイドへ' }
+        ]) +
+      '</div>' +
+      rulesHtml + abbrHtml + templatesWrap + compareHtml + ngOkFold + reactFold;
+
+    bindCopyButtons(box);
+    bindJumpAndSub(box);
   }
 
   /* ---- 敬語ガイド ---- */
@@ -305,21 +791,48 @@
         '      </div>';
     }).join('');
     var totalPhrases = M.phrases.reduce(function (a, g) { return a + g.items.length; }, 0);
+    var OM = BIZ26 && BIZ26.onlineMeeting;
+    var onlineFold = '';
+    if (OM) {
+      var onGroups = OM.groups.map(function (g) {
+        return '\n      <details class="sub-fold">\n' +
+          '        <summary><span class="fold-ico" aria-hidden="true">' + esc(g.icon) + '</span><span class="fold-title">' + esc(g.label) + '</span><span class="cnt-badge teal">' + g.items.length + '</span><span class="fold-caret" aria-hidden="true">▶</span></summary>\n' +
+          '        <div class="fold-body">\n' +
+          '          <p class="fold-desc">' + esc(g.desc) + '</p>\n' +
+          '          <div class="keigo-phrase-list">\n' +
+          g.items.map(function (it) {
+            return '            <div class="keigo-phrase"><div class="keigo-phrase-jp">' + esc(it.jp) + '</div><div class="keigo-phrase-ko">' + esc(it.ko) + '</div></div>\n';
+          }).join('') +
+          '          </div>\n        </div>\n      </details>';
+      }).join('');
+      var onTotal = OM.groups.reduce(function (a, g) { return a + g.items.length; }, 0);
+      onlineFold =
+        '      <details class="fold-card" id="biz-meeting-online">\n' +
+        '        <summary><span class="fold-ico" aria-hidden="true">🌐</span><span class="fold-title">② ' + esc(OM.title.replace(/^🌐\s*/, '')) + '</span><span class="cnt-badge teal">' + onTotal + '表現</span><span class="fold-caret" aria-hidden="true">▶</span></summary>\n' +
+        '        <div class="fold-body">\n' +
+        '          <p class="fold-desc">' + esc(OM.lead) + '</p>\n' +
+        onGroups + '\n' +
+        koPointBox(OM.koPoint) +
+        '        </div>\n' +
+        '      </details>\n\n';
+    }
+    var onlineLead = OM ? '・オンライン会議のリアル表現' : '';
     box.innerHTML =
       '\n      <div class="card intro-card" style="margin-bottom:12px;">\n' +
       '        <div class="intro-line">\n' +
       '          <span class="intro-ico" aria-hidden="true">🗣️</span>\n' +
       '          <div class="intro-text">\n' +
       '            <h2>ミーティング — 場面別の基本表現と用語</h2>\n' +
-      '            <p class="intro-lead">開始から締めまで' + M.phrases.length + '場面' + totalPhrases + '表現・会議用語' + M.terms.length + '語・実践ミニ会話。</p>\n' +
+      '            <p class="intro-lead">開始から締めまで' + M.phrases.length + '場面' + totalPhrases + '表現・会議用語' + M.terms.length + '語・実践ミニ会話' + onlineLead + '。</p>\n' +
       '          </div>\n' +
       '        </div>\n' +
       '        <details class="mini-tip"><summary>使い方のヒント</summary><div class="mini-tip-body">' + esc(M.intro) + '</div></details>\n' +
       '      </div>\n\n' +
       '      <div class="section-head-strip"><span class="fold-ico" aria-hidden="true">1️⃣</span><h2>場面別 基本表現</h2><span class="cnt-badge">' + M.phrases.length + '場面・' + totalPhrases + '表現</span></div>\n' +
       phraseGroups + '\n\n' +
+      onlineFold +
       '      <details class="fold-card">\n' +
-      '        <summary><span class="fold-ico" aria-hidden="true">📚</span><span class="fold-title">② よく使う会議用語</span><span class="cnt-badge amber">' + M.terms.length + '語</span><span class="fold-caret" aria-hidden="true">▶</span></summary>\n' +
+      '        <summary><span class="fold-ico" aria-hidden="true">📚</span><span class="fold-title">③ よく使う会議用語</span><span class="cnt-badge amber">' + M.terms.length + '語</span><span class="fold-caret" aria-hidden="true">▶</span></summary>\n' +
       '        <div class="fold-body">\n' +
       '          <div class="cmp-card" style="margin-top:0;">\n' +
       '            <div class="cmp-head"><h3 class="cmp-title">会議でよく耳にする用語</h3><span class="cmp-sub">横にスクロールできます</span></div>\n' +
@@ -331,7 +844,7 @@
       '        </div>\n' +
       '      </details>\n\n' +
       '      <details class="fold-card">\n' +
-      '        <summary><span class="fold-ico" aria-hidden="true">🎧</span><span class="fold-title">③ 実践ミニ会話例</span><span class="cnt-badge sky">' + d.lines.length + '発言</span><span class="fold-caret" aria-hidden="true">▶</span></summary>\n' +
+      '        <summary><span class="fold-ico" aria-hidden="true">🎧</span><span class="fold-title">④ 実践ミニ会話例</span><span class="cnt-badge sky">' + d.lines.length + '発言</span><span class="fold-caret" aria-hidden="true">▶</span></summary>\n' +
       '        <div class="fold-body">\n' +
       '          <div class="note-label" style="margin-top:0;">シーン：' + esc(d.title) + '</div>\n' +
       '          <p class="keigo-lead" style="margin:4px 0 12px;">' + esc(d.setting) + '</p>\n' +
@@ -727,11 +1240,15 @@
   }
 
   async function init() {
+    var p26 = Site.loadJSON('data/business-2026.json').catch(function () { return null; });
     DATA = await Site.Data.portal();
+    BIZ26 = await p26;
 
     el('biz-sub-conversation').textContent = '💬 会話（' + (DATA.business || []).length + '）';
     el('biz-sub-keigo').textContent = '🙇 敬語ガイド';
     el('biz-sub-articles').textContent = '📰 ビジネス記事（' + (DATA.businessArticles || []).length + '）';
+    el('biz-sub-email').textContent = '✉️ メール';
+    el('biz-sub-chat').textContent = '💬 チャット';
     el('biz-sub-meeting').textContent = '🗣️ ミーティング';
     el('biz-sub-presentation').textContent = '🎤 プレゼンテーション';
     el('biz-sub-graph').textContent = '📊 グラフ説明';
@@ -743,6 +1260,8 @@
     UI.on('biz-sub-conversation', 'click', function () { setBizSub('conversation'); });
     UI.on('biz-sub-keigo', 'click', function () { setBizSub('keigo'); });
     UI.on('biz-sub-articles', 'click', function () { setBizSub('articles'); });
+    UI.on('biz-sub-email', 'click', function () { setBizSub('email'); });
+    UI.on('biz-sub-chat', 'click', function () { setBizSub('chat'); });
     UI.on('biz-sub-meeting', 'click', function () { setBizSub('meeting'); });
     UI.on('biz-sub-presentation', 'click', function () { setBizSub('presentation'); });
     UI.on('biz-sub-graph', 'click', function () { setBizSub('graph'); });

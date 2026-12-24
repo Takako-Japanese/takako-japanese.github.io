@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ビジネス日本語（会話4・敬語ガイド・記事4・ミーティング・プレゼン・グラフ説明6） | 日本語レッスン</title>
-<meta name="description" content="ビジネス日本語の教材。クッション言葉や日程調整などの会話4場面、敬語ガイド、ビジネス記事4本、ミーティング・プレゼンテーションの表現、グラフ説明6問（3段階）をまとめています。">
+<title>ビジネス日本語（会話4・メール・チャット・敬語ガイド・記事4・ミーティング・プレゼン・グラフ説明6） | 日本語レッスン</title>
+<meta name="description" content="ビジネス日本語の教材。会話4場面、2026年基準のメールとチャットの実用テンプレート（コピペ可）、敬語ガイド、ビジネス記事4本、ミーティング・プレゼンテーション・オンライン会議の表現、グラフ説明6問（3段階）をまとめています。">
 <meta property="og:title" content="ビジネス日本語 | 日本語レッスン">
-<meta property="og:description" content="会話4・敬語ガイド・記事4・ミーティング・プレゼン・グラフ説明6問。">
+<meta property="og:description" content="会話4・メール・チャット・敬語ガイド・記事4・ミーティング・プレゼン・グラフ説明6問。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="日本語レッスン">
 <meta property="og:url" content="https://takako-japanese.github.io/scenes/business.html">
@@ -23,19 +23,21 @@
       <span class="intro-ico" aria-hidden="true">💼</span>
       <div class="intro-text">
         <h1>ビジネス日本語・ビジネス会話</h1>
-        <p class="intro-lead">会話4・敬語ガイド・記事4・ミーティング・プレゼン・グラフ説明6をまとめています。</p>
+        <p class="intro-lead">会話4・メール・チャット・敬語ガイド・記事4・ミーティング・プレゼン・グラフ説明6をまとめています。</p>
       </div>
     </div>
     <details class="mini-tip">
       <summary>使い方のヒント</summary>
-      <div class="mini-tip-body">クッション言葉、お断り・日程調整、オンライン会議、報告・連絡・相談など、現場ですぐ使える表現とミニ会話例に加えて、敬語の基礎（3分類・ウチとソト・変換表・NG敬語・定型フレーズ）、学びを深めるビジネス記事4本、ミーティング・プレゼンテーションの基本表現と用語、グラフ説明の練習6問をまとめています。グラフ説明の説明例はボタンを押すまで閉じています（3段階：初級・中級・上級）。</div>
+      <div class="mini-tip-body">クッション言葉、お断り・日程調整、報告・連絡・相談など、現場ですぐ使える表現とミニ会話例に加えて、2026年基準の「✉️ メール」（6パーツ構成・件名・コピペで使えるテンプレ8種・クッション言葉・カタカナ語の言い換え・AI下書きのトーン調整）と「💬 チャット」（基本ルール5つ・コピペテンプレ8種・メールとの比較・NG→OK・リアクションの使い分け）、敬語の基礎（3分類・ウチとソト・変換表・NG敬語・定型フレーズ）、学びを深めるビジネス記事4本、ミーティング（オンライン会議のリアル表現つき）・プレゼンテーションの基本表現と用語、グラフ説明の練習6問をまとめています。グラフ説明の説明例はボタンを押すまで閉じています（3段階：初級・中級・上級）。</div>
     </details>
   </header>
 
-  <div class="sub-seg level-seg" id="biz-sub-seg" role="tablist" aria-label="ビジネスの教材切替（会話・敬語ガイド・ビジネス記事・ミーティング・プレゼンテーション・グラフ説明）">
+  <div class="sub-seg level-seg" id="biz-sub-seg" role="tablist" aria-label="ビジネスの教材切替（会話・敬語ガイド・ビジネス記事・メール・チャット・ミーティング・プレゼンテーション・グラフ説明）">
     <button id="biz-sub-conversation" type="button" role="tab" class="active" aria-selected="true">会話（4）</button>
     <button id="biz-sub-keigo" type="button" role="tab" aria-selected="false">敬語ガイド</button>
     <button id="biz-sub-articles" type="button" role="tab" aria-selected="false">ビジネス記事（4）</button>
+    <button id="biz-sub-email" type="button" role="tab" aria-selected="false">✉️ メール</button>
+    <button id="biz-sub-chat" type="button" role="tab" aria-selected="false">💬 チャット</button>
     <button id="biz-sub-meeting" type="button" role="tab" aria-selected="false">ミーティング</button>
     <button id="biz-sub-presentation" type="button" role="tab" aria-selected="false">プレゼンテーション</button>
     <button id="biz-sub-graph" type="button" role="tab" aria-selected="false">グラフ説明</button>
@@ -53,6 +55,8 @@
     <div id="biz-article-list" class="reading-list"></div>
   </div>
   <div id="biz-article-detail-view" style="display:none;"></div>
+  <div id="biz-email-view" style="display:none;"></div>
+  <div id="biz-chat-view" style="display:none;"></div>
   <div id="biz-meeting-view" style="display:none;"></div>
   <div id="biz-presentation-view" style="display:none;"></div>
   <div id="biz-graph-view" style="display:none;"></div>
