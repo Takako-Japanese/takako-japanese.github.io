@@ -536,7 +536,12 @@
     }
 
     input.addEventListener('input', function () { state.showAll = false; update(); });
-    input.addEventListener('search', function () { state.showAll = false; update(); });
+    // Chrome は Enter で 'search' → 'submit' の順に発火することがあるため、
+    // ここで showAll を戻さない（クリアされたときだけ候補表示に戻す）
+    input.addEventListener('search', function () {
+      if (!String(input.value || '').trim()) state.showAll = false;
+      update();
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       state.showAll = true;
