@@ -20,7 +20,7 @@
 | `scenes/drama.html` | ドラマ・映画：10教材 |
 | `scenes/news.html` | ニュース記事：2本（要約・語彙・質問・元記事リンク） |
 | `tools/index.html` | 辞書・ツールの入口（語彙帳・敬語早見表・助詞・数字・旅行用語集・五十音表） |
-| `tools/vocab.html` | 語彙帳：168語（レベル別・ジャンル別・検索・テスト） |
+| `tools/vocab.html` | 語彙帳：184語（レベル別・ジャンル別・検索・テスト） |
 | `jlpt/index.html` | JLPT（N3・N2・N1）準備中 |
 
 各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`scenes/business.html?sub=graph`、`scenes/travel.html?sub=terms`）。

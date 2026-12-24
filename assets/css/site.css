@@ -1086,6 +1086,33 @@ ruby rt {
   color: var(--quiet);
   line-height: 1.6;
 }
+.news-ko-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--key-ink);
+  word-break: keep-all;
+}
+.reading-row .news-ko-title {
+  margin: 2px 0 4px;
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+.news-ko {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--quiet);
+  word-break: keep-all;
+}
+.news-ko-q {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--quiet);
+  word-break: keep-all;
+}
 .news-url {
   display: inline-flex;
   align-items: center;
