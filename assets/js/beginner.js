@@ -13,7 +13,7 @@
   var DATA = null, GOJUON = null, JOSHI = null, NUM = null;
   var BEG_LESSONS = [], BEG_TABLES = [], DRAMA_BEG = [];
 
-  var BEG_SUBS = ['gojuon', 'grammar', 'conversation', 'compare', 'joshi', 'numbers'];
+  var BEG_SUBS = ['gojuon', 'numbers', 'grammar', 'conversation', 'compare', 'joshi'];
   function normBegSub(v) {
     var x = (v === 'list') ? 'grammar' : v;
     return BEG_SUBS.indexOf(x) !== -1 ? x : 'gojuon';
@@ -605,7 +605,7 @@
   function renderBeginner() {
     var sub = state.begSub;
     if (sub !== 'gojuon') gojuonStopAudio();
-    ['grammar', 'conversation', 'compare', 'gojuon', 'joshi', 'numbers'].forEach(function (s) {
+    ['gojuon', 'numbers', 'grammar', 'conversation', 'compare', 'joshi'].forEach(function (s) {
       var b = el('beg-sub-' + s);
       if (!b) return;
       var on = s === sub;
