@@ -1,6 +1,6 @@
 /* ============================================================
    日本語レッスン — 初級ページ
-   五十音表（音声再生）・数字・助数詞・位置表現・複合動詞・文法30・会話6・比較表10・助詞一覧
+   五十音表（音声再生）・数字・助数詞・位置表現・助詞一覧・複合動詞・文法30・比較表10・会話6
    ============================================================ */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
   var DATA = null, GOJUON = null, JOSHI = null, NUM = null, POS = null, COMPOUND = null;
   var BEG_LESSONS = [], BEG_TABLES = [], DRAMA_BEG = [];
 
-  var BEG_SUBS = ['gojuon', 'numbers', 'position', 'compound', 'grammar', 'conversation', 'compare', 'joshi'];
+  var BEG_SUBS = ['gojuon', 'numbers', 'position', 'joshi', 'compound', 'grammar', 'compare', 'conversation'];
   function normBegSub(v) {
     var x = (v === 'list') ? 'grammar' : v;
     return BEG_SUBS.indexOf(x) !== -1 ? x : 'gojuon';
@@ -1450,6 +1450,78 @@
     '</section>';
   }
 
+  /* ============ 初級 bu04：助詞「の」の3つの使い方 ============ */
+  function noGuideHtml(g) {
+    if (!g) return '';
+    var cards = (g.cards || []).map(function (c, i) {
+      var ex = (c.examples || []).map(function (e) {
+        return '<li class="nog-ex">' +
+          '<div class="nog-ex-jp" lang="ja">' + rubyHtml(e.jp) + '</div>' +
+          '<div class="nog-ex-ko" lang="ko">' + esc(e.ko) + '</div>' +
+          (e.point ? '<span class="nog-ex-point" lang="ja">' + rubyHtml(e.point) + '</span>' : '') +
+        '</li>';
+      }).join('');
+      var ngok = (c.ng || c.ok) ? '<div class="nog-ngok">' +
+        (c.ng ? '<span class="nog-ng" lang="ja">' + rubyHtml(c.ng) + '</span>' : '') +
+        (c.ok ? '<span class="nog-ok" lang="ja">' + rubyHtml(c.ok) + '</span>' : '') +
+      '</div>' : '';
+      var pairs = (c.pairs && c.pairs.length) ? '<div class="nog-pairs">' + c.pairs.map(function (p) {
+        return '<span class="nog-pair"><span class="nog-pair-from" lang="ko">' + esc(p.ko) + '</span> → <span lang="ja">' + rubyHtml(p.jp) + '</span></span>';
+      }).join('') + '</div>' : '';
+      var link = c.link ? '<div class="nog-link">' +
+        '<span class="nog-link-lbl" lang="ja">' + rubyHtml(c.linkLabel || '') + ' <span lang="ko">' + esc(c.linkLabelKo || '') + '</span></span>' +
+        '<p lang="ja">' + rubyHtml(c.link) + '</p>' +
+        (c.linkKo ? '<p class="nog-link-ko" lang="ko">' + esc(c.linkKo) + '</p>' : '') +
+      '</div>' : '';
+      return '<div class="nog-card nog-c' + (i + 1) + '">' +
+        '<div class="nog-card-head"><span class="nog-no">' + esc(c.no) + '</span><span class="nog-name" lang="ja">' + rubyHtml(c.name) + '</span></div>' +
+        '<p class="nog-name-ko" lang="ko">' + esc(c.nameKo) + '</p>' +
+        '<div class="nog-formula"><span class="nog-formula-lbl">公式 <span lang="ko">공식</span></span>' +
+          '<div class="nog-formula-main" lang="ja">' + rubyHtml(c.formula) + '</div>' +
+          (c.formulaKo ? '<div class="nog-formula-ko" lang="ko">' + esc(c.formulaKo) + '</div>' : '') +
+        '</div>' +
+        '<p class="nog-desc" lang="ja">' + rubyHtml(c.desc) + '</p>' +
+        (c.descKo ? '<p class="nog-desc-ko" lang="ko">' + esc(c.descKo) + '</p>' : '') +
+        '<ul class="nog-ex-list">' + ex + '</ul>' +
+        ngok + pairs + link +
+        '<div class="nog-tip"><div class="nog-tip-lbl">韓国語話者ワンポイント <span lang="ko">한국어 화자 포인트</span></div>' +
+          '<p lang="ja">' + rubyHtml(c.tip) + '</p>' +
+          (c.tipKo ? '<p class="nog-tip-ko" lang="ko">' + esc(c.tipKo) + '</p>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    var notes = (g.notes || []).map(function (n) {
+      return '<li>' + rubyHtml(n.ja) + '<span class="nog-note-ko" lang="ko">' + esc(n.ko) + '</span></li>';
+    }).join('');
+    return '<section class="nog-guide" aria-label="助詞「の」の3つの使い方">' +
+      '<div class="nog-head">' +
+        '<span class="nog-kicker" lang="ja">' + rubyHtml(g.kicker || '') + '</span>' +
+        '<h3 class="nog-title" lang="ja">' + rubyHtml(g.title) + '</h3>' +
+        '<p class="nog-title-ko" lang="ko">' + esc(g.titleKo) + '</p>' +
+      '</div>' +
+      '<p class="nog-lead" lang="ja">' + rubyHtml(g.lead) + '</p>' +
+      (g.leadKo ? '<p class="nog-lead-ko" lang="ko">' + esc(g.leadKo) + '</p>' : '') +
+      '<div class="nog-cards">' + cards + '</div>' +
+      '<ul class="nog-notes">' + notes + '</ul>' +
+    '</section>';
+  }
+
+  /* 助詞「の」ガイドを初級ページの検索でも見つけられるようにする（ふりがな付き・なしの両方） */
+  function noGuideHay(g) {
+    if (!g) return '';
+    var parts = [];
+    (function walk(o) {
+      if (o == null) return;
+      if (typeof o === 'string') { parts.push(o); return; }
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (typeof o === 'object') {
+        for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) walk(o[k]);
+      }
+    })(g);
+    var raw = parts.join(' ');
+    return raw + ' ' + raw.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$1');
+  }
+
   /* ============ 初級：文法（30項目） ============ */
   function renderBegChips() {
     var box = el('beg-level-chips');
@@ -1537,7 +1609,8 @@
       var noteHay = typeof n === 'string' ? n : [n.lead, n.ko, n.mistake, n.leadKo].concat(n.rules || []).concat(n.rulesKo || []).join(' ');
       var cmp = l.compareTable;
       var cmpHay = cmp ? [cmp.title].concat(cmp.headers || []).concat((cmp.rows || []).reduce(function (a, r) { return a.concat(r); }, [])).concat([cmp.tip || '']).join(' ') : '';
-      var hay = [l.title, l.titleKo, l.practice, noteHay, cmpHay]
+      var ngHay = noGuideHay(l.noGuide);
+      var hay = [l.title, l.titleKo, l.practice, noteHay, cmpHay, ngHay]
         .concat(l.grammar.map(function (g) { return [g.pattern, g.patternKo, g.form, g.meaning, g.ko]; }).reduce(function (a, b) { return a.concat(b); }, []))
         .concat(l.vocab.map(function (v) { return [v[0], v[1]]; }).reduce(function (a, b) { return a.concat(b); }, []))
         .join(' ').toLowerCase();
@@ -1656,6 +1729,7 @@
         '<p class="beg-korean-title" lang="ko">' + esc(l.titleKo) + '</p>' +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">①</span> 意味・公式 <span class="beg-sec-ko" lang="ko">뜻·공식</span></h3>' +
         '<div class="beg-formula-list">' + formulaHtml + '</div>' +
+        noGuideHtml(l.noGuide) +
         potentialGuideHtml(l.potentialGuide) +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">②</span> 例文 <span class="beg-sec-ko" lang="ko">예문</span></h3>' +
         '<div class="beg-ex-list">' + examplesHtml + '</div>' +

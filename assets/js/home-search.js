@@ -254,6 +254,17 @@
         add('初級 文法', g.pattern, [plain(g.meaning || ''), g.ko || ''].filter(Boolean).join(' / '),
           textOf(g) + ' ' + l.title + ' ' + (l.titleKo || ''), u + encodeURIComponent(g.pattern));
       });
+      if (l.noGuide) {
+        var ngKeys = function (o) { return plain(textOf(o)) + ' ' + stripRuby(textOf(o)); };
+        (l.noGuide.cards || []).forEach(function (c) {
+          add('初級 文法 助詞「の」', (l.title || '') + ' — ' + c.no + ' ' + c.name,
+            [plain(c.nameKo || ''), plain(c.formula || '')].filter(Boolean).join(' / '),
+            ngKeys(c) + ' ' + l.title + ' ' + (l.titleKo || '') + ' 助詞 の 使い方',
+            u + encodeURIComponent(plain(c.name)));
+        });
+        add('初級 文法 助詞「の」', l.noGuide.title, [plain(l.noGuide.titleKo || ''), plain(l.noGuide.lead || '')].filter(Boolean).join(' / '),
+          ngKeys(l.noGuide) + ' ' + l.title + ' ' + (l.titleKo || ''), u + encodeURIComponent(plain(l.noGuide.title)));
+      }
     });
     (DATA.comparisonTables || []).forEach(function (t) {
       add('初級 比較表', t.shortTitle || t.title, [t.title, t.subtitle].filter(Boolean).join(' / '),

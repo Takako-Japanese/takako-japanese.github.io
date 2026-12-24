@@ -33,41 +33,6 @@
   function patternHead(title) { return String(title || '').split('（')[0]; }
   function patternPair(jp, ko) { return UI.patternPairHtml(esc(jp), ko); }
 
-  /* ---- ヘッダーの紹介カード ---- */
-  function renderLevelIntro(level) {
-    var box = el('level-intro');
-    if (!box) return;
-    if (level === '中級') {
-      box.className = 'card level-intro intro-card';
-      box.innerHTML =
-        '<div class="intro-line">\n' +
-        '          <span class="intro-ico" aria-hidden="true">🌿</span>\n' +
-        '          <div class="intro-text">\n' +
-        '            <h1>中級 — 文法と会話、読み物をわけて開く</h1>\n' +
-        '            <p class="intro-lead">下の切替バーで「文法・表現（' + (MID_EXPR.length + GRAMMAR_MID.length) + '）」「会話（' + (MID_CULTURE.length + DRAMA_MID.length) + '）」「読み物（' + READINGS_MID.length + '編）」を切り替えられます。</p>\n' +
-        '          </div>\n' +
-        '        </div>\n' +
-        '        <details class="mini-tip">\n' +
-        '          <summary>使い方のヒント</summary>\n' +
-        '          <div class="mini-tip-body">文法・表現は、会話で使える表現' + MID_EXPR.length + '項目（〜に限る・〜どころか など）と文法ノート' + GRAMMAR_MID.length + '項目。会話は文化トーク' + MID_CULTURE.length + '本と会話教材' + DRAMA_MID.length + '本です。学習の進み具合（授業済）は、この端末のブラウザに保存されます。</div>\n' +
-        '        </details>';
-    } else {
-      box.className = 'card level-intro intro-card';
-      box.innerHTML =
-        '<div class="intro-line">\n' +
-        '          <span class="intro-ico" aria-hidden="true">🎓</span>\n' +
-        '          <div class="intro-text">\n' +
-        '            <h1>上級 — 文法と会話、読み物をわけて開く</h1>\n' +
-        '            <p class="intro-lead">下の切替バーで「文法（' + GRAMMAR_ADV.length + '）」「会話（' + (DRAMA_ADV.length + ADV_TOPICS.length) + '）」「読み物（' + READINGS_ADV.length + '編）」を切り替えられます。</p>\n' +
-        '          </div>\n' +
-        '        </div>\n' +
-        '        <details class="mini-tip">\n' +
-        '          <summary>使い方のヒント</summary>\n' +
-        '          <div class="mini-tip-body">文法はN1重要文法（〜を余儀なくされる・〜てやまない など）、会話は会話教材' + DRAMA_ADV.length + '本＋ディスカッショントピック' + ADV_TOPICS.length + '本、読み物は上級' + READINGS_ADV.length + '編です。学習の進み具合（授業済）は、この端末のブラウザに保存されます。</div>\n' +
-        '        </details>';
-    }
-  }
-
   /* ---- 中級：文法・表現 ---- */
   function renderMidGrammar() {
     var q = state.midGrammarQuery.trim().toLowerCase();
@@ -542,7 +507,6 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
 
-    renderLevelIntro(state.level);
     hidePanes();
 
     if (sub === 'grammar') {
