@@ -1,6 +1,7 @@
 /* ============================================================
    日本語レッスン — 旅行ページ（3泊4日の日本国内旅行）
    シーン別会話11本＋リアル表現7テーマ＋旅行用語集72語
+   ＋ネット予約の表現リスト（6カテゴリ・70表現＋5秒チェックリスト）
    ============================================================ */
 (function () {
   'use strict';
@@ -10,13 +11,17 @@
   var esc = Site.esc, rubyHtml = Site.rubyHtml, Progress = Site.Progress;
   var el = UI.el;
 
-  var TRAVEL = null, TRAVEL_SCENES = [], TRAVEL_VOCAB = [], TRAVEL_CATS = [], TRAVEL_REAL = null;
+  var TRAVEL = null, TRAVEL_SCENES = [], TRAVEL_VOCAB = [], TRAVEL_CATS = [], TRAVEL_REAL = null, TRAVEL_BOOKING = null;
   var state = {
     travelSub: 'conversation',
     travelCat: 'すべて',
     travelQuery: '',
     travelOpen: {},
-    realOpen: {}
+    realOpen: {},
+    trbCat: 'all',
+    trbQuery: '',
+    trbOpen: {},
+    trbCheck: {}
   };
 
   function travelDayClass(day) {
@@ -216,9 +221,167 @@
     });
   }
 
+  /* ---- 旅行：ネット予約の表現リスト（booking） ---- */
+  function plainRuby(s) {
+    return String(s == null ? '' : s).replace(/\{([^{}|]+)\|[^{}|]+\}/g, '$1');
+  }
+  function readRuby(s) {
+    return String(s == null ? '' : s).replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$2');
+  }
+  function trbCategories() { return (TRAVEL_BOOKING && TRAVEL_BOOKING.categories) || []; }
+  function trbAllTotal() { return trbCategories().reduce(function (a, c) { return a + ((c.items || []).length); }, 0); }
+  function trbActiveChip() {
+    if (state.trbCat === 'all') return 'すべて';
+    var hit = trbCategories().filter(function (c) { return c.id === state.trbCat; })[0];
+    return hit ? hit.chip : 'すべて';
+  }
+  function trbHay(c, it) {
+    return [it.term || '', it.title || '', it.titleKo || '', plainRuby(it.jp || ''), readRuby(it.jp || ''),
+      it.ko || '', plainRuby(it.looks || ''), readRuby(it.looks || ''), it.looksKo || '',
+      plainRuby(it.means || ''), readRuby(it.means || ''), it.meansKo || '',
+      plainRuby(it.note || ''), readRuby(it.note || ''), it.noteKo || ''].join(' ').toLowerCase();
+  }
+  function trbMatchCat(c, q) {
+    if (!q) return true;
+    return (c.items || []).some(function (it) { return trbHay(c, it).indexOf(q) !== -1; });
+  }
+  function trbMatchItem(c, it, q) {
+    if (!q) return true;
+    return trbHay(c, it).indexOf(q) !== -1;
+  }
+  function trbPhraseHtml(it) {
+    return '          <div class="trb-item">\n' +
+      (it.term ? '            <span class="trb-term">' + esc(it.term) + '</span>\n' : '') +
+      '            <div class="trb-jp">' + rubyHtml(it.jp) + '</div>\n' +
+      '            <div class="trb-ko">' + esc(it.ko) + '</div>\n' +
+      (it.note ? '            <div class="trb-note">' + rubyHtml(it.note) + '<span class="ko">' + esc(it.noteKo) + '</span></div>\n' : '') +
+      '          </div>\n';
+  }
+  function trbPitfallHtml(it) {
+    return '          <div class="trb-pit">\n' +
+      '            <div class="trb-pit-title">' + rubyHtml(it.title) + '<span class="ko">' + esc(it.titleKo) + '</span></div>\n' +
+      '            <div class="trb-pit-looks"><span class="trb-pit-looks-lbl">サイトの表示（사이트 표시）</span><div class="trb-jp">' + rubyHtml(it.looks) + '</div><div class="trb-ko">' + esc(it.looksKo) + '</div></div>\n' +
+      '            <div class="trb-pit-arrow" aria-hidden="true">▼ 本当の意味（진짜 의미）</div>\n' +
+      '            <div class="trb-pit-means">' + rubyHtml(it.means) + '<span class="ko">' + esc(it.meansKo) + '</span></div>\n' +
+      (it.note ? '            <div class="trb-note">' + rubyHtml(it.note) + '<span class="ko">' + esc(it.noteKo) + '</span></div>\n' : '') +
+      '          </div>\n';
+  }
+  function renderTravelBookingChecklist() {
+    var host = el('travel-booking-checklist');
+    if (!host) return;
+    var ck = TRAVEL_BOOKING && TRAVEL_BOOKING.checklist;
+    if (!ck || !ck.items || !ck.items.length) { host.innerHTML = ''; return; }
+    var total = ck.items.length;
+    var done = ck.items.filter(function (it) { return !!state.trbCheck[it.id]; }).length;
+    var allDone = done === total;
+    host.innerHTML =
+      '<section class="card trb-check-card" aria-labelledby="trb-check-title">\n' +
+      '  <div class="trb-check-head">\n' +
+      '    <span class="trb-check-icon" aria-hidden="true">' + esc(ck.icon || '✅') + '</span>\n' +
+      '    <div>\n' +
+      '      <h2 class="trb-check-title" id="trb-check-title">' + esc(ck.title) + '</h2>\n' +
+      '      <div class="trb-check-lead">' + rubyHtml(ck.lead) + '<span class="ko">' + esc(ck.leadKo) + '</span></div>\n' +
+      '    </div>\n' +
+      '  </div>\n' +
+      '  <div class="trb-check-count" id="trb-check-count">チェック ' + done + ' / ' + total + '（保存はされません）</div>\n' +
+      '  <div class="trb-check-list">\n' +
+      ck.items.map(function (it) {
+        var on = !!state.trbCheck[it.id];
+        return '    <button type="button" class="trb-check-item' + (on ? ' done' : '') + '" data-trb-check="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">\n' +
+          '      <span class="trb-check-box" aria-hidden="true">' + (on ? '✓' : '') + '</span>\n' +
+          '      <span class="trb-check-text">\n' +
+          '        <span class="trb-check-jp">' + rubyHtml(it.jp) + '</span>\n' +
+          '        <span class="trb-check-ko">' + esc(it.ko) + '</span>\n' +
+          (it.hint ? '        <span class="trb-check-hint">' + rubyHtml(it.hint) + '<span class="ko">' + esc(it.hintKo) + '</span></span>\n' : '') +
+          '      </span>\n' +
+          '    </button>\n';
+      }).join('') +
+      '  </div>\n' +
+      (allDone ? '  <div class="trb-check-done">🎉 ' + rubyHtml(ck.doneText) + '<span class="ko">' + esc(ck.doneTextKo) + '</span></div>\n' : '') +
+      (done > 0 ? '  <div class="trb-check-foot"><button type="button" class="btn trb-check-reset" data-trb-reset="1">' + esc(ck.resetLabel || 'リセット') + '</button></div>\n' : '') +
+      '</section>';
+    if (host.querySelectorAll) {
+      host.querySelectorAll('[data-trb-check]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = b.dataset.trbCheck;
+          if (state.trbCheck[id]) delete state.trbCheck[id]; else state.trbCheck[id] = true;
+          renderTravelBookingChecklist();
+        });
+      });
+      var resetBtn = host.querySelector('[data-trb-reset]');
+      if (resetBtn) resetBtn.addEventListener('click', function () { state.trbCheck = {}; renderTravelBookingChecklist(); });
+    }
+  }
+  function renderTravelBooking() {
+    var cats = trbCategories();
+    var chips = ['すべて'].concat(cats.map(function (c) { return c.chip; }));
+    UI.renderChips('travel-booking-chips', chips, trbActiveChip(), function (chip) {
+      var hit = cats.filter(function (c) { return c.chip === chip; })[0];
+      state.trbCat = hit ? hit.id : 'all';
+      if (hit) state.trbOpen[hit.id] = true;
+      renderTravelBooking();
+    });
+    var q = state.trbQuery.trim().toLowerCase();
+    var total = trbAllTotal();
+    var visCats = [];
+    var shown = 0;
+    cats.forEach(function (c) {
+      if (state.trbCat !== 'all' && c.id !== state.trbCat) return;
+      if (!trbMatchCat(c, q)) return;
+      var items = (c.items || []).filter(function (it) { return trbMatchItem(c, it, q); });
+      if (!items.length) return;
+      if (q) state.trbOpen[c.id] = true;
+      visCats.push({ cat: c, items: items });
+      shown += items.length;
+    });
+    el('travel-booking-count').textContent = shown + '表現を表示中（全' + total + '表現・' + cats.length + 'カテゴリ）';
+    var box = el('travel-booking-list');
+    if (!box) return;
+    if (!TRAVEL_BOOKING || !cats.length) {
+      box.innerHTML = '<div class="empty-note card">ネット予約の表現データがありません。</div>';
+      renderTravelBookingChecklist();
+      return;
+    }
+    if (!visCats.length) {
+      box.innerHTML = '<div class="empty-note card">該当する表現がありません。検索語やカテゴリを変えてみてください。</div>';
+      renderTravelBookingChecklist();
+      return;
+    }
+    box.innerHTML = visCats.map(function (v) {
+      var c = v.cat;
+      var body = c.kind === 'pitfall'
+        ? '<div class="trb-pit-list">' + v.items.map(trbPitfallHtml).join('') + '</div>'
+        : '<div class="trb-list">' + v.items.map(trbPhraseHtml).join('') + '</div>';
+      return '\n      <details class="card drama-fold travel-fold trb-cat" data-trb-cat="' + esc(c.id) + '"' + (state.trbOpen[c.id] ? ' open' : '') + '>\n' +
+        '        <summary class="drama-summary">\n' +
+        '          <span class="tag-row">\n' +
+        '            <span class="tag kind-conv">ネット予約</span>\n' +
+        '            <span class="tag ' + (c.kind === 'pitfall' ? 'cat-bunka' : 'cat-shakai') + '">' + esc(c.icon) + ' ' + esc(c.tag) + '</span>\n' +
+        '            <span class="tag">' + v.items.length + '表現</span>\n' +
+        '            <span class="fold-caret" aria-hidden="true">▶</span>\n' +
+        '          </span>\n' +
+        '          <span class="reading-title beg-title">' + esc(c.icon) + ' ' + esc(c.name) + '</span>\n' +
+        '          <span class="beg-sub">' + esc(c.summary) + '</span>\n' +
+        '        </summary>\n' +
+        '        <div class="fold-body drama-body-pad">\n' +
+        (c.callout ? '          <div class="trb-callout">' + rubyHtml(c.callout.jp) + '<span class="ko">' + esc(c.callout.ko) + '</span></div>\n' : '') +
+        body +
+        '        </div>\n' +
+        '      </details>';
+    }).join('');
+    if (box.querySelectorAll) {
+      box.querySelectorAll('details.trb-cat').forEach(function (det) {
+        det.addEventListener('toggle', function () {
+          state.trbOpen[det.dataset.trbCat] = det.open;
+        });
+      });
+    }
+    renderTravelBookingChecklist();
+  }
+
   function renderTravel() {
     var sub = state.travelSub;
-    ['conversation', 'real', 'terms'].forEach(function (s) {
+    ['conversation', 'real', 'terms', 'booking'].forEach(function (s) {
       var b = el('travel-sub-' + s);
       if (!b) return;
       var on = s === sub;
@@ -228,13 +391,15 @@
     el('travel-conv-view').style.display = sub === 'conversation' ? 'block' : 'none';
     el('travel-real-view').style.display = sub === 'real' ? 'block' : 'none';
     el('travel-terms-view').style.display = sub === 'terms' ? 'block' : 'none';
+    el('travel-booking-view').style.display = sub === 'booking' ? 'block' : 'none';
     if (sub === 'conversation') renderTravelConv();
     else if (sub === 'real') renderTravelRealTalk();
-    else renderTravelTerms();
+    else if (sub === 'terms') renderTravelTerms();
+    else renderTravelBooking();
   }
 
   function setTravelSub(sub) {
-    state.travelSub = (sub === 'terms') ? 'terms' : (sub === 'real' ? 'real' : 'conversation');
+    state.travelSub = (sub === 'terms') ? 'terms' : (sub === 'real' ? 'real' : (sub === 'booking' ? 'booking' : 'conversation'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderTravel();
   }
@@ -245,28 +410,37 @@
     TRAVEL_VOCAB = TRAVEL.vocab || [];
     TRAVEL_REAL = TRAVEL.realTalk || null;
     TRAVEL_CATS = ['すべて'].concat(TRAVEL_VOCAB.map(function (v) { return v.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+    try { TRAVEL_BOOKING = await Site.loadJSON('data/travel-booking.json'); } catch (e) { TRAVEL_BOOKING = null; }
 
     el('travel-sub-conversation').textContent = '🗣️ シーン別会話（' + TRAVEL_SCENES.length + '）';
     if (TRAVEL_REAL) {
       el('travel-sub-real').textContent = '🎧 リアル表現（' + (TRAVEL_REAL.groups || []).length + '）';
     }
     el('travel-sub-terms').textContent = '📖 旅行用語集（' + TRAVEL_VOCAB.length + '語）';
+    el('travel-sub-booking').textContent = '💻 ネット予約';
 
     var params = new URLSearchParams(window.location.search);
     var sub = params.get('sub');
-    if (sub === 'terms' || sub === 'real' || sub === 'conversation') state.travelSub = sub;
+    if (sub === 'terms' || sub === 'real' || sub === 'conversation' || sub === 'booking') state.travelSub = sub;
     // URL の ?q= は旅行用語集の検索の初期値（トップの検索結果から移動したとき）
     var q0 = params.get('q');
     if (q0) {
       state.travelQuery = q0;
       var ts0 = el('travel-search');
       if (ts0) ts0.value = q0;
+      if (sub === 'booking') {
+        state.trbQuery = q0;
+        var bs0 = el('travel-booking-search');
+        if (bs0) bs0.value = q0;
+      }
     }
 
     UI.on('travel-sub-conversation', 'click', function () { setTravelSub('conversation'); });
     UI.on('travel-sub-real', 'click', function () { setTravelSub('real'); });
     UI.on('travel-sub-terms', 'click', function () { setTravelSub('terms'); });
+    UI.on('travel-sub-booking', 'click', function () { setTravelSub('booking'); });
     UI.on('travel-search', 'input', function (e) { state.travelQuery = e.target.value; renderTravelTerms(); });
+    UI.on('travel-booking-search', 'input', function (e) { state.trbQuery = e.target.value; renderTravelBooking(); });
 
     renderTravel();
   }
