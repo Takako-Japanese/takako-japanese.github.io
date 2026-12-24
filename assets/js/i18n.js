@@ -186,6 +186,7 @@
     "両方": "둘 다",
     "各表へ移動": "각 표로 이동",
     "各セクションへ移動": "각 섹션으로 이동",
+    "ひらがな・カタカナの表示切替": "히라가나·가타카나 표시 전환",
     "韓国語話者向け 発音コーチング（口の形・舌・息）": "한국어 사용자를 위한 발음 코칭(입 모양·혀·호흡)",
     "つ・ふ・う・ら行・ざ行・し/ち/じ・じゃ行・ん・を、そして濁音と清音の違い。韓国語話者が間違えやすい10のポイントを、👄口の形／👅舌の位置／💨息・声／💡違い・コツの4つで解説します（日本語＋韓国語）。マスの※印を押すと、その解説へ移動します。": "つ·ふ·う·ら행·ざ행·し/ち/じ·じゃ행·ん·を, 그리고 탁음과 청음의 차이. 한국어 사용자가 틀리기 쉬운 10가지 포인트를 👄입 모양／👅혀 위치／💨호흡·목소리／💡차이·요령의 4가지로 설명합니다(일본어＋한국어). 칸의 ※ 표시를 누르면 그 해설로 이동합니다.",
     "専用ページの表は横にスクロールできます（→）": "표는 옆으로 스크롤할 수 있습니다 (→)",
@@ -1105,7 +1106,7 @@
     /* root 自身がスキップ対象なら何もしない */
     var p = root.parentNode;
     var ro = false;
-    while (p && p.nodeType === 1) {
+    while (p && p.nodeType === 1 && p !== document.documentElement && p !== document.body) {
       if (matchesAny(p, RULES_ONLY_SELECTORS)) { ro = true; break; }
       if (p.hasAttribute("data-no-i18n") || p.getAttribute("lang") === "ja" || p.getAttribute("lang") === "ko" || SKIP_TAGS[p.tagName] || matchesAny(p, SKIP_SELECTORS)) return;
       p = p.parentNode;
