@@ -1756,6 +1756,11 @@ html[data-fontsize="xl"] .app { zoom: 1.22; }
 }
 
 /* ---- トップページ ---- */
+/* 画面上は見せない見出し（読み上げ・検索エンジン用） */
+.home-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 /* サイト内検索（トップ最上段） */
 .home-search { margin-bottom: 4px; }
 .home-search-form {
