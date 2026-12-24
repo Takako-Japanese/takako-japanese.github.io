@@ -3653,6 +3653,7 @@ html[data-lang="ko"] .beg-to-top .top-ko { font-size: 13.5px; color: var(--text)
 .dr-summary-ja { margin: 0; font-size: 15px; line-height: 1.85; color: var(--text); word-break: break-word; }
 .dr-summary-ko { margin: 0; font-size: 14px; line-height: 1.7; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
 #dr-detail-view .news-url { display: block; overflow-wrap: anywhere; }
+#dr-detail-view .dn-meta { margin-bottom: 4px; line-height: 1.6; }
 .dr-section .empty-note { overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .dr-foot .dn-link { flex: 1 1 auto; text-align: center; }
