@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ニュース記事で学ぶ日本語 | 日本語レッスン</title>
-<meta name="description" content="実際のニュース・コラムを教材化。本文転載なしで、要点・要約・重要語彙・ディスカッション質問・元記事リンクをまとめています。">
+<meta name="description" content="毎朝07:00更新のニュース21本（7ジャンル×3本）と、実際のニュース・コラムを教材化したピック記事。本文転載なしで、日韓要約・要点・重要語彙・ディスカッション質問・元記事リンクをまとめています。">
 <meta property="og:title" content="ニュース記事で学ぶ日本語 | 日本語レッスン">
 <meta property="og:description" content="要点・要約・重要語彙8語・ディスカッション質問3問。">
 <meta property="og:type" content="website">
@@ -23,27 +23,48 @@
       <span class="intro-ico" aria-hidden="true">📰</span>
       <div class="intro-text">
         <h1>ニュース記事で学ぶ日本語</h1>
-        <p class="intro-lead">要点・要約・重要語彙8語・ディスカッション質問3問を1画面で。</p>
+        <p class="intro-lead">毎朝07:00更新のニュース（7ジャンル×3本）と、授業用ピック記事（要点・語彙・質問つき）。</p>
       </div>
     </div>
     <details class="mini-tip">
       <summary>使い方のヒント</summary>
-      <div class="mini-tip-body">実際のニュース・コラムを教材化したコーナーです。記事本文は転載せず、正確なタイトル・著者・媒体・公開日・元記事リンクと、自分の言葉でまとめた要点・要約、重要語彙8語（読み・韓国語訳つき）、授業用ディスカッション質問3問を1画面で確認できます。</div>
+      <div class="mini-tip-body">「📰 毎朝のニュース」は、毎朝07:00に7ジャンル（AI・ヘルス・ダイエット・ビジネス・科学・教育・面白ニュース）から各3本、計21本の無料で読める最新の日本語記事を、配信日（YYYY-MM-DD）・月タグ（YYYY-MM）つきでまとめたコーナーです。年のタブとジャンルのチップで絞り込み、日韓の要約と元記事リンクを確認できます。年やデータが増えると、年次タブは自動で増えます。「📖 授業用ピック記事」は、実際のニュース・コラムを教材化したコーナーです。記事本文は転載せず、正確なタイトル・著者・媒体・公開日・元記事リンクと、自分の言葉でまとめた要点・要約、重要語彙8語（読み・韓国語訳つき）、授業用ディスカッション質問3問を1画面で確認できます。</div>
     </details>
   </header>
 
-  <div class="controls">
-    <input id="news-search" class="search-input" type="search" placeholder="タイトル・著者・媒体・語彙で探す（例：呼吸、知識、東洋経済）">
-    <div id="news-genre-chips" class="chip-row"></div>
+  <div class="sub-seg level-seg" id="news-sub-seg" role="tablist" aria-label="ニュースの教材切替（毎朝のニュース・授業用ピック記事）">
+    <button id="news-sub-daily" type="button" role="tab" class="active" aria-selected="true">📰 毎朝のニュース（21）</button>
+    <button id="news-sub-picks" type="button" role="tab" aria-selected="false">📖 授業用ピック記事（4）</button>
   </div>
-  <div class="stats-line">
-    <span id="news-count"></span>
-    <span id="news-done-count"></span>
+
+  <div id="news-daily-view">
+    <div class="controls">
+      <input id="dn-search" class="search-input" type="search" placeholder="毎朝のニュースを検索（例：AI、睡眠、教育）" aria-label="毎朝のニュースを検索">
+    </div>
+    <div class="dn-year-row" id="dn-year-row" role="tablist" aria-label="年で絞り込み（データに新しい年が増えるとタブが自動で増えます）"></div>
+    <div class="dn-filter-label" id="dn-genre-label">ジャンルで絞り込み（7ジャンル・各3本）</div>
+    <div id="dn-genre-chips" class="chip-row dn-chips" role="group" aria-labelledby="dn-genre-label"></div>
+    <div class="stats-line">
+      <span id="dn-count"></span>
+      <span id="dn-latest"></span>
+    </div>
+    <div id="dn-list" class="reading-list dn-list"></div>
   </div>
-  <div id="news-list-view">
-    <div id="news-list" class="reading-list"></div>
+
+  <div id="news-picks-view" style="display:none;">
+    <div class="controls">
+      <input id="news-search" class="search-input" type="search" placeholder="タイトル・著者・媒体・語彙で探す（例：呼吸、知識、東洋経済）">
+      <div id="news-genre-chips" class="chip-row"></div>
+    </div>
+    <div class="stats-line">
+      <span id="news-count"></span>
+      <span id="news-done-count"></span>
+    </div>
+    <div id="news-list-view">
+      <div id="news-list" class="reading-list"></div>
+    </div>
+    <div id="news-detail-view" style="display:none;"></div>
   </div>
-  <div id="news-detail-view" style="display:none;"></div>
 
   <div id="site-footer" class="footer-info card site-footer"></div>
 </div>
