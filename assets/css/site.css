@@ -2691,3 +2691,9 @@ a.chip-link:active { transform: scale(.97); }
   .biz26-pre, .biz26-tpl-body { font-size: 12px; padding: 9px 9px; }
   .biz26-copy-btn { flex: 1 1 auto; }
 }
+
+/* ビジネスのサブタブは8個なので、PC幅では4列×2段に整える */
+@media (min-width: 760px) {
+  #biz-sub-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #biz-sub-seg button { width: 100%; flex: initial; }
+}
