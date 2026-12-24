@@ -30,6 +30,8 @@
   function gradeOf(g) { return g.grade || (String(g.level || '').indexOf('N1') !== -1 ? '上級' : '中級'); }
   function midKindClass(k) { return k === '会話・表現' ? 'kind-kaiwa' : 'kind-bunka'; }
   function midKindLabel(k) { return k === '会話・表現' ? '表現・文法' : '文化トーク'; }
+  function patternHead(title) { return String(title || '').split('（')[0]; }
+  function patternPair(jp, ko) { return UI.patternPairHtml(esc(jp), ko); }
 
   /* ---- ヘッダーの紹介カード ---- */
   function renderLevelIntro(level) {
@@ -71,14 +73,14 @@
     var q = state.midGrammarQuery.trim().toLowerCase();
     var expr = MID_EXPR.filter(function (l) {
       if (!q) return true;
-      var hay = [l.title, l.titleKo, l.kind].concat(l.focus)
+      var hay = [l.title, l.titleKo, l.patternKo, l.kind].concat(l.focus)
         .concat(l.vocab.map(function (v) { return [v[0], v[1]]; }).reduce(function (a, b) { return a.concat(b); }, []))
         .concat(l.point || []).concat(l.practice || []).join(' ').toLowerCase();
       return hay.indexOf(q) !== -1;
     });
     var notes = GRAMMAR_MID.filter(function (g) {
       if (!q) return true;
-      var hay = [g.pattern, g.form, g.meaning, g.ko, g.category, g.level]
+      var hay = [g.pattern, g.patternKo, g.form, g.meaning, g.ko, g.category, g.level]
         .concat((g.examples || []).reduce(function (a, e) { return a.concat(e); }, [])).join(' ').toLowerCase();
       return hay.indexOf(q) !== -1;
     });
@@ -103,7 +105,7 @@
             '<span class="tag">中級</span>' +
             (Progress.isMidDone(l.id) ? '<span class="tag done">授業済</span>' : '') +
           '</div>' +
-          '<div class="reading-title beg-title">' + esc(l.title) + '</div>' +
+          '<div class="reading-title beg-title">' + patternPair(patternHead(l.title), l.patternKo) + '</div>' +
           '<div class="beg-sub">' + esc(l.titleKo) + '</div>';
         btn.addEventListener('click', function () {
           state.activeGrammarId = null;
@@ -130,7 +132,7 @@
             '<span class="tag cat">' + esc(g.level) + '</span>' +
             '<span class="tag">' + esc(g.category) + '</span>' +
           '</div>' +
-          '<div class="reading-title beg-title">' + esc(g.pattern) + '</div>' +
+          '<div class="reading-title beg-title">' + patternPair(g.pattern, g.patternKo) + '</div>' +
           '<div class="beg-sub">' + esc(g.form) + '</div>';
         btn.addEventListener('click', function () {
           state.activeMidId = null;
@@ -162,7 +164,7 @@
           '<span class="tag cat">' + esc(g.level) + '</span>' +
           '<span class="tag">' + esc(g.category) + '</span>' +
         '</div>' +
-        '<div class="reading-title beg-title">' + esc(g.pattern) + '</div>' +
+        '<div class="reading-title beg-title">' + patternPair(g.pattern, g.patternKo) + '</div>' +
         '<div class="beg-sub">' + esc(g.form) + '</div>';
       btn.addEventListener('click', function () {
         state.activeGrammarId = g.id;
@@ -318,7 +320,7 @@
       '          <span class="tag">' + esc(g.category) + '</span>\n' +
       '          <span class="tag">' + esc(gradeOf(g)) + '</span>\n' +
       '        </div>\n' +
-      '        <div class="grammar-pat" style="font-size:24px;margin-top:2px;">' + esc(g.pattern) + '</div>\n' +
+      '        <div class="grammar-pat" style="font-size:24px;margin-top:2px;">' + patternPair(g.pattern, g.patternKo) + '</div>\n' +
       '        <div class="grammar-form">' + esc(g.form) + '</div>\n' +
       '        <p style="margin:8px 0 0;font-size:15.5px;line-height:1.65;">' + esc(g.meaning) + '</p>\n' +
       '        <p style="margin:5px 0 0;font-size:14px;line-height:1.6;color:var(--quiet);">' + esc(g.ko) + '</p>\n' +
@@ -404,6 +406,7 @@
       (done ? '          <span class="tag done">授業済</span>\n' : '') +
       '        </div>\n' +
       '        <h2 style="margin:0 0 4px;font-size:21px;line-height:1.4;">' + esc(l.title) + '</h2>\n' +
+      '        <div class="mid-pattern-pair">' + patternPair(patternHead(l.title), l.patternKo) + '</div>\n' +
       '        <p class="beg-korean-title">' + esc(l.titleKo) + '</p>\n' +
       '        <div class="tag-row beg-pats" style="margin-bottom:4px;">\n' +
       l.focus.map(function (p) { return '          <span class="tag">' + esc(p) + '</span>\n'; }).join('') +

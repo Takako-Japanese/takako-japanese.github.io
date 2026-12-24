@@ -41,6 +41,16 @@
       '      </div>\n    ';
   }
 
+  /* ---- 基本文型と韓国語表記を並べて表示（日本語文型 / 韓国語表記） ---- */
+  function patternPairHtml(jpHtml, ko, opts) {
+    var o = opts || {};
+    var cls = 'pattern-pair' + (o.className ? ' ' + o.className : '');
+    return '<span class="' + cls + '">' +
+      '<span class="pat-jp">' + jpHtml + '</span>' +
+      (ko ? '<span class="pat-sep" aria-hidden="true">/</span><span class="pat-ko" lang="ko">' + esc(ko) + '</span>' : '') +
+      '</span>';
+  }
+
   /* ---- 初級 文法ノート（日本語／한국어／両方 の切替つき） ---- */
   function renderGrammarNote(l) {
     var n = l.grammarNote;
@@ -217,6 +227,7 @@
     el: el,
     on: on,
     cmpTableHtml: cmpTableHtml,
+    patternPairHtml: patternPairHtml,
     renderGrammarNote: renderGrammarNote,
     dramaBodyHtml: dramaBodyHtml,
     convDetailHtml: convDetailHtml,

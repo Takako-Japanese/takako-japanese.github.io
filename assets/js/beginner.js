@@ -29,11 +29,42 @@
   };
 
   var BEG_LEVELS = [
-    { value: 'すべて', label: 'すべて' },
-    { value: '上', label: '基礎（上）' },
-    { value: '下', label: '応用（下）' }
+    { value: 'すべて', label: 'すべて', ko: '전체' },
+    { value: '上', label: '前半15（超入門）', ko: '초입문' },
+    { value: '下', label: '後半15（基本）', ko: '기본' },
+    { value: '未完了', label: '未完了', ko: '미완료' }
   ];
-  function begLevelLabel(b) { return b === '上' ? '基礎（上）' : '応用（下）'; }
+  function begLevelLabel(b) { return b === '上' ? '超入門' : '基本'; }
+  function pad2(n) { n = Number(n) || 0; return (n < 10 ? '0' : '') + n; }
+  function scrollToNode(node) {
+    if (!node) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var y = node.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 10;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
+  function pickExample(l) {
+    var exs = l.examples || [];
+    var best = 0, bestLen = Infinity;
+    exs.forEach(function (ex, i) {
+      var len = String((ex && ex[0]) || '').replace(/\s/g, '').length;
+      if (len < bestLen) { bestLen = len; best = i; }
+    });
+    var ex = exs[best] || ['', ''];
+    return { i: best, jp: ex[0], ko: ex[1] };
+  }
+  function bindNoteLang(l, root) {
+    root.querySelectorAll('[data-note-lang]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.dataset.noteLang;
+        UI.state.begNoteLang = ['ja', 'ko', 'both'].indexOf(v) !== -1 ? v : 'both';
+        sessionStorage.setItem('ui:begNoteLang', UI.state.begNoteLang);
+        var wrap = el('beg-note-wrap');
+        if (wrap) {
+          wrap.innerHTML = UI.renderGrammarNote(l);
+          bindNoteLang(l, wrap);
+        }
+      });
+    });
+  }
 
   /* ============ 五十音表 ============ */
   var GOJUON_SEGMENTS = [
@@ -545,10 +576,34 @@
     BEG_LEVELS.forEach(function (lv) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'chip' + (lv.value === state.begLevel ? ' active' : '');
-      b.textContent = lv.label;
+      b.className = 'chip beg-chip' + (lv.value === state.begLevel ? ' active' : '');
+      b.setAttribute('aria-pressed', lv.value === state.begLevel ? 'true' : 'false');
+      b.innerHTML = '<span class="chip-jp">' + esc(lv.label) + '</span><span class="chip-ko" lang="ko">' + esc(lv.ko) + '</span>';
       b.addEventListener('click', function () { state.begLevel = lv.value; renderBeginner(); });
       box.appendChild(b);
+    });
+  }
+
+  function updateBegProgress() {
+    var total = BEG_LESSONS.length;
+    var doneTotal = BEG_LESSONS.filter(function (l) { return Progress.isBegDone(l.id); }).length;
+    var txt = el('beg-progress-text');
+    if (txt) txt.textContent = doneTotal + ' / ' + total + ' 完了';
+    var fill = el('beg-progress-fill');
+    if (fill) fill.style.width = (total ? Math.round(doneTotal / total * 100) : 0) + '%';
+    var track = el('beg-progress-track');
+    if (track) {
+      track.setAttribute('aria-valuemax', String(total));
+      track.setAttribute('aria-valuenow', String(doneTotal));
+    }
+    return doneTotal;
+  }
+
+  function setStepActive(sub) {
+    document.querySelectorAll('#beg-steps [data-beg-step]').forEach(function (b) {
+      var on = b.getAttribute('data-beg-step') === sub;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
   }
 
@@ -562,6 +617,7 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    setStepActive(sub);
     var detailView = el('beg-detail-view');
     var convDetailView = el('beg-conv-detail-view');
     var showDetail = !!(state.activeBegId && sub === 'grammar');
@@ -587,19 +643,21 @@
 
     var q = state.begQuery.trim().toLowerCase();
     var filtered = BEG_LESSONS.filter(function (l) {
-      if (state.begLevel !== 'すべて' && l.book !== state.begLevel) return false;
+      if (state.begLevel === '上' && l.book !== '上') return false;
+      if (state.begLevel === '下' && l.book !== '下') return false;
+      if (state.begLevel === '未完了' && Progress.isBegDone(l.id)) return false;
       if (!q) return true;
       var n = l.grammarNote || {};
       var noteHay = typeof n === 'string' ? n : [n.lead, n.ko, n.mistake, n.leadKo].concat(n.rules || []).concat(n.rulesKo || []).join(' ');
       var cmp = l.compareTable;
       var cmpHay = cmp ? [cmp.title].concat(cmp.headers || []).concat((cmp.rows || []).reduce(function (a, r) { return a.concat(r); }, [])).concat([cmp.tip || '']).join(' ') : '';
       var hay = [l.title, l.titleKo, l.practice, noteHay, cmpHay]
-        .concat(l.grammar.map(function (g) { return [g.pattern, g.form, g.meaning, g.ko]; }).reduce(function (a, b) { return a.concat(b); }, []))
+        .concat(l.grammar.map(function (g) { return [g.pattern, g.patternKo, g.form, g.meaning, g.ko]; }).reduce(function (a, b) { return a.concat(b); }, []))
         .concat(l.vocab.map(function (v) { return [v[0], v[1]]; }).reduce(function (a, b) { return a.concat(b); }, []))
         .join(' ').toLowerCase();
       return hay.indexOf(q) !== -1;
     });
-    var doneTotal = BEG_LESSONS.filter(function (l) { return Progress.isBegDone(l.id); }).length;
+    var doneTotal = updateBegProgress();
     el('beg-count').textContent = '全' + BEG_LESSONS.length + '項目中 ' + filtered.length + '項目を表示';
     el('beg-done-count').textContent = '授業済 ' + doneTotal + ' / ' + BEG_LESSONS.length;
 
@@ -610,20 +668,38 @@
     }
     grid.innerHTML = '';
     filtered.forEach(function (l) {
+      var done = Progress.isBegDone(l.id);
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'card reading-row beg-row';
+      btn.className = 'card reading-row beg-row beg-card';
+      btn.dataset.begId = l.id;
+      var g0 = l.grammar[0] || {};
+      var gr0 = (l.ruby && l.ruby.grammar && l.ruby.grammar[0]) || {};
+      var jpPat = (gr0.pattern != null ? rubyHtml(gr0.pattern) : esc(g0.pattern || ''));
+      var ex = pickExample(l);
+      var exRuby = (l.ruby && l.ruby.examples && l.ruby.examples[ex.i] != null) ? rubyHtml(l.ruby.examples[ex.i]) : esc(ex.jp);
+      var titleRuby = (l.ruby && l.ruby.title != null) ? rubyHtml(l.ruby.title) : esc(l.title);
       btn.innerHTML =
-        '<div class="tag-row">' +
-          '<span class="tag ' + (l.book === '上' ? 'cat' : 'cat-bunka') + '">' + esc(begLevelLabel(l.book)) + '</span>' +
-          (Progress.isBegDone(l.id) ? '<span class="tag done">授業済</span>' : '') +
+        '<div class="beg-card-top">' +
+          '<span class="beg-num">' + pad2(l.num) + '</span>' +
+          '<span class="beg-lv ' + (l.book === '上' ? 'is-intro' : 'is-basic') + '">' + esc(begLevelLabel(l.book)) + '</span>' +
+          '<span class="beg-pat-count">基本文型 ' + l.grammar.length + '</span>' +
+          '<span class="beg-done-chip' + (done ? ' is-done' : '') + '">' + (done ? '✓ 授業済' : '') + '</span>' +
         '</div>' +
-        '<div class="reading-title beg-title">' + esc(l.title) + '</div>' +
-        '<div class="beg-sub">' + esc(l.titleKo) + '</div>';
+        '<div class="beg-theme">' + titleRuby + ' <span class="beg-theme-ko" lang="ko">' + esc(l.titleKo) + '</span></div>' +
+        '<div class="beg-pattern-main pattern-pair">' +
+          '<span class="pat-jp">' + jpPat + '</span>' +
+          '<span class="pat-sep" aria-hidden="true">/</span>' +
+          '<span class="pat-ko" lang="ko">' + esc(g0.patternKo || '') + '</span>' +
+        '</div>' +
+        '<div class="beg-example">' +
+          '<div class="beg-ex-jp">' + exRuby + '</div>' +
+          '<div class="beg-ex-ko" lang="ko">' + esc(ex.ko) + '</div>' +
+        '</div>';
       btn.addEventListener('click', function () {
         state.activeBegId = l.id;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         renderBeginner();
+        scrollToNode(el('beg-detail-view'));
       });
       grid.appendChild(btn);
     });
@@ -636,76 +712,128 @@
     var box = el('beg-detail-view');
     var isKanaLesson = id === 'bu01' || id === 'bu02';
     var rb = l.ruby || {};
+    var idx = BEG_LESSONS.indexOf(l);
+    var prev = idx > 0 ? BEG_LESSONS[idx - 1] : null;
+    var next = (idx >= 0 && idx < BEG_LESSONS.length - 1) ? BEG_LESSONS[idx + 1] : null;
+
+    var formulaHtml = l.grammar.map(function (g, gi) {
+      var gr = (rb.grammar && rb.grammar[gi]) || {};
+      return '<div class="beg-formula">' +
+        '<div class="beg-formula-pat pattern-pair">' +
+          '<span class="pat-jp">' + (gr.pattern != null ? rubyHtml(gr.pattern) : esc(g.pattern)) + '</span>' +
+          '<span class="pat-sep" aria-hidden="true">/</span>' +
+          '<span class="pat-ko" lang="ko">' + esc(g.patternKo || '') + '</span>' +
+        '</div>' +
+        '<div class="beg-formula-line"><span class="beg-formula-label">公式 <span lang="ko">공식</span></span><span class="beg-formula-form">' + (gr.form != null ? rubyHtml(gr.form) : esc(g.form)) + '</span></div>' +
+        '<div class="beg-meaning">' + (gr.meaning != null ? rubyHtml(gr.meaning) : esc(g.meaning)) + '</div>' +
+        '<div class="ko beg-formula-ko" lang="ko">' + esc(g.ko) + '</div>' +
+      '</div>';
+    }).join('');
+
+    var examplesHtml = (l.examples || []).map(function (ex, i) {
+      return '<div class="beg-ex-card">' +
+        '<div class="beg-ex-jp">' + ((rb.examples && rb.examples[i] != null) ? rubyHtml(rb.examples[i]) : esc(ex[0])) + '</div>' +
+        '<div class="beg-ex-ko" lang="ko">' + esc(ex[1]) + '</div>' +
+      '</div>';
+    }).join('');
+
+    var dialogueHtml = (l.dialogue || []).map(function (d, i) {
+      return '<div class="beg-ex-card">' +
+        '<div class="beg-ex-jp"><strong>' + esc(d[0]) + '：</strong>' + ((rb.dialogue && rb.dialogue[i] != null) ? rubyHtml(rb.dialogue[i]) : esc(d[1])) + '</div>' +
+        '<div class="beg-ex-ko" lang="ko">' + esc(d[2]) + '</div>' +
+      '</div>';
+    }).join('');
+
+    var vocabHtml = (l.vocab || []).map(function (v) {
+      return '<div class="vocab-card" style="cursor:default;"><div class="vocab-word" style="font-size:15.5px;">' + esc(v[0]) + '</div><div class="vocab-ko" lang="ko">' + esc(v[1]) + '</div></div>';
+    }).join('');
+
+    function navBtn(bid, disabled, jp, ko) {
+      return '<button type="button" id="' + bid + '" class="btn btn-stack beg-nav-btn"' + (disabled ? ' disabled' : '') + '>' +
+        '<span class="btn-jp">' + jp + '</span><span class="btn-ko" lang="ko">' + ko + '</span></button>';
+    }
+
     box.innerHTML =
-      '<div class="reader-head">\n' +
-      '        <button id="beg-back-to-list" class="btn" type="button">← 一覧へ</button>\n' +
-      (isKanaLesson ? '        <button id="beg-detail-gojuon" class="btn primary" type="button">五十音表を見る</button>\n' : '') +
-      '      </div>\n' +
-      '      <article class="card">\n' +
-      '        <div class="tag-row" style="margin-bottom:10px;">\n' +
-      '          <span class="tag ' + (l.book === '上' ? 'cat' : 'cat-bunka') + '">' + esc(begLevelLabel(l.book)) + '</span>\n' +
-      (done ? '          <span class="tag done">授業済</span>\n' : '') +
-      '        </div>\n' +
-      '        <h2 class="beg-detail-title" style="margin:0 0 4px;font-size:22px;">' + (rb.title != null ? rubyHtml(rb.title) : esc(l.title)) + '</h2>\n' +
-      '        <p class="beg-korean-title">' + esc(l.titleKo) + '</p>\n' +
-      '        <h3 class="section-h">目標文法</h3>\n' +
-      '        <div class="beg-grammar-list">\n' +
-      l.grammar.map(function (g, gi) {
-        var gr = (rb.grammar && rb.grammar[gi]) || {};
-        return '\n            <div class="grammar-ex">\n' +
-          '              <div class="beg-pat">' + (gr.pattern != null ? rubyHtml(gr.pattern) : esc(g.pattern)) + '</div>\n' +
-          '              <div class="grammar-form">' + (gr.form != null ? rubyHtml(gr.form) : esc(g.form)) + '</div>\n' +
-          '              <div class="beg-meaning">' + (gr.meaning != null ? rubyHtml(gr.meaning) : esc(g.meaning)) + '</div>\n' +
-          '              <div class="ko">' + esc(g.ko) + '</div>\n' +
-          '            </div>\n          ';
-      }).join('') +
-      '        </div>\n' +
-      '        ' + UI.renderGrammarNote(l) + '\n' +
-      (l.compareTable ? '        <h3 class="section-h">一目でわかる比較表</h3>' + UI.cmpTableHtml(l.compareTable) : '') + '\n' +
-      '        <h3 class="section-h">コア語彙（' + l.vocab.length + '語）</h3>\n' +
-      '        <div class="vocab-grid">\n' +
-      l.vocab.map(function (v) {
-        return '            <div class="vocab-card" style="cursor:default;"><div class="vocab-word" style="font-size:15.5px;">' + esc(v[0]) + '</div><div class="vocab-ko">' + esc(v[1]) + '</div></div>\n';
-      }).join('') +
-      '        </div>\n' +
-      '        <h3 class="section-h">例文</h3>\n' +
-      l.examples.map(function (ex, i) {
-        return '          <div class="grammar-ex beg-ruby-text" style="margin-top:8px;"><div style="font-weight:600;">' + ((rb.examples && rb.examples[i] != null) ? rubyHtml(rb.examples[i]) : esc(ex[0])) + '</div><div class="ko">' + esc(ex[1]) + '</div></div>\n';
-      }).join('') +
-      '        <h3 class="section-h">ミニ会話</h3>\n' +
-      l.dialogue.map(function (d, i) {
-        return '          <div class="grammar-ex beg-ruby-text" style="margin-top:8px;"><div><strong>' + esc(d[0]) + '：</strong>' + ((rb.dialogue && rb.dialogue[i] != null) ? rubyHtml(rb.dialogue[i]) : esc(d[1])) + '</div><div class="ko">' + esc(d[2]) + '</div></div>\n';
-      }).join('') +
-      '        <h3 class="section-h">練習・質問</h3>\n' +
-      '        <ol class="q-list beg-ruby-text"><li>' + (rb.practice != null ? rubyHtml(rb.practice) : esc(l.practice)) + '</li></ol>\n' +
-      '        <div class="action-bar">\n' +
-      '          <button id="beg-done-btn" class="btn ' + (done ? 'done-on' : 'primary') + '" type="button">' + (done ? '授業済（解除する）' : 'この項目を「授業済」にする') + '</button>\n' +
-      '        </div>\n' +
-      '      </article>\n    ';
+      '<div class="reader-head">' +
+        '<button id="beg-back-to-list" class="btn btn-stack" type="button"><span class="btn-jp">← 一覧へ</span><span class="btn-ko" lang="ko">목록으로</span></button>' +
+        (isKanaLesson ? '<button id="beg-detail-gojuon" class="btn btn-stack primary" type="button"><span class="btn-jp">五十音表を見る</span><span class="btn-ko" lang="ko">가나 표 보기</span></button>' : '') +
+      '</div>' +
+      '<nav class="beg-detail-crumb" aria-label="現在位置">初級 <span aria-hidden="true">／</span> 文法 <span aria-hidden="true">／</span> <strong>' + pad2(l.num) + ' ' + esc(l.title) + '</strong></nav>' +
+      '<article class="card beg-detail">' +
+        '<div class="beg-card-top">' +
+          '<span class="beg-num">' + pad2(l.num) + '</span>' +
+          '<span class="beg-lv ' + (l.book === '上' ? 'is-intro' : 'is-basic') + '">' + esc(begLevelLabel(l.book)) + '</span>' +
+          '<span class="beg-pat-count">基本文型 ' + l.grammar.length + 'つ</span>' +
+          '<span class="beg-done-chip' + (done ? ' is-done' : '') + '">' + (done ? '✓ 授業済' : '') + '</span>' +
+        '</div>' +
+        '<h2 class="beg-detail-title">' + (rb.title != null ? rubyHtml(rb.title) : esc(l.title)) + '</h2>' +
+        '<p class="beg-korean-title" lang="ko">' + esc(l.titleKo) + '</p>' +
+        '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">①</span> 意味・公式 <span class="beg-sec-ko" lang="ko">뜻·공식</span></h3>' +
+        '<div class="beg-formula-list">' + formulaHtml + '</div>' +
+        '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">②</span> 例文 <span class="beg-sec-ko" lang="ko">예문</span></h3>' +
+        '<div class="beg-ex-list">' + examplesHtml + '</div>' +
+        '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">③</span> 詳しい解説・注意点 <span class="beg-sec-ko" lang="ko">자세한 설명·주의점</span></h3>' +
+        '<details class="beg-more">' +
+          '<summary><span class="beg-more-jp">解説・比較表・コア語彙を開く</span><span class="beg-more-ko" lang="ko">설명·비교표·핵심 어휘 보기</span></summary>' +
+          '<div class="beg-more-body">' +
+            '<div id="beg-note-wrap">' + UI.renderGrammarNote(l) + '</div>' +
+            (l.compareTable ? '<h4 class="beg-subh">一目でわかる比較表 <span lang="ko">한눈에 보는 비교표</span></h4>' + UI.cmpTableHtml(l.compareTable) : '') +
+            '<h4 class="beg-subh">コア語彙（' + l.vocab.length + '語） <span lang="ko">핵심 어휘</span></h4>' +
+            '<div class="vocab-grid">' + vocabHtml + '</div>' +
+          '</div>' +
+        '</details>' +
+        '<h3 class="section-h beg-sec-h">ミニ会話 <span class="beg-sec-ko" lang="ko">짧은 대화</span></h3>' +
+        '<div class="beg-ex-list">' + dialogueHtml + '</div>' +
+        '<h3 class="section-h beg-sec-h">練習・質問 <span class="beg-sec-ko" lang="ko">연습·질문</span></h3>' +
+        '<ol class="q-list beg-ruby-text"><li>' + (rb.practice != null ? rubyHtml(rb.practice) : esc(l.practice)) + '</li></ol>' +
+        '<div class="action-bar">' +
+          '<button id="beg-done-btn" class="btn btn-stack ' + (done ? 'done-on' : 'primary') + '" type="button">' +
+            '<span class="btn-jp">' + (done ? '授業済（解除する）' : 'この項目を「授業済」にする') + '</span>' +
+            '<span class="btn-ko" lang="ko">' + (done ? '완료 해제' : '수업 완료로 표시') + '</span>' +
+          '</button>' +
+        '</div>' +
+        '<nav class="beg-detail-nav" aria-label="文法の項目移動">' +
+          navBtn('beg-prev-btn', !prev, '← 前の文型', '이전') +
+          navBtn('beg-list-btn', false, '一覧へ戻る', '목록') +
+          navBtn('beg-next-btn', !next, '次の文型 →', '다음') +
+        '</nav>' +
+      '</article>';
+
     el('beg-back-to-list').addEventListener('click', function () {
       state.activeBegId = null;
       renderBeginner();
+      scrollToNode(el('beg-grammar-view'));
     });
     var detailGojuonBtn = el('beg-detail-gojuon');
     if (detailGojuonBtn) detailGojuonBtn.addEventListener('click', function () {
       state.activeBegId = null;
       state.begSub = 'gojuon';
       sessionStorage.setItem('ui:begSub', 'gojuon');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       renderBeginner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     el('beg-done-btn').addEventListener('click', function () {
       Progress.toggleBegDone(l.id);
       renderBegDetail(l.id);
     });
-    box.querySelectorAll('[data-note-lang]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var v = b.dataset.noteLang;
-        UI.state.begNoteLang = ['ja', 'ko', 'both'].indexOf(v) !== -1 ? v : 'both';
-        sessionStorage.setItem('ui:begNoteLang', UI.state.begNoteLang);
-        renderBegDetail(l.id);
-      });
+    var prevBtn = el('beg-prev-btn');
+    if (prevBtn && prev) prevBtn.addEventListener('click', function () {
+      state.activeBegId = prev.id;
+      renderBeginner();
+      scrollToNode(el('beg-detail-view'));
     });
+    var nextBtn = el('beg-next-btn');
+    if (nextBtn && next) nextBtn.addEventListener('click', function () {
+      state.activeBegId = next.id;
+      renderBeginner();
+      scrollToNode(el('beg-detail-view'));
+    });
+    el('beg-list-btn').addEventListener('click', function () {
+      state.activeBegId = null;
+      renderBeginner();
+      scrollToNode(el('beg-grammar-view'));
+    });
+    bindNoteLang(l, box);
   }
 
   /* ============ 初級：比較表（10種） ============ */
@@ -799,13 +927,17 @@
     DRAMA_BEG = (DATA.drama || []).filter(function (d) { return d.level === '初級'; });
     (GOJUON.notes || []).forEach(function (n) { GOJUON_NOTE_MAP[n.id] = n; });
 
-    // サブ切替ボタンのラベル（件数をデータから表示）
-    el('beg-sub-grammar').textContent = '📘 文法（' + BEG_LESSONS.length + '）';
-    el('beg-sub-conversation').textContent = '💬 会話（' + DRAMA_BEG.length + '）';
-    el('beg-sub-compare').textContent = '⚖️ 比較表（' + BEG_TABLES.length + '）';
-    el('beg-sub-gojuon').textContent = '🔤 五十音表';
-    el('beg-sub-joshi').textContent = '🔗 助詞一覧';
-    el('beg-sub-numbers').textContent = '🔢 数字・助数詞';
+    // サブ切替ボタンのラベル（件数をデータから表示・日本語／한국어 の2段表示）
+    function setSubLabel(id, jp, ko) {
+      var b = el(id);
+      if (b) b.innerHTML = '<span class="sub-jp">' + esc(jp) + '</span><span class="sub-ko" lang="ko">' + esc(ko) + '</span>';
+    }
+    setSubLabel('beg-sub-gojuon', '🔤 五十音表', '가나');
+    setSubLabel('beg-sub-grammar', '📘 文法（' + BEG_LESSONS.length + '）', '문법 ' + BEG_LESSONS.length);
+    setSubLabel('beg-sub-conversation', '💬 会話（' + DRAMA_BEG.length + '）', '회화 ' + DRAMA_BEG.length);
+    setSubLabel('beg-sub-compare', '⚖️ 比較表（' + BEG_TABLES.length + '）', '비교표 ' + BEG_TABLES.length);
+    setSubLabel('beg-sub-joshi', '🔗 助詞一覧', '조사');
+    setSubLabel('beg-sub-numbers', '🔢 数字・助数詞', '숫자·달력');
 
     // URL の ?sub= で初期表示のサブを指定できる（例：beginner.html?sub=joshi）
     var params = new URLSearchParams(window.location.search);
@@ -819,6 +951,28 @@
     UI.on('beg-sub-joshi', 'click', function () { setBegSub('joshi'); });
     UI.on('beg-sub-numbers', 'click', function () { setBegSub('numbers'); });
     UI.on('beg-search', 'input', function (e) { state.begQuery = e.target.value; renderBeginner(); });
+
+    // 上部の3ステップカード（タップで各サブへ）
+    document.querySelectorAll('#beg-steps [data-beg-step]').forEach(function (b) {
+      b.addEventListener('click', function () { setBegSub(b.getAttribute('data-beg-step')); });
+    });
+
+    // 「↑ 上へ」ボタン（控えめ・スクロールしたときだけ表示）
+    var topBtn = document.createElement('button');
+    topBtn.type = 'button';
+    topBtn.id = 'beg-to-top';
+    topBtn.className = 'beg-to-top';
+    topBtn.setAttribute('aria-label', 'ページの上部へ戻る');
+    topBtn.innerHTML = '<span class="top-jp">↑ 上へ</span><span class="top-ko" lang="ko">위로</span>';
+    var topHost = document.querySelector('.app') || document.body;
+    topHost.appendChild(topBtn);
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    var updateTopBtn = function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      topBtn.classList.toggle('show', y > 420);
+    };
+    window.addEventListener('scroll', updateTopBtn, { passive: true });
+    updateTopBtn();
 
     renderBeginner();
   }

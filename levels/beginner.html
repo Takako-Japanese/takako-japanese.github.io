@@ -18,14 +18,44 @@
 <div class="app">
   <div id="site-header"></div>
 
-  <header class="page-intro card level-intro intro-card">
+  <nav class="beg-crumb" aria-label="パンくずリスト">
+    <a href="../index.html">トップ</a>
+    <span aria-hidden="true">／</span>
+    <a href="index.html">レベル別</a>
+    <span aria-hidden="true">／</span>
+    <span class="beg-crumb-now" aria-current="page">初級 · 초급</span>
+  </nav>
+
+  <header class="page-intro card level-intro intro-card beg-hero">
     <div class="intro-line">
       <span class="intro-ico" aria-hidden="true">🌱</span>
       <div class="intro-text">
+        <p class="beg-kicker">초급 · 처음 시작하는 분께</p>
         <h1>初級 — 五十音表から文法・会話まで</h1>
-        <p class="intro-lead">下の切替バーで「五十音表・文法（30）・会話（6）・比較表（10）・助詞一覧・数字・助数詞」をすぐ開けます。</p>
+        <p class="beg-hero-ko" lang="ko">일본어가 처음이어도 괜찮아요. <strong>소리 → 문법 → 회화</strong> 순서로 배워요.</p>
+        <p class="intro-lead">① 五十音で音を聞く → ② 基本文型を韓国語と見比べる → ③ 短い会話で声に出す</p>
       </div>
     </div>
+    <nav class="beg-steps" id="beg-steps" aria-label="学習ステップ（タップで各タブへ移動）">
+      <button type="button" class="beg-step" data-beg-step="gojuon">
+        <span class="beg-step-no">STEP 1</span>
+        <span class="beg-step-ico" aria-hidden="true">🔤</span>
+        <span class="beg-step-jp">五十音</span>
+        <span class="beg-step-ko" lang="ko">가나 · 소리 듣기</span>
+      </button>
+      <button type="button" class="beg-step" data-beg-step="grammar">
+        <span class="beg-step-no">STEP 2</span>
+        <span class="beg-step-ico" aria-hidden="true">📘</span>
+        <span class="beg-step-jp">基本文型</span>
+        <span class="beg-step-ko" lang="ko">문법 30</span>
+      </button>
+      <button type="button" class="beg-step" data-beg-step="conversation">
+        <span class="beg-step-no">STEP 3</span>
+        <span class="beg-step-ico" aria-hidden="true">💬</span>
+        <span class="beg-step-jp">短い会話</span>
+        <span class="beg-step-ko" lang="ko">회화 6</span>
+      </button>
+    </nav>
     <details class="mini-tip">
       <summary>使い方のヒント</summary>
       <div class="mini-tip-body">文法は「基礎（上）」15項目＋「応用（下）」15項目のオリジナル初級シリーズで、目標文法・文法解説・比較表・語彙・例文・ミニ会話・練習質問を1画面で確認できます。会話は入門の日常会話6教材（あいさつ・買い物・道案内など）です。学習の進み具合（授業済）は、この端末のブラウザに保存されます。</div>
@@ -33,24 +63,33 @@
   </header>
 
   <div class="sub-seg level-seg" id="beg-sub-seg" role="tablist" aria-label="初級の教材切替（五十音表・文法・会話・比較表・助詞一覧・数字・助数詞）">
-    <button id="beg-sub-gojuon" type="button" role="tab" class="active" aria-selected="true">五十音表</button>
-    <button id="beg-sub-grammar" type="button" role="tab" aria-selected="false">文法（30）</button>
-    <button id="beg-sub-conversation" type="button" role="tab" aria-selected="false">会話（6）</button>
-    <button id="beg-sub-compare" type="button" role="tab" aria-selected="false">比較表（10）</button>
-    <button id="beg-sub-joshi" type="button" role="tab" aria-selected="false">助詞一覧</button>
-    <button id="beg-sub-numbers" type="button" role="tab" aria-selected="false">数字・助数詞</button>
+    <button id="beg-sub-gojuon" type="button" role="tab" class="active" aria-selected="true"><span class="sub-jp">🔤 五十音表</span><span class="sub-ko" lang="ko">가나</span></button>
+    <button id="beg-sub-grammar" type="button" role="tab" aria-selected="false"><span class="sub-jp">📘 文法（30）</span><span class="sub-ko" lang="ko">문법 30</span></button>
+    <button id="beg-sub-conversation" type="button" role="tab" aria-selected="false"><span class="sub-jp">💬 会話（6）</span><span class="sub-ko" lang="ko">회화 6</span></button>
+    <button id="beg-sub-compare" type="button" role="tab" aria-selected="false"><span class="sub-jp">⚖️ 比較表（10）</span><span class="sub-ko" lang="ko">비교표 10</span></button>
+    <button id="beg-sub-joshi" type="button" role="tab" aria-selected="false"><span class="sub-jp">🔗 助詞一覧</span><span class="sub-ko" lang="ko">조사</span></button>
+    <button id="beg-sub-numbers" type="button" role="tab" aria-selected="false"><span class="sub-jp">🔢 数字・助数詞</span><span class="sub-ko" lang="ko">숫자·달력</span></button>
   </div>
 
   <div id="beg-grammar-view">
+    <div class="beg-progress" id="beg-progress">
+      <div class="beg-progress-top">
+        <span class="beg-progress-label">学習の進み具合 <span class="beg-progress-ko" lang="ko">학습 진행</span></span>
+        <strong id="beg-progress-text">0 / 30 完了</strong>
+      </div>
+      <div class="beg-progress-track" id="beg-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-label="文法の学習の進み具合">
+        <span id="beg-progress-fill"></span>
+      </div>
+    </div>
     <div class="controls">
-      <input id="beg-search" class="search-input" type="search" placeholder="項目名・文法・語彙で探す（例：い形容詞、助数詞、そうだ）">
-      <div id="beg-level-chips" class="chip-row"></div>
+      <input id="beg-search" class="search-input" type="search" placeholder="項目名・文法・語彙で探す（예: い形容詞、조수사、そうだ）">
+      <div id="beg-level-chips" class="chip-row beg-chips"></div>
     </div>
     <div class="stats-line">
       <span id="beg-count"></span>
       <span id="beg-done-count"></span>
     </div>
-    <div id="beginner-grid" class="reading-list"></div>
+    <div id="beginner-grid" class="reading-list beg-grid"></div>
   </div>
   <div id="beg-conv-view" style="display:none;">
     <div class="stats-line">
