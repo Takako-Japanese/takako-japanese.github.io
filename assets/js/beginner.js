@@ -915,7 +915,7 @@
       '</div>';
     }).join('');
     return '<div class="pos-kopoint">' +
-      '<p class="pos-kopoint-title">🇰🇷 ' + esc(kp.titleJa || '') + ' <span class="ko" lang="ko">' + esc(kp.titleKo || '') + '</span></p>' +
+      '<p class="pos-kopoint-title">💬 ' + esc(kp.titleJa || '') + ' <span class="ko" lang="ko">' + esc(kp.titleKo || '') + '</span></p>' +
       '<p class="pos-kopoint-desc" lang="ja">' + esc(kp.descJa || '') + '</p>' +
       '<p class="pos-kopoint-desc ko" lang="ko">' + esc(kp.descKo || '') + '</p>' +
       '<div class="pos-kp-rows">' + rows + '</div>' +

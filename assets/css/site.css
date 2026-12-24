@@ -2164,7 +2164,7 @@ a.chip-link:active { transform: scale(.97); }
 .pos-cmp-table tbody tr:last-child th, .pos-cmp-table tbody tr:last-child td { border-bottom: 0; }
 .pos-cmp-table thead th { background: var(--key-soft); color: var(--key-ink); font-size: 13.5px; font-weight: 800; line-height: 1.4; }
 .pos-cmp-table thead th ruby rt { font-size: .5em; font-weight: 700; color: var(--quiet); }
-.pos-cmp-table thead th:first-child, .pos-cmp-table tbody th { width: 106px; background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 800; }
+.pos-cmp-table thead th:first-child, .pos-cmp-table tbody th { width: 138px; background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 800; }
 .pos-cmp-table tbody th { color: var(--text); }
 .pos-cmp-table td { color: var(--text); }
 .pos-cmp-line { display: block; }
