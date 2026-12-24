@@ -3253,10 +3253,8 @@ a.chip-link:active { transform: scale(.97); }
 .disc-phrases-tit { min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.4; color: var(--text); }
 .disc-phrases-sub { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
 .disc-phrases-open { margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--key-ink); white-space: nowrap; }
-.disc-phrases-open::before { content: "＋ "; font-weight: 800; }
-.disc-phrases[open] .disc-phrases-open { font-size: 0; }
-.disc-phrases[open] .disc-phrases-open::before { content: "－ "; font-size: 12px; }
-.disc-phrases[open] .disc-phrases-open::after { content: "閉じる"; font-size: 12px; }
+.disc-phrases-open::before { content: "＋ 開く"; font-weight: 800; }
+.disc-phrases[open] .disc-phrases-open::before { content: "－ 閉じる"; }
 .disc-phrases[open] .disc-phrases-sum { border-bottom: 1px dashed var(--line); }
 .disc-phrase-body { padding: 4px 15px 14px; }
 .disc-phrase-group { margin-top: 12px; }
@@ -3300,6 +3298,10 @@ a.chip-link:active { transform: scale(.97); }
   background: var(--key-soft); border-color: var(--key);
 }
 @media (hover: hover) { .disc-random-btn:hover { background: var(--key); color: var(--on-key); } }
+@media (min-width: 760px) {
+  #disc-chips { flex-wrap: wrap; overflow-x: visible; }
+  .disc-random-btn { flex: 0 0 auto; margin-left: auto; }
+}
 
 .disc-row { min-width: 0; overflow-wrap: anywhere; }
 .disc-cat-tag { background: var(--key-soft); color: var(--key-ink); }

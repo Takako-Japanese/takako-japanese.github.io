@@ -718,7 +718,7 @@
         '</div>' +
       '</article>' +
       '<details class="disc-phrases card disc-phrases-inline">' +
-        '<summary class="disc-phrases-sum"><span class="disc-phrases-ico" aria-hidden="true">🗣️</span><span class="disc-phrases-tit">意見の切り口フレーズ<span class="disc-phrases-sub">賛成・反対・条件・例・質問の20表現（日韓）</span></span><span class="disc-phrases-open" aria-hidden="true">開く</span></summary>' +
+        '<summary class="disc-phrases-sum"><span class="disc-phrases-ico" aria-hidden="true">🗣️</span><span class="disc-phrases-tit">意見の切り口フレーズ<span class="disc-phrases-sub">賛成・反対・条件・例・質問の20表現（日韓）</span></span><span class="disc-phrases-open" aria-hidden="true"></span></summary>' +
         '<div class="disc-phrase-body">' + phraseBodyHtml() + '</div>' +
       '</details>';
     UI.on('disc-back', 'click', function () { state.activeDiscId = null; renderPanel(); });
