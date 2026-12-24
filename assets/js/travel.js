@@ -117,10 +117,10 @@
     }
     if (g.kind === 'pitfall') {
       return '        <div class="rt-pit">\n' +
-        '          <div class="rt-pit-scene">' + esc(item.scene) + ' <span class="rt-scene-ko">' + esc(item.sceneKo) + '</span></div>\n' +
+        '          <div class="rt-pit-scene">' + rubyHtml(item.scene) + ' <span class="rt-scene-ko">' + esc(item.sceneKo) + '</span></div>\n' +
         '          <div class="rt-pit-row"><div class="rt-pit-who">店員</div><div class="rt-jp">' + rubyHtml(item.said) + '</div><div class="rt-ko">' + esc(item.saidKo) + '</div></div>\n' +
         '          <div class="rt-pit-row you"><div class="rt-pit-who">旅行者</div><div class="rt-jp">' + rubyHtml(item.reply) + '</div><div class="rt-ko">' + esc(item.replyKo) + '</div></div>\n' +
-        '          <div class="rt-result' + (item.resultType === 'yes' ? ' yes' : ' no') + '">' + esc(item.result) + ' <span class="ko">' + esc(item.resultKo) + '</span></div>\n' +
+        '          <div class="rt-result' + (item.resultType === 'yes' ? ' yes' : ' no') + '">' + rubyHtml(item.result) + ' <span class="ko">' + esc(item.resultKo) + '</span></div>\n' +
         '          <div class="rt-note">' + rubyHtml(item.note) + '<span class="ko">' + esc(item.noteKo) + '</span></div>\n' +
         '        </div>\n';
     }
@@ -148,7 +148,7 @@
       return '\n      <details class="card drama-fold travel-fold rt-group" data-real-id="' + esc(g.id) + '"' + (state.realOpen[g.id] ? ' open' : '') + '>\n' +
         '        <summary class="drama-summary">\n' +
         '          <span class="tag-row">\n' +
-        '            <span class="tag kind-conv">' + esc(g.icon) + ' リアル表現</span>\n' +
+        '            <span class="tag kind-conv">リアル表現</span>\n' +
         '            <span class="tag">' + esc(g.tag) + '</span>\n' +
         '            <span class="tag">' + g.items.length + '表現</span>\n' +
         '            <span class="fold-caret" aria-hidden="true">▶</span>\n' +
