@@ -932,6 +932,162 @@
     '</div>';
   }
 
+  /* ---- 位置表現：方向・距離の図解（横＝水平／隣・側＝360°） ---- */
+  var PD_SVG = {
+    yoko: function () {
+      return '<line class="pd-axis" x1="26" y1="64" x2="194" y2="64"/>' +
+        '<polygon class="pd-arrow" points="8,64 24,57 24,71"/>' +
+        '<polygon class="pd-arrow" points="212,64 196,57 196,71"/>' +
+        '<g class="pd-x" transform="translate(110 20)"><circle r="9"/><path d="M -3.2 -3.2 L 3.2 3.2 M 3.2 -3.2 L -3.2 3.2"/></g>' +
+        '<text class="pd-lbl" x="124" y="24">上下 ×</text>' +
+        '<g class="pd-x" transform="translate(110 108)"><circle r="9"/><path d="M -3.2 -3.2 L 3.2 3.2 M 3.2 -3.2 L -3.2 3.2"/></g>' +
+        '<text class="pd-lbl" x="124" y="112">前後 ×</text>' +
+        '<rect class="pd-center" x="90" y="55" width="40" height="9" rx="3"/>' +
+        '<rect class="pd-center-leg" x="96" y="64" width="6" height="16" rx="2"/>' +
+        '<rect class="pd-center-leg" x="118" y="64" width="6" height="16" rx="2"/>' +
+        '<text class="pd-lbl-strong" x="110" y="50" text-anchor="middle">つくえ</text>' +
+        '<circle class="pd-dot" cx="52" cy="64" r="8"/>' +
+        '<text class="pd-lbl-strong" x="52" y="47" text-anchor="middle">横</text>' +
+        '<circle class="pd-dot" cx="168" cy="64" r="8"/>' +
+        '<text class="pd-lbl-strong" x="168" y="47" text-anchor="middle">横</text>';
+    },
+    tonari: function () {
+      var pts = [[154, 50, 0.62], [44, 34, 0.56], [56, 102, 0.62], [184, 100, 0.56]];
+      var s = '<circle class="pd-ring" cx="110" cy="66" r="34"/>' +
+        '<circle class="pd-ring-outer" cx="110" cy="66" r="58"/>';
+      pts.forEach(function (p) {
+        s += '<line class="pd-link" x1="110" y1="66" x2="' + p[0] + '" y2="' + p[1] + '"/>';
+      });
+      pts.forEach(function (p) {
+        s += '<g class="pd-house" transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ')">' +
+          '<rect x="-16" y="-4" width="32" height="22" rx="4"/>' +
+          '<polygon points="-20,-4 0,-20 20,-4"/>' +
+          '</g>';
+      });
+      s += '<g class="pd-house pd-house-main" transform="translate(110 68)">' +
+        '<rect x="-17" y="-6" width="34" height="24" rx="4"/>' +
+        '<polygon points="-21,-6 0,-22 21,-6"/>' +
+        '</g>' +
+        '<text class="pd-lbl-strong" x="110" y="18" text-anchor="middle">360°</text>';
+      return s;
+    },
+    soba: function () {
+      var cx = 110, cy = 58;
+      var s = '<circle class="pd-halo" cx="' + cx + '" cy="' + cy + '" r="52"/>' +
+        '<circle class="pd-ring" cx="' + cx + '" cy="' + cy + '" r="40"/>';
+      for (var i = 0; i < 8; i++) {
+        var ang = (Math.PI / 4) * i - Math.PI / 2;
+        var x = cx + 40 * Math.cos(ang);
+        var y = cy + 40 * Math.sin(ang);
+        s += '<circle class="pd-dot" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5"/>';
+      }
+      s += '<circle class="pd-person" cx="110" cy="50" r="10"/>' +
+        '<path class="pd-person" d="M 90 78 Q 90 64 110 64 Q 130 64 130 78 Z"/>' +
+        '<text class="pd-lbl-strong" x="110" y="124" text-anchor="middle">360°</text>';
+      return s;
+    }
+  };
+
+  function posDirSvg(kind, label) {
+    var fn = PD_SVG[kind];
+    if (!fn) return '';
+    return '<svg class="psvg pd-svg" viewBox="0 0 220 130" role="img" aria-label="' + esc(label || '') + '" xmlns="http://www.w3.org/2000/svg">' + fn() + '</svg>';
+  }
+
+  function posDirectionHtml(d) {
+    if (!d) return '';
+    var cards = (d.items || []).map(function (it) {
+      var wHtml = it.ruby ? rubyHtml(it.ruby) : esc(it.word);
+      var exs = (it.examples || []).map(function (ex) {
+        return '<span class="pos-dir-ex-chip"><span lang="ja">' + emphHtml(ex.jp) + '</span><span class="ko" lang="ko">' + emphHtml(ex.ko) + '</span></span>';
+      }).join('');
+      return '<article class="pos-dir-card is-' + esc(it.id) + '">' +
+        '<div class="pos-dir-illus">' + posDirSvg(it.id, it.svgLabel || '') + '</div>' +
+        '<div class="pos-dir-body">' +
+          '<div class="pos-dir-head"><span class="pos-dir-word" lang="ja">' + wHtml + '</span><span class="pos-dir-ko" lang="ko">' + esc(it.ko) + '</span></div>' +
+          '<div class="pos-dir-headline" lang="ja">' + esc(it.headline) + '</div>' +
+          '<div class="pos-dir-headline ko" lang="ko">' + esc(it.headlineKo || '') + '</div>' +
+          '<p class="pos-desc" lang="ja">' + esc(it.descJa) + '</p>' +
+          '<p class="pos-desc-ko" lang="ko">' + esc(it.descKo) + '</p>' +
+          (exs ? '<div class="pos-dir-exs">' + exs + '</div>' : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+    return '<div class="pos-dirblock">' +
+      '<h5 class="pos-minih">① 🧭 ' + esc(d.titleJa) + ' <span lang="ko">' + esc(d.titleKo) + '</span></h5>' +
+      (d.descJa ? '<p class="pos-dist-lead" lang="ja">' + esc(d.descJa) + '</p>' : '') +
+      (d.descKo ? '<p class="pos-dist-lead ko" lang="ko">' + esc(d.descKo) + '</p>' : '') +
+      '<div class="pos-dir-grid">' + cards + '</div>' +
+      (d.noteJa ? '<div class="pos-dir-note"><p lang="ja">' + esc(d.noteJa) + '</p><p class="ko" lang="ko">' + esc(d.noteKo || '') + '</p></div>' : '') +
+    '</div>';
+  }
+
+  function posDistanceHtml(d) {
+    if (!d) return '';
+    function axis(cls, lblJa, lblKo, a, left, right) {
+      if (!a) return '';
+      var lv = Math.max(1, Math.min(5, Number(a.level) || 1));
+      var segs = '';
+      for (var i = 0; i < 5; i++) segs += '<span class="pos-dist-seg' + (i < lv ? ' is-on' : '') + '"></span>';
+      return '<div class="pos-dist-axis ' + cls + '">' +
+        '<div class="pos-dist-axis-head">' +
+          '<span class="pos-dist-axis-lbl">' + esc(lblJa) + ' <span lang="ko">' + esc(lblKo) + '</span></span>' +
+          '<span class="pos-dist-badge">' + esc(a.label) + (a.labelKo ? ' <span lang="ko">' + esc(a.labelKo) + '</span>' : '') + '</span>' +
+        '</div>' +
+        '<div class="pos-dist-meter" role="img" aria-label="' + esc(lblJa + '：' + a.label + '（5段階中' + lv + '）') + '">' + segs + '</div>' +
+        '<div class="pos-dist-scale"><span>' + esc(left) + '</span><span>' + esc(right) + '</span></div>' +
+        '<p class="pos-dist-text" lang="ja">' + posRichHtml(a.ja) + '</p>' +
+        '<p class="pos-dist-text ko" lang="ko">' + posRichHtml(a.ko) + '</p>' +
+      '</div>';
+    }
+    var cards = (d.words || []).map(function (w) {
+      var wHtml = w.ruby ? rubyHtml(w.ruby) : esc(w.word);
+      var sp = d.scalePhys || [], sy = d.scalePsy || [];
+      return '<article class="pos-dist-card is-' + esc(w.id) + '">' +
+        '<div class="pos-dist-head"><span class="pos-dist-word" lang="ja">' + wHtml + '</span><span class="pos-dist-ko" lang="ko">' + esc(w.ko) + '</span></div>' +
+        axis('is-phys', '物理的な距離', '물리적 거리', w.physical, sp[0] || '', sp[1] || '') +
+        axis('is-psy', '心理的な距離', '심리적 거리', w.mental, sy[0] || '', sy[1] || '') +
+      '</article>';
+    }).join('');
+    return '<div class="pos-distblock">' +
+      '<h5 class="pos-minih">② 📏 ' + esc(d.titleJa) + ' <span lang="ko">' + esc(d.titleKo) + '</span></h5>' +
+      (d.descJa ? '<p class="pos-dist-lead" lang="ja">' + esc(d.descJa) + '</p>' : '') +
+      (d.descKo ? '<p class="pos-dist-lead ko" lang="ko">' + esc(d.descKo) + '</p>' : '') +
+      '<div class="pos-dist-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
+  function posPairsHtml(p) {
+    if (!p) return '';
+    var sets = (p.sets || []).map(function (s) {
+      var rows = (s.lines || []).map(function (ln) {
+        var tone = ln.tone || 'ok';
+        var wHtml = ln.ruby ? rubyHtml(ln.ruby) : esc(ln.word);
+        return '<div class="pos-pair-row is-' + esc(tone) + '">' +
+          '<div class="pos-pair-line">' +
+            '<span class="pos-pair-mark" aria-hidden="true">' + esc(ln.mark) + '</span>' +
+            '<span class="pos-pair-word" lang="ja">' + wHtml + '</span>' +
+            '<span class="pos-pair-jp" lang="ja">' + emphHtml(ln.jp) + '</span>' +
+          '</div>' +
+          '<div class="pos-pair-ko" lang="ko">' + emphHtml(ln.ko) + '</div>' +
+          '<p class="pos-pair-note" lang="ja">' + esc(ln.noteJa) + '</p>' +
+          '<p class="pos-pair-note ko" lang="ko">' + esc(ln.noteKo) + '</p>' +
+        '</div>';
+      }).join('');
+      return '<div class="pos-pair-set">' +
+        '<div class="pos-pair-theme"><span lang="ja">' + esc(s.themeJa) + '</span><span class="ko" lang="ko">' + esc(s.themeKo) + '</span></div>' +
+        '<div class="pos-pair-rows">' + rows + '</div>' +
+      '</div>';
+    }).join('');
+    return '<div class="pos-pairblock">' +
+      '<h5 class="pos-minih">③ 📝 ' + esc(p.titleJa) + ' <span lang="ko">' + esc(p.titleKo) + '</span></h5>' +
+      (p.descJa ? '<p class="pos-dist-lead" lang="ja">' + esc(p.descJa) + '</p>' : '') +
+      (p.descKo ? '<p class="pos-dist-lead ko" lang="ko">' + esc(p.descKo) + '</p>' : '') +
+      '<div class="pos-pair-grid">' + sets + '</div>' +
+      (p.summaryJa ? '<div class="pos-pair-sum"><p lang="ja">' + esc(p.summaryJa) + '</p><p class="ko" lang="ko">' + esc(p.summaryKo || '') + '</p></div>' : '') +
+    '</div>';
+  }
+
   function renderPosition() {
     var box = el('beg-position-view');
     if (!box) return;
@@ -993,6 +1149,9 @@
         '<p class="pos-usage-desc">' + esc(u.descJa) + ' <span lang="ko">' + esc(u.descKo) + '</span></p>' +
         '<div class="pos-use-grid" style="--pos-cols:' + n + ';">' + items + '</div>' +
         posCompareHtml(u.compare) +
+        posDirectionHtml(u.direction) +
+        posDistanceHtml(u.distance) +
+        posPairsHtml(u.pairs) +
         posCheckHtml(u.examples) +
         posKoPointHtml(u.koPoint) +
         posReadNoteHtml(u.readingNote) +

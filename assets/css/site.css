@@ -2289,6 +2289,100 @@ a.chip-link:active { transform: scale(.97); }
 .pos-readnote-title span { font-size: 11.5px; font-weight: 700; color: var(--quiet); margin-left: 4px; }
 .pos-readnote p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--quiet); }
 .pos-readnote p.ko { font-size: 12px; word-break: keep-all; }
+/* 使い分け：方向・距離の図解（水平 vs 360度） */
+.pos-dist-lead { margin: 0 0 8px; font-size: 12.5px; line-height: 1.65; color: var(--quiet); }
+.pos-dist-lead.ko { margin-top: -6px; font-size: 12px; word-break: keep-all; }
+.pos-dir-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 900px) { .pos-dir-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pos-dir-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.pos-dir-illus { border-bottom: 1px solid var(--line); background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); }
+.pos-dir-body { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pos-dir-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.pos-dir-word { font-size: 21px; font-weight: 800; line-height: 1.25; color: var(--text); }
+.pos-dir-word ruby rt { font-size: .38em; font-weight: 700; color: var(--quiet); }
+.pos-dir-ko { font-size: 12px; font-weight: 800; color: var(--key-ink); word-break: keep-all; }
+.pos-dir-headline { font-size: 13px; font-weight: 800; color: var(--key-ink); line-height: 1.5; }
+.pos-dir-headline.ko { font-size: 11.5px; font-weight: 700; color: var(--quiet); margin-top: -1px; word-break: keep-all; }
+.pos-dir-exs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.pos-dir-ex-chip { display: inline-flex; flex-direction: column; gap: 0; background: var(--fill); border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px 5px; font-size: 11.5px; line-height: 1.5; color: var(--text); min-width: 0; }
+.pos-dir-ex-chip span[lang="ja"] { font-weight: 700; }
+.pos-dir-ex-chip .ko { font-size: 11px; color: var(--quiet); word-break: keep-all; }
+.pos-dir-note { margin-top: 9px; border: 1px dashed var(--line); background: var(--fill); border-radius: 12px; padding: 8px 11px 9px; }
+.pos-dir-note p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--text); }
+.pos-dir-note p.ko { margin-top: 2px; font-size: 12px; color: var(--quiet); word-break: keep-all; }
+.pd-svg { display: block; width: 100%; height: auto; }
+.pd-axis { stroke: var(--key); stroke-width: 2.5; stroke-dasharray: 6 4; fill: none; }
+.pd-arrow { fill: var(--key); }
+.pd-x circle { fill: var(--coral-soft); stroke: var(--coral); stroke-width: 1.5; }
+.pd-x path { fill: none; stroke: var(--coral); stroke-width: 2; stroke-linecap: round; }
+.pd-center { fill: var(--key-soft); stroke: var(--key); stroke-width: 2; }
+.pd-center-leg { fill: var(--key); opacity: .55; }
+.pd-dot { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 2; }
+.pd-lbl { font-size: 9px; font-weight: 800; fill: var(--quiet); font-family: inherit; }
+.pd-lbl-strong { font-size: 10.5px; font-weight: 800; fill: var(--key-ink); font-family: inherit; }
+.pd-ring { fill: none; stroke: var(--key); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.pd-ring-outer { fill: none; stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.pd-halo { fill: var(--key-soft); opacity: .6; }
+.pd-link { stroke: var(--amber); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.pd-house rect { fill: var(--key-soft); stroke: var(--key); stroke-width: 1.8; }
+.pd-house polygon { fill: var(--coral-soft); stroke: var(--coral); stroke-width: 1.8; stroke-linejoin: round; }
+.pd-house-main rect { stroke-width: 2.2; }
+.pd-house-main polygon { stroke-width: 2.2; }
+.pd-person { fill: var(--key-soft); stroke: var(--key); stroke-width: 2; }
+/* 使い分け：物理的な距離 vs 心理的な距離（ゲージ） */
+.pos-distblock { margin-top: 4px; }
+.pos-dist-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 900px) { .pos-dist-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pos-dist-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pos-dist-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.pos-dist-word { font-size: 21px; font-weight: 800; line-height: 1.25; color: var(--text); }
+.pos-dist-word ruby rt { font-size: .38em; font-weight: 700; color: var(--quiet); }
+.pos-dist-ko { font-size: 12px; font-weight: 800; color: var(--key-ink); word-break: keep-all; }
+.pos-dist-axis { border-radius: 12px; padding: 8px 9px 9px; background: var(--fill); border: 1px solid var(--line); min-width: 0; }
+.pos-dist-axis.is-phys { border-left: 4px solid var(--amber); }
+.pos-dist-axis.is-psy { border-left: 4px solid var(--key); }
+.pos-dist-axis-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.pos-dist-axis-lbl { font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.4; }
+.pos-dist-axis-lbl span[lang="ko"] { font-size: 10.5px; font-weight: 700; color: var(--quiet); }
+.pos-dist-badge { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; line-height: 1.6; word-break: keep-all; }
+.pos-dist-badge span[lang="ko"] { font-weight: 700; font-size: 10px; }
+.is-phys .pos-dist-badge { background: var(--amber-soft); color: var(--amber); }
+.is-psy .pos-dist-badge { background: var(--key-soft); color: var(--key-ink); }
+.pos-dist-meter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
+.pos-dist-seg { height: 7px; border-radius: 999px; background: var(--line); }
+.is-phys .pos-dist-seg.is-on { background: var(--amber); }
+.is-psy .pos-dist-seg.is-on { background: var(--key); }
+.pos-dist-scale { display: flex; justify-content: space-between; gap: 6px; margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--faint); line-height: 1.4; }
+.pos-dist-scale span:last-child { text-align: right; }
+.pos-dist-text { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--text); }
+.pos-dist-text.ko { margin-top: 2px; font-size: 11.5px; color: var(--quiet); word-break: keep-all; }
+/* 使い分け：例文ペア（◎ / ○ / △） */
+.pos-pairblock { margin-top: 4px; }
+.pos-pair-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 900px) { .pos-pair-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pos-pair-set { border: 1px solid var(--line); border-radius: 14px; background: var(--fill); padding: 9px 10px 10px; min-width: 0; }
+.pos-pair-theme { font-size: 12px; font-weight: 800; color: var(--key-ink); line-height: 1.5; padding-bottom: 6px; border-bottom: 1px dashed var(--line); }
+.pos-pair-theme .ko { display: block; font-size: 11px; font-weight: 700; color: var(--quiet); word-break: keep-all; }
+.pos-pair-rows { display: flex; flex-direction: column; gap: 7px; margin-top: 7px; }
+.pos-pair-row { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 7px 9px 8px; min-width: 0; }
+.pos-pair-row.is-best { border-left-color: var(--green); }
+.pos-pair-row.is-ok { border-left-color: var(--key); }
+.pos-pair-row.is-mid { border-left-color: var(--amber); }
+.pos-pair-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
+.pos-pair-mark { font-size: 16px; font-weight: 800; line-height: 1.2; flex: 0 0 auto; }
+.is-best .pos-pair-mark { color: var(--green); }
+.is-ok .pos-pair-mark { color: var(--key-ink); }
+.is-mid .pos-pair-mark { color: var(--amber); }
+.pos-pair-word { font-size: 15px; font-weight: 800; color: var(--key-ink); }
+.pos-pair-word ruby rt { font-size: .45em; font-weight: 700; color: var(--quiet); }
+.pos-pair-jp { font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--text); }
+.is-mid .pos-pair-jp { color: var(--amber); }
+.pos-pair-ko { font-size: 11.5px; color: var(--quiet); line-height: 1.5; padding-left: 22px; word-break: keep-all; }
+.pos-pair-note { margin: 2px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--quiet); }
+.pos-pair-note.ko { margin-top: 0; font-size: 11px; word-break: keep-all; }
+.pos-pair-sum { margin-top: 9px; padding: 8px 10px; background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 12px; }
+.pos-pair-sum p { margin: 0; font-size: 12.5px; font-weight: 700; line-height: 1.65; color: var(--text); }
+.pos-pair-sum p.ko { margin-top: 2px; font-weight: 600; font-size: 11.5px; color: var(--quiet); word-break: keep-all; }
 
 /* ---- 位置表現 SVG パーツ ---- */
 .psvg .p-ground { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
