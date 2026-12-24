@@ -43,13 +43,8 @@
   }
   function pickExample(l) {
     var exs = l.examples || [];
-    var best = 0, bestLen = Infinity;
-    exs.forEach(function (ex, i) {
-      var len = String((ex && ex[0]) || '').replace(/\s/g, '').length;
-      if (len < bestLen) { bestLen = len; best = i; }
-    });
-    var ex = exs[best] || ['', ''];
-    return { i: best, jp: ex[0], ko: ex[1] };
+    var ex = exs[0] || ['', ''];
+    return { i: 0, jp: ex[0], ko: ex[1] };
   }
   function bindNoteLang(l, root) {
     root.querySelectorAll('[data-note-lang]').forEach(function (b) {
