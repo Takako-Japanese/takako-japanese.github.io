@@ -1649,6 +1649,10 @@ details.drama-fold[open] .drama-summary .fold-caret { transform: rotate(90deg); 
 /* 旅行：3つのタブ（シーン別会話・リアル表現・旅行用語集）をスマホでも折り返して見やすく */
 #travel-sub-seg { flex-wrap: wrap; overflow-x: visible; justify-content: center; }
 #travel-sub-seg button { flex: 1 1 auto; padding: 9px 10px; font-size: 13px; }
+@media (max-width: 480px) {
+  #travel-conv-view .stats-line, #travel-real-view .stats-line { flex-wrap: wrap; gap: 2px 10px; }
+  #travel-conv-count, #travel-real-count { white-space: nowrap; }
+}
 @media (min-width: 760px) {
   #travel-sub-seg button { font-size: 14px; padding: 9px 14px; }
 }
