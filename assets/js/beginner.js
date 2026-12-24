@@ -1,6 +1,6 @@
 /* ============================================================
    日本語レッスン — 初級ページ
-   五十音表（音声再生）・文法30・会話6・比較表10・助詞一覧・数字・助数詞
+   五十音表（音声再生）・数字・助数詞・位置表現・複合動詞・文法30・会話6・比較表10・助詞一覧
    ============================================================ */
 (function () {
   'use strict';
@@ -10,10 +10,10 @@
   var esc = Site.esc, rubyHtml = Site.rubyHtml, Progress = Site.Progress;
   var el = UI.el;
 
-  var DATA = null, GOJUON = null, JOSHI = null, NUM = null;
+  var DATA = null, GOJUON = null, JOSHI = null, NUM = null, POS = null, COMPOUND = null;
   var BEG_LESSONS = [], BEG_TABLES = [], DRAMA_BEG = [];
 
-  var BEG_SUBS = ['gojuon', 'numbers', 'grammar', 'conversation', 'compare', 'joshi'];
+  var BEG_SUBS = ['gojuon', 'numbers', 'position', 'compound', 'grammar', 'conversation', 'compare', 'joshi'];
   function normBegSub(v) {
     var x = (v === 'list') ? 'grammar' : v;
     return BEG_SUBS.indexOf(x) !== -1 ? x : 'gojuon';
@@ -563,6 +563,626 @@
     });
   }
 
+  /* ============ 共通：強調マーカー（«…»） ============ */
+  function emphHtml(s) {
+    var src = String(s == null ? '' : s);
+    var out = '', last = 0, m;
+    var re = /«([^»]+)»/g;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      out += '<strong class="em-key">' + esc(m[1]) + '</strong>';
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  /* ============ 位置表現（イラスト付き） ============ */
+  function pR(v) { return Math.round(v * 10) / 10; }
+  function pGround(y) {
+    y = (y == null) ? 116 : y;
+    return '<line class="p-ground" x1="14" y1="' + y + '" x2="186" y2="' + y + '"/>';
+  }
+  function pArrowHead(x, y, ang) {
+    var L = 8, W = 4.5;
+    var bx = x - Math.cos(ang) * L, by = y - Math.sin(ang) * L;
+    var nx = -Math.sin(ang) * W, ny = Math.cos(ang) * W;
+    return '<polygon class="p-arrowhead" points="' + pR(x) + ',' + pR(y) + ' ' + pR(bx + nx) + ',' + pR(by + ny) + ' ' + pR(bx - nx) + ',' + pR(by - ny) + '"/>';
+  }
+  function pArrow(x1, y1, x2, y2, both) {
+    var ang = Math.atan2(y2 - y1, x2 - x1);
+    var s = '<line class="p-arrowline" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' + pArrowHead(x2, y2, ang);
+    if (both) s += pArrowHead(x1, y1, ang + Math.PI);
+    return s;
+  }
+  function pCat(x, y, s, opts) {
+    opts = opts || {};
+    var g = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">';
+    g += '<path class="p-cat-ear" d="M -12 -11 L -15 -25 L -2 -17 Z"/>';
+    g += '<path class="p-cat-ear" d="M 12 -11 L 15 -25 L 2 -17 Z"/>';
+    if (opts.body !== false) g += '<ellipse class="p-cat-body" cx="0" cy="21" rx="12" ry="10"/>';
+    g += '<circle class="p-cat-head" cx="0" cy="0" r="15"/>';
+    g += '<circle class="p-eye" cx="-5.5" cy="-1.5" r="2"/><circle class="p-eye" cx="5.5" cy="-1.5" r="2"/>';
+    g += '<path class="p-nose" d="M -2.2 3.4 L 2.2 3.4 L 0 6 Z"/>';
+    g += '<path class="p-mouth" d="M 0 6.4 Q -3.4 9.8 -5.4 7.2 M 0 6.4 Q 3.4 9.8 5.4 7.2"/>';
+    g += '<path class="p-whisker" d="M -16 2 L -25 0 M -16 5 L -25 6 M 16 2 L 25 0 M 16 5 L 25 6"/>';
+    g += '</g>';
+    return g;
+  }
+  function pTable(cx, topY, w, legBottom) {
+    var x = cx - w / 2;
+    var legW = 6;
+    var lx = x + Math.round(w * 0.08);
+    var rx = x + w - Math.round(w * 0.08) - legW;
+    var lh = Math.max(4, legBottom - topY - 11);
+    return '<rect class="p-table" x="' + pR(x) + '" y="' + topY + '" width="' + w + '" height="11" rx="3"/>' +
+      '<rect class="p-leg" x="' + lx + '" y="' + (topY + 11) + '" width="' + legW + '" height="' + pR(lh) + '" rx="2"/>' +
+      '<rect class="p-leg" x="' + rx + '" y="' + (topY + 11) + '" width="' + legW + '" height="' + pR(lh) + '" rx="2"/>';
+  }
+  function pHouse(cx, baseY, w) {
+    var sc = w / 60;
+    var wallH = 52 * sc, roofH = 30 * sc;
+    var x = cx - w / 2, top = baseY - wallH;
+    return '<polygon class="p-roof" points="' + pR(cx - w / 2 - 6 * sc) + ',' + pR(top + 2) + ' ' + pR(cx) + ',' + pR(top - roofH) + ' ' + pR(cx + w / 2 + 6 * sc) + ',' + pR(top + 2) + '"/>' +
+      '<rect class="p-wall" x="' + pR(x) + '" y="' + pR(top) + '" width="' + w + '" height="' + pR(wallH) + '" rx="' + pR(3 * sc) + '"/>' +
+      '<rect class="p-door" x="' + pR(cx - 9 * sc) + '" y="' + pR(baseY - 22 * sc) + '" width="' + pR(18 * sc) + '" height="' + pR(22 * sc) + '" rx="' + pR(2 * sc) + '"/>' +
+      '<circle class="p-hwin" cx="' + pR(cx + 14 * sc) + '" cy="' + pR(top + 20 * sc) + '" r="' + pR(6 * sc) + '"/>';
+  }
+  function pViewer(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+      '<path class="p-person-body" d="M -17 32 Q -17 13 0 13 Q 17 13 17 32 Z"/>' +
+      '<circle class="p-person-head" cx="0" cy="0" r="11"/>' +
+      '</g>';
+  }
+  function pPerson(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+      '<path class="p-person-body" d="M -12 14 Q -12 9 0 9 Q 12 9 12 14 L 11 50 L 3 50 L 1 24 L -1 24 L -3 50 L -11 50 Z"/>' +
+      '<circle class="p-person-head" cx="0" cy="0" r="10"/>' +
+      '</g>';
+  }
+  function pText(t, x, y) {
+    return '<text class="p-label" x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(t) + '</text>';
+  }
+
+  var POS_ILLUS = {
+    ue: function () {
+      return pGround(116) + pTable(100, 82, 104, 116) +
+        '<ellipse class="p-zone" cx="100" cy="82" rx="36" ry="5.5"/>' +
+        pCat(100, 52, 0.9);
+    },
+    shita: function () {
+      return pGround(116) + pTable(100, 20, 116, 58) +
+        '<ellipse class="p-zone" cx="100" cy="112" rx="30" ry="5"/>' +
+        pCat(100, 88.1, 0.9);
+    },
+    naka: function () {
+      return pGround(116) +
+        '<rect class="p-box-back" x="52" y="40" width="96" height="64" rx="6"/>' +
+        '<rect class="p-zone" x="60" y="46" width="80" height="32" rx="5"/>' +
+        pCat(100, 64, 0.85, { body: false }) +
+        '<rect class="p-box-front" x="52" y="76" width="96" height="36" rx="6"/>' +
+        '<line class="p-box-rim" x1="52" y1="76" x2="148" y2="76"/>';
+    },
+    soto: function () {
+      return pGround(116) + pHouse(68, 112, 66) +
+        '<ellipse class="p-zone" cx="152" cy="112" rx="28" ry="5.5"/>' +
+        pCat(152, 87.2, 0.8);
+    },
+    mae: function () {
+      return pGround(118) + pTable(100, 16, 84, 36) +
+        '<ellipse class="p-zone" cx="100" cy="96" rx="28" ry="5"/>' +
+        pCat(100, 71.8, 0.78) +
+        pViewer(100, 106.8, 0.6) + pText('あなた', 132, 118);
+    },
+    ushiro: function () {
+      return pGround(118) +
+        '<ellipse class="p-zone-ring" cx="100" cy="56" rx="27" ry="23"/>' +
+        pCat(100, 56, 0.8) +
+        pTable(100, 80, 88, 118) +
+        pViewer(100, 106.8, 0.6) + pText('あなた', 132, 118);
+    },
+    migi: function () {
+      return pGround(118) + pTable(92, 34, 70, 60) +
+        '<ellipse class="p-zone" cx="160" cy="114" rx="25" ry="5"/>' +
+        pCat(160, 95.7, 0.72) +
+        pArrow(112, 104, 138, 104) +
+        pViewer(92, 107.4, 0.58) + pText('あなた', 120, 119);
+    },
+    hidari: function () {
+      return pGround(118) + pTable(108, 34, 70, 60) +
+        '<ellipse class="p-zone" cx="40" cy="114" rx="25" ry="5"/>' +
+        pCat(40, 95.7, 0.72) +
+        pArrow(88, 104, 62, 104) +
+        pViewer(108, 107.4, 0.58) + pText('あなた', 80, 119);
+    },
+    tonari: function () {
+      return pGround(118) + pHouse(46, 112, 56) + pHouse(110, 112, 56) +
+        '<rect class="p-zone-rect" x="140" y="70" width="52" height="46" rx="8"/>' +
+        pCat(166, 89.7, 0.72);
+    },
+    yoko: function () {
+      return pGround(118) + pTable(90, 46, 72, 92) +
+        '<rect class="p-zone-rect" x="134" y="48" width="56" height="68" rx="10"/>' +
+        pCat(162, 94.8, 0.75) +
+        pArrow(126, 36, 190, 36, true);
+    },
+    soba: function () {
+      return pGround(118) +
+        '<ellipse class="p-zone-ring" cx="96" cy="82" rx="60" ry="40"/>' +
+        pPerson(64, 64, 1.02) +
+        pCat(114, 92.6, 0.82);
+    },
+    chikaku: function () {
+      return pGround(116) +
+        '<ellipse class="p-zone-ring" cx="78" cy="80" rx="76" ry="42"/>' +
+        '<rect class="p-wall" x="26" y="48" width="72" height="64" rx="4"/>' +
+        '<rect class="p-roof" x="20" y="40" width="84" height="10" rx="3"/>' +
+        '<circle class="p-hwin" cx="62" cy="64" r="9"/>' +
+        '<path class="p-clock-hand" d="M 62 59 L 62 64 L 66 66"/>' +
+        '<rect class="p-door" x="52" y="86" width="20" height="26" rx="2"/>' +
+        '<ellipse class="p-zone" cx="146" cy="112" rx="23" ry="5"/>' +
+        pCat(146, 93.7, 0.72);
+    },
+    aida: function () {
+      return pGround(116) +
+        '<rect class="p-zone-rect" x="70" y="44" width="60" height="68" rx="10"/>' +
+        '<rect class="p-box-front" x="14" y="52" width="48" height="56" rx="6"/>' +
+        '<line class="p-box-rim" x1="14" y1="64" x2="62" y2="64"/>' +
+        '<rect class="p-box-front" x="138" y="52" width="48" height="56" rx="6"/>' +
+        '<line class="p-box-rim" x1="138" y1="64" x2="186" y2="64"/>' +
+        pCat(100, 91.8, 0.78);
+    },
+    mukai: function () {
+      return '<rect class="p-road" x="0" y="62" width="200" height="30"/>' +
+        '<line class="p-road-line" x1="0" y1="77" x2="200" y2="77"/>' +
+        '<rect class="p-roof" x="34" y="8" width="94" height="10" rx="3"/>' +
+        '<rect class="p-wall" x="40" y="14" width="82" height="44" rx="4"/>' +
+        '<circle class="p-hwin" cx="81" cy="34" r="8"/>' +
+        '<path class="p-clock-hand" d="M 81 29 L 81 34 L 85 36"/>' +
+        '<rect class="p-door" x="72" y="44" width="18" height="14" rx="2"/>' +
+        '<rect class="p-zone-rect" x="54" y="86" width="92" height="42" rx="8"/>' +
+        '<polygon class="p-roof" points="60,98 100,84 140,98"/>' +
+        '<rect class="p-wall" x="66" y="96" width="68" height="32" rx="4"/>' +
+        '<rect class="p-door" x="90" y="108" width="20" height="20" rx="2"/>' +
+        pArrow(176, 98, 176, 58, true);
+    },
+    tooku: function () {
+      return '<rect class="p-sky" x="0" y="0" width="200" height="84" rx="10"/>' +
+        '<circle class="p-sun" cx="166" cy="24" r="11"/>' +
+        '<polygon class="p-mountain" points="8,84 50,50 94,84"/>' +
+        '<polygon class="p-mountain" points="78,84 128,56 186,84"/>' +
+        '<rect class="p-groundfill" x="0" y="84" width="200" height="46"/>' +
+        '<line class="p-ground" x1="0" y1="84" x2="200" y2="84"/>' +
+        '<ellipse class="p-zone" cx="142" cy="82" rx="17" ry="12"/>' +
+        pCat(142, 76, 0.32) +
+        pArrow(52, 96, 120, 80) +
+        pViewer(30, 100, 0.62) + pText('あなた', 30, 128);
+    },
+    sumi: function () {
+      return '<rect class="p-room-wall" x="18" y="8" width="164" height="114" rx="12"/>' +
+        '<rect class="p-floor" x="26" y="16" width="148" height="98" rx="8"/>' +
+        '<path class="p-zone-fill" d="M 26 16 L 74 16 A 48 48 0 0 1 26 64 Z"/>' +
+        '<rect class="p-muted" x="120" y="44" width="44" height="32" rx="5"/>' +
+        '<rect class="p-muted" x="130" y="68" width="44" height="22" rx="5"/>' +
+        '<rect class="p-floor" x="134" y="110" width="36" height="16" rx="3"/>' +
+        pCat(46, 38, 0.58, { body: false });
+    },
+    kado: function () {
+      return '<rect class="p-road" x="0" y="58" width="200" height="34"/>' +
+        '<rect class="p-road" x="64" y="0" width="34" height="130"/>' +
+        '<line class="p-road-line" x1="0" y1="75" x2="200" y2="75"/>' +
+        '<line class="p-road-line" x1="81" y1="0" x2="81" y2="130"/>' +
+        '<rect class="p-block" x="4" y="4" width="56" height="50" rx="6"/>' +
+        '<rect class="p-block" x="102" y="4" width="94" height="50" rx="6"/>' +
+        '<rect class="p-block" x="4" y="96" width="56" height="30" rx="6"/>' +
+        '<rect class="p-block" x="102" y="96" width="94" height="30" rx="6"/>' +
+        '<circle class="p-zone-ring" cx="102" cy="54" r="16"/>' +
+        pCat(124, 38, 0.55, { body: false });
+    }
+  };
+
+  function posSvg(id, label) {
+    var fn = POS_ILLUS[id];
+    if (!fn) return '';
+    return '<svg class="psvg" viewBox="0 0 200 130" role="img" aria-label="' + esc(label) + '" xmlns="http://www.w3.org/2000/svg">' + fn() + '</svg>';
+  }
+
+  function pMark(no, x, y) {
+    return '<g class="pos-mark" data-pos-no="' + no + '" transform="translate(' + x + ' ' + y + ')"><circle r="9"/><text y="3.5">' + no + '</text></g>';
+  }
+
+  function posRoomSvg() {
+    var s = '';
+    s += '<rect class="p-room-wall" x="6" y="6" width="388" height="268" rx="16"/>';
+    s += '<rect class="p-floor" x="10" y="204" width="380" height="66" rx="12"/>';
+    s += '<line class="p-ground" x1="14" y1="204" x2="386" y2="204"/>';
+    s += '<rect class="p-window" x="30" y="34" width="92" height="58" rx="6"/>';
+    s += '<line class="p-window-bar" x1="76" y1="34" x2="76" y2="92"/>';
+    s += '<line class="p-window-bar" x1="30" y1="63" x2="122" y2="63"/>';
+    s += '<circle class="p-clock" cx="158" cy="62" r="17"/>';
+    s += '<path class="p-clock-hand" d="M 158 50 L 158 62 L 167 68"/>';
+    s += '<rect class="p-bed" x="232" y="142" width="150" height="62" rx="8"/>';
+    s += '<rect class="p-bed-top" x="238" y="130" width="138" height="22" rx="7"/>';
+    s += '<rect class="p-pillow" x="244" y="134" width="30" height="14" rx="5"/>';
+    s += pCat(318, 105, 0.9);
+    s += '<rect class="p-table" x="50" y="128" width="124" height="12" rx="3"/>';
+    s += '<rect class="p-leg" x="58" y="140" width="8" height="64" rx="2"/>';
+    s += '<rect class="p-leg" x="158" y="140" width="8" height="64" rx="2"/>';
+    s += '<rect class="p-book" x="82" y="114" width="44" height="14" rx="2"/>';
+    s += '<line class="p-window-bar" x1="86" y1="120" x2="122" y2="120"/>';
+    s += '<rect class="p-chair" x="92" y="158" width="44" height="38" rx="6"/>';
+    s += '<rect class="p-chair" x="88" y="194" width="52" height="10" rx="3"/>';
+    s += '<rect class="p-leg" x="92" y="204" width="6" height="30" rx="2"/>';
+    s += '<rect class="p-leg" x="130" y="204" width="6" height="30" rx="2"/>';
+    s += '<path class="p-bag-handle" d="M 188 166 Q 198 150 208 166"/>';
+    s += '<rect class="p-bag" x="178" y="164" width="40" height="40" rx="9"/>';
+    s += '<rect class="p-bin" x="16" y="236" width="34" height="34" rx="5"/>';
+    s += '<line class="p-bag-handle" x1="14" y1="236" x2="52" y2="236"/>';
+    s += pMark(1, 54, 114);
+    s += pMark(2, 116, 214);
+    s += pMark(3, 244, 162);
+    s += pMark(4, 352, 86);
+    s += pMark(5, 134, 112);
+    s += pMark(6, 218, 154);
+    s += pMark(7, 186, 48);
+    s += pMark(8, 112, 42);
+    s += pMark(9, 64, 248);
+    return '<svg class="psvg pos-room-svg" viewBox="0 0 400 280" role="img" aria-label="部屋の地図：つくえ、いす、ベッド、ねこ、本、かばん、時計、まど、ごみ箱" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+  }
+
+  function renderPosition() {
+    var box = el('beg-position-view');
+    if (!box) return;
+    if (!POS) { box.innerHTML = '<div class="empty-note card">位置表現のデータがありません。</div>'; return; }
+    var intro = POS.intro || {};
+    var groupsHtml = (POS.groups || []).map(function (g) {
+      var cards = (g.words || []).map(function (w) {
+        var wordHtml = w.ruby ? rubyHtml(w.ruby) : esc(w.word);
+        return '<article class="card pos-card" id="pos-' + esc(w.id) + '">' +
+          '<div class="pos-illus">' + posSvg(w.id, w.svgLabel || (w.word + 'のいち')) + '</div>' +
+          '<div class="pos-body">' +
+            '<div class="pos-head"><h4 class="pos-word" lang="ja">' + wordHtml + '</h4><span class="pos-ko-pill" lang="ko">' + esc(w.ko) + '</span></div>' +
+            '<div class="pos-subhead"><span class="pos-kana" lang="ja">' + esc(w.kana) + '</span><span class="pos-ko-note" lang="ko">' + esc(w.koNote) + '</span></div>' +
+            '<p class="pos-desc" lang="ja">' + esc(w.descJa) + '</p>' +
+            '<p class="pos-desc-ko" lang="ko">' + esc(w.descKo) + '</p>' +
+            '<div class="pos-ex"><div class="pos-ex-jp" lang="ja">' + emphHtml(w.exJp) + '</div><div class="pos-ex-ko" lang="ko">' + emphHtml(w.exKo) + '</div></div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+      return '<section class="pos-group" id="' + esc(g.id) + '">' +
+        '<div class="pos-group-head"><span class="pos-group-no">' + esc(g.no) + '</span><div class="pos-group-titles"><h3 class="pos-group-title">' + esc(g.title) + ' <span class="pos-group-ko" lang="ko">' + esc(g.titleKo) + '</span></h3>' +
+        '<p class="pos-group-desc">' + esc(g.desc) + ' <span lang="ko">' + esc(g.descKo) + '</span></p></div></div>' +
+        '<div class="pos-grid">' + cards + '</div>' +
+      '</section>';
+    }).join('');
+
+    var patHtml = (POS.patterns || []).map(function (p) {
+      var bp = (p.blueprint || []).map(function (t) {
+        return '<span class="pos-tok ' + esc(t[1]) + '">' + esc(t[0]) + '</span>';
+      }).join('');
+      var exs = (p.examples || []).map(function (ex) {
+        return '<div class="pos-ex"><div class="pos-ex-jp" lang="ja">' + emphHtml(ex.jp) + '</div><div class="pos-ex-ko" lang="ko">' + emphHtml(ex.ko) + '</div></div>';
+      }).join('');
+      return '<div class="pos-pattern">' +
+        '<div class="pos-pattern-head"><span class="pos-pattern-no">' + esc(p.no) + '</span><div class="pos-pattern-jp" lang="ja">' + esc(p.jp) + '</div></div>' +
+        '<div class="pos-pattern-ko" lang="ko">' + esc(p.ko) + '</div>' +
+        '<div class="pos-blueprint" aria-label="文の順番">' + bp + '</div>' +
+        '<p class="pos-desc" lang="ja">' + esc(p.descJa) + '</p>' +
+        '<p class="pos-desc-ko" lang="ko">' + esc(p.descKo) + '</p>' +
+        exs +
+      '</div>';
+    }).join('');
+
+    var usageHtml = (POS.usage || []).map(function (u) {
+      var items = (u.items || []).map(function (it) {
+        var wHtml = it.ruby ? rubyHtml(it.ruby) : esc(it.word);
+        return '<div class="pos-use-item">' +
+          '<div class="pos-use-top"><span class="pos-use-word" lang="ja">' + wHtml + '</span><span class="pos-use-ko" lang="ko">' + esc(it.ko) + '</span></div>' +
+          '<div class="pos-use-key">' + esc(it.key) + '</div>' +
+          '<p class="pos-desc" lang="ja">' + esc(it.descJa) + '</p>' +
+          '<p class="pos-desc-ko" lang="ko">' + esc(it.descKo) + '</p>' +
+          '<div class="pos-ex"><div class="pos-ex-jp" lang="ja">' + emphHtml(it.exJa) + '</div><div class="pos-ex-ko" lang="ko">' + emphHtml(it.exKo) + '</div></div>' +
+        '</div>';
+      }).join('');
+      var n = Math.max(2, Math.min(4, (u.items || []).length));
+      return '<div class="pos-usage">' +
+        '<h4 class="pos-subh">' + esc(u.title) + ' <span class="pos-subh-ko" lang="ko">' + esc(u.titleKo) + '</span></h4>' +
+        '<p class="pos-usage-desc">' + esc(u.descJa) + ' <span lang="ko">' + esc(u.descKo) + '</span></p>' +
+        '<div class="pos-use-grid" style="--pos-cols:' + n + ';">' + items + '</div>' +
+        '<div class="pos-tip"><span class="pos-tip-lbl">💡 ポイント</span><p>' + esc(u.tipJa) + '</p><p class="pos-tip-ko" lang="ko">' + esc(u.tipKo) + '</p></div>' +
+      '</div>';
+    }).join('');
+
+    var ngHtml = (POS.mistakes || []).map(function (m) {
+      return '<div class="pos-ng">' +
+        '<div class="pos-ng-line is-ng"><span class="pos-ng-mark" aria-hidden="true">×</span><span lang="ja">' + esc(m.ng) + '</span></div>' +
+        '<div class="pos-ng-line is-ok"><span class="pos-ng-mark" aria-hidden="true">○</span><span lang="ja">' + esc(m.ok) + '</span></div>' +
+        '<p class="pos-ng-why">' + esc(m.whyJa) + '</p>' +
+        '<p class="pos-ng-why-ko" lang="ko">' + esc(m.whyKo) + '</p>' +
+      '</div>';
+    }).join('');
+    var ptsHtml = (POS.points || []).map(function (p) {
+      return '<li><strong>' + esc(p.title) + '</strong>：' + esc(p.descJa) + ' <span class="pos-pt-ko" lang="ko">' + esc(p.descKo) + '</span></li>';
+    }).join('');
+
+    var room = POS.room || {};
+    var legendHtml = (room.legend || []).map(function (l) {
+      return '<span class="pos-legend-item"><span class="pos-legend-no">' + l.no + '</span>' + esc(l.ja) + ' <span lang="ko">' + esc(l.ko) + '</span></span>';
+    }).join('');
+    var quizHtml = (room.quiz || []).map(function (q) {
+      return '<button type="button" class="pos-quiz-item" data-quiz-no="' + q.no + '" data-quiz-svg="' + q.svgNo + '" aria-expanded="false">' +
+        '<span class="pos-quiz-q">Q' + q.no + '</span>' +
+        '<span class="pos-quiz-text">' +
+          '<span class="pos-quiz-jp" lang="ja">' + esc(q.before) + ' <span class="pos-quiz-mask">？</span><span class="pos-quiz-ans">' + esc(q.answer) + ' <span class="pos-quiz-ansko" lang="ko">' + esc(q.answerKo) + '</span></span> ' + esc(q.after) + '</span>' +
+          '<span class="pos-quiz-ko" lang="ko">' + esc(q.ko) + '</span>' +
+          '<span class="pos-quiz-hint">タップで こたえ <span lang="ko">정답 보기</span></span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+
+    box.innerHTML =
+      '<div class="card pos-top">' +
+        '<div class="tag-row" style="margin-bottom:8px;"><span class="tag cat">初級・基礎</span><span class="tag">位置表現 17語・部屋の地図・文型</span></div>' +
+        '<h2 class="pos-top-title">' + esc(intro.title || '位置表現') + '</h2>' +
+        '<p class="pos-top-lead" lang="ja">' + esc(intro.lead || '') + '</p>' +
+        '<p class="pos-top-lead-ko" lang="ko">' + esc(intro.leadKo || '') + '</p>' +
+        '<div class="joshi-jump" style="margin-top:12px;" aria-label="各セクションへ移動">' +
+          (POS.groups || []).map(function (g) { return '<button type="button" class="chip" data-pos-jump="' + esc(g.id) + '">' + esc(g.no) + '. ' + esc(g.title) + '</button>'; }).join('') +
+          '<button type="button" class="chip" data-pos-jump="pos-room">🗺️ 部屋の地図</button>' +
+          '<button type="button" class="chip" data-pos-jump="pos-patterns">🧩 基本文型</button>' +
+          '<button type="button" class="chip" data-pos-jump="pos-usage">⚖️ 使い分け</button>' +
+        '</div>' +
+      '</div>' +
+      groupsHtml +
+      '<section class="card pos-section" id="pos-room">' +
+        '<div class="joshi-section-head"><h3>🗺️ ' + esc(room.title || '部屋の地図') + '</h3><span class="joshi-count">9 items</span></div>' +
+        '<p class="joshi-desc">' + esc(room.descJa || '') + ' <span lang="ko">' + esc(room.descKo || '') + '</span></p>' +
+        '<div class="pos-room-wrap">' + posRoomSvg() + '</div>' +
+        '<div class="pos-legend">' + legendHtml + '</div>' +
+        '<h4 class="pos-subh">絵を見て 言ってみよう（タップで こたえ）</h4>' +
+        '<div class="pos-quiz">' + quizHtml + '</div>' +
+      '</section>' +
+      '<section class="card pos-section" id="pos-patterns">' +
+        '<div class="joshi-section-head"><h3>🧩 基本文型（2つ）</h3><span class="joshi-count">文の順番</span></div>' +
+        '<p class="joshi-desc">位置のことばのあとには「に」をつけます。ものは「あります」、人・動物は「います」。</p>' +
+        '<div class="pos-pattern-grid">' + patHtml + '</div>' +
+      '</section>' +
+      '<section class="card pos-section" id="pos-usage">' +
+        '<div class="joshi-section-head"><h3>⚖️ 使い分けポイント（韓国語話者向け）</h3><span class="joshi-count">3組</span></div>' +
+        '<p class="joshi-desc">似ていることばの違いを、日本語と韓国語で比べました。</p>' +
+        usageHtml +
+        '<h4 class="pos-subh">よくある間違い</h4>' +
+        '<div class="pos-ng-grid">' + ngHtml + '</div>' +
+        '<h4 class="pos-subh">使い方のポイント</h4>' +
+        '<ul class="num-points">' + ptsHtml + '</ul>' +
+      '</section>';
+
+    box.querySelectorAll('[data-pos-jump]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var target = document.getElementById(b.dataset.posJump);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    box.querySelectorAll('.pos-quiz-item').forEach(function (qbtn) {
+      qbtn.addEventListener('click', function () {
+        var opening = !qbtn.classList.contains('is-open');
+        qbtn.classList.toggle('is-open', opening);
+        qbtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        var no = qbtn.dataset.quizSvg;
+        box.querySelectorAll('.pos-mark').forEach(function (m) {
+          m.classList.toggle('is-active', opening && m.dataset.posNo === no);
+        });
+      });
+    });
+  }
+
+  /* ============ 複合動詞 ============ */
+  function cverbRowHtml(it) {
+    var suf = it.ruby ? rubyHtml(it.ruby) : esc(it.suffix);
+    var samples = (it.samples || []).map(function (s) {
+      return '<span class="cverb-sample"><span class="cverb-sample-w" lang="ja">' + esc(s.word) + '</span><span class="cverb-sample-k">' + esc(s.kana) + '</span><span class="cverb-sample-ko" lang="ko">' + esc(s.ko) + '</span></span>';
+    }).join('');
+    var hay = [it.suffix, it.kana, it.ko, it.meanJa, it.meanKo, it.exJp, it.exKo]
+      .concat((it.samples || []).map(function (s) { return [s.word, s.kana, s.ko].join(' '); }))
+      .join(' ').toLowerCase();
+    return '<article class="cverb-row" data-cverb-cat="' + esc(it.cat) + '" data-cverb-hay="' + esc(hay) + '">' +
+      '<div class="cverb-cell cverb-c-suf" data-label="後項動詞">' +
+        '<div class="cverb-suf" lang="ja">' + suf + '</div>' +
+        '<div class="cverb-suf-kana">' + esc(it.kana) + '</div>' +
+        '<div class="cverb-suf-ko" lang="ko">' + esc(it.ko) + '</div>' +
+      '</div>' +
+      '<div class="cverb-cell cverb-c-mean" data-label="意味">' +
+        '<div class="cverb-mean-jp" lang="ja">' + esc(it.meanJa) + '</div>' +
+        '<div class="cverb-mean-ko" lang="ko">' + esc(it.meanKo) + '</div>' +
+      '</div>' +
+      '<div class="cverb-cell cverb-c-samples" data-label="代表例">' + samples + '</div>' +
+      '<div class="cverb-cell cverb-c-ex" data-label="例文">' +
+        '<div class="cverb-ex-jp" lang="ja">' + esc(it.exJp) + '</div>' +
+        '<div class="cverb-ex-ko" lang="ko">' + esc(it.exKo) + '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderCompound() {
+    var box = el('beg-compound-view');
+    if (!box) return;
+    if (!COMPOUND) { box.innerHTML = '<div class="empty-note card">複合動詞のデータがありません。</div>'; return; }
+    var cats = COMPOUND.categories || [];
+    var items = COMPOUND.items || [];
+    var intro = COMPOUND.intro || {};
+
+    var chipsHtml = '<button type="button" class="chip cverb-chip active" data-cverb-cat="all" aria-pressed="true">すべて <span class="cverb-chip-ko" lang="ko">전체</span> <span class="cverb-chip-n">' + items.length + '</span></button>' +
+      cats.map(function (c) {
+        var n = items.filter(function (it) { return it.cat === c.id; }).length;
+        return '<button type="button" class="chip cverb-chip" data-cverb-cat="' + esc(c.id) + '" aria-pressed="false">' + esc(c.no) + ' ' + esc(c.title) + ' <span class="cverb-chip-ko" lang="ko">' + esc(c.titleKo) + '</span> <span class="cverb-chip-n">' + n + '</span></button>';
+      }).join('');
+
+    var mashapeHtml = (COMPOUND.mashape || []).map(function (m) {
+      var exs = (m.examples || []).map(function (ex) {
+        var rest = ex.compound.slice(ex.to.length);
+        return '<div class="cverb-mex">' +
+          '<span class="cverb-mex-from"><span lang="ja">' + esc(ex.from) + '</span> → <strong lang="ja">' + esc(ex.to) + '</strong></span>' +
+          '<span class="cverb-plus">＋</span><span class="cverb-mex-to" lang="ja">' + esc(rest) + '</span>' +
+          '<span class="cverb-eq">＝</span><span class="cverb-mex-res" lang="ja">' + esc(ex.compound) + '</span>' +
+          '<span class="cverb-mex-meta"><span class="cverb-mex-kana">' + esc(ex.kana) + '</span><span class="cverb-mex-ko" lang="ko">' + esc(ex.ko) + '</span></span>' +
+        '</div>';
+      }).join('');
+      return '<div class="cverb-mashape">' +
+        '<div class="cverb-mashape-head"><span class="cverb-group">' + esc(m.group) + '</span><span class="cverb-group-ko" lang="ko">' + esc(m.groupKo) + '</span></div>' +
+        '<div class="cverb-rule">' + esc(m.rule) + '</div>' +
+        '<div class="cverb-rule-ko" lang="ko">' + esc(m.ruleKo) + '</div>' +
+        '<div class="cverb-mex-list">' + exs + '</div>' +
+      '</div>';
+    }).join('');
+
+    var te = COMPOUND.teForm || {};
+    var teHtml = '<h4 class="pos-subh">' + esc(te.title || '') + '</h4>' +
+      '<div class="cverb-te-grid">' + (te.items || []).map(function (t) {
+        return '<div class="cverb-te-card">' +
+          '<div class="cverb-te-label">' + esc(t.label) + ' <span lang="ko">' + esc(t.labelKo) + '</span></div>' +
+          '<div class="cverb-te-form" lang="ja">' + esc(t.form) + '</div>' +
+          '<p class="pos-desc" lang="ja">' + esc(t.descJa) + '</p>' +
+          '<p class="pos-desc-ko" lang="ko">' + esc(t.descKo) + '</p>' +
+          '<div class="cverb-te-exs">' + (t.examples || []).map(function (x) { return '<span class="cverb-te-ex" lang="ja">' + esc(x) + '</span>'; }).join('') + '</div>' +
+        '</div>';
+      }).join('') + '</div>' +
+      '<div class="pos-tip"><span class="pos-tip-lbl">💡 テストのポイント</span><p>' + esc(te.noteJa || '') + '</p><p class="pos-tip-ko" lang="ko">' + esc(te.noteKo || '') + '</p></div>';
+
+    var listHtml = cats.map(function (c) {
+      var rows = items.filter(function (it) { return it.cat === c.id; }).map(cverbRowHtml).join('');
+      var n = items.filter(function (it) { return it.cat === c.id; }).length;
+      return '<div class="cverb-cat" data-cverb-catblock="' + esc(c.id) + '">' +
+        '<div class="cverb-cat-head"><span class="cverb-cat-no">' + esc(c.no) + '</span><h4 class="cverb-cat-title">' + esc(c.title) + ' <span lang="ko">' + esc(c.titleKo) + '</span></h4><span class="joshi-count">' + n + '個</span></div>' +
+        '<p class="cverb-cat-desc">' + esc(c.desc) + ' <span lang="ko">' + esc(c.descKo) + '</span></p>' +
+        '<div class="cverb-table" role="table" aria-label="' + esc(c.title) + 'の複合動詞の一覧">' +
+          '<div class="cverb-thead" role="row" aria-hidden="true"><span role="columnheader">後項動詞</span><span role="columnheader">意味</span><span role="columnheader">代表例（読み・韓国語）</span><span role="columnheader">例文（日・韓）</span></div>' +
+          rows +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    var pointsHtml = (COMPOUND.points || []).map(function (p) {
+      var exs = (p.examples || []).map(function (ex) {
+        return '<div class="pos-ex"><div class="pos-ex-jp" lang="ja">' + emphHtml(ex.jp) + '</div><div class="pos-ex-ko" lang="ko">' + emphHtml(ex.ko) + '</div></div>';
+      }).join('');
+      return '<div class="cverb-point">' +
+        '<div class="cverb-point-head"><span class="cverb-point-no">' + esc(p.no) + '</span><h4 class="cverb-point-title">' + esc(p.title) + ' <span lang="ko">' + esc(p.titleKo) + '</span></h4></div>' +
+        '<p class="pos-desc" lang="ja">' + esc(p.descJa) + '</p>' +
+        '<p class="pos-desc-ko" lang="ko">' + esc(p.descKo) + '</p>' +
+        exs +
+      '</div>';
+    }).join('');
+
+    box.innerHTML =
+      '<div class="card cverb-top">' +
+        '<div class="tag-row" style="margin-bottom:8px;"><span class="tag cat">初級・基礎</span><span class="tag">後項動詞 28個・4カテゴリ</span></div>' +
+        '<h2 class="pos-top-title">' + esc(intro.title || '複合動詞') + '</h2>' +
+        '<p class="pos-top-lead" lang="ja">' + esc(intro.lead || '') + '</p>' +
+        '<p class="pos-top-lead-ko" lang="ko">' + esc(intro.leadKo || '') + '</p>' +
+        '<div class="joshi-jump" style="margin-top:12px;" aria-label="各セクションへ移動">' +
+          '<button type="button" class="chip" data-cverb-jump="cverb-basic">① 基本形・つくり方</button>' +
+          '<button type="button" class="chip" data-cverb-jump="cverb-list">② 一覧表 28個</button>' +
+          '<button type="button" class="chip" data-cverb-jump="cverb-points">③ 使い分けポイント</button>' +
+        '</div>' +
+      '</div>' +
+      '<section class="card cverb-section" id="cverb-basic">' +
+        '<div class="joshi-section-head"><h3>① 複合動詞の 基本形（つくり方）</h3><span class="joshi-count">公式</span></div>' +
+        '<div class="cverb-formula">' +
+          '<div class="cverb-formula-main"><span class="cverb-slot is-a">［前項動詞の ます形（語幹）］</span><span class="cverb-plus">＋</span><span class="cverb-slot is-b">［後項動詞］</span></div>' +
+          '<div class="cverb-formula-ex"><span class="cverb-part"><span lang="ja">食べます → <strong>食べ</strong></span></span><span class="cverb-plus">＋</span><span class="cverb-part"><strong lang="ja">始める</strong></span><span class="cverb-eq">＝</span><span class="cverb-result" lang="ja">食べ始める</span><span class="cverb-result-meta"><span class="cverb-mex-kana">たべはじめる</span><span class="cverb-mex-ko" lang="ko">먹기 시작하다</span></span></div>' +
+          '<div class="cverb-formula-ex"><span class="cverb-part"><span lang="ja">読みます → <strong>読み</strong></span></span><span class="cverb-plus">＋</span><span class="cverb-part"><strong lang="ja">終わる</strong></span><span class="cverb-eq">＝</span><span class="cverb-result" lang="ja">読み終わる</span><span class="cverb-result-meta"><span class="cverb-mex-kana">よみおわる</span><span class="cverb-mex-ko" lang="ko">다 읽다</span></span></div>' +
+        '</div>' +
+        '<p class="joshi-desc">ます形の「ます」を取った形（語幹）に、後ろの動詞をつなげます。意味は、後ろにくる動詞（後項動詞）で決まります。</p>' +
+        '<p class="joshi-desc" lang="ko">ます형에서 「ます」를 뺀 어간에 뒤의 동사를 붙여요. 의미는 뒤에 오는 동사(후항 동사)가 정해 줘요.</p>' +
+        '<h4 class="pos-subh">ます形の 作り方（3グループ）</h4>' +
+        '<div class="cverb-mashape-grid">' + mashapeHtml + '</div>' +
+        teHtml +
+      '</section>' +
+      '<section class="card cverb-section" id="cverb-list">' +
+        '<div class="joshi-section-head"><h3>② 種類と意味の一覧表（' + items.length + '個）</h3><span class="joshi-count">4カテゴリ</span></div>' +
+        '<p class="joshi-desc">チップで カテゴリを えらぶと、その種類だけに しぼれます。ことばでも さがせます（例：始める、~기 시작하다）。</p>' +
+        '<div class="cverb-toolbar">' +
+          '<div class="chip-row cverb-chips" id="cverb-chips" role="group" aria-label="カテゴリでしぼる">' + chipsHtml + '</div>' +
+          '<input id="cverb-search" class="search-input cverb-search" type="search" placeholder="後項動詞・意味・代表例で さがす（예: 始める、먹다）">' +
+        '</div>' +
+        '<div id="cverb-empty" class="empty-note card" style="display:none;">条件に あう 複合動詞が 見つかりませんでした。</div>' +
+        listHtml +
+      '</section>' +
+      '<section class="card cverb-section" id="cverb-points">' +
+        '<div class="joshi-section-head"><h3>③ 韓国語話者向け 使い分けワンポイント</h3><span class="joshi-count">3点</span></div>' +
+        '<p class="joshi-desc">形が似ている複合動詞の違いを、例文と韓国語で確認しましょう。</p>' +
+        '<div class="cverb-points">' + pointsHtml + '</div>' +
+      '</section>';
+
+    var state = { cat: 'all' };
+    var input = el('cverb-search');
+    var applyFilter = function () {
+      var q = (input && input.value ? input.value : '').trim().toLowerCase();
+      var visible = 0;
+      box.querySelectorAll('.cverb-row').forEach(function (row) {
+        var hit = (state.cat === 'all' || row.dataset.cverbCat === state.cat) && (!q || (row.dataset.cverbHay || '').indexOf(q) !== -1);
+        row.style.display = hit ? '' : 'none';
+        if (hit) visible++;
+      });
+      box.querySelectorAll('.cverb-cat').forEach(function (block) {
+        var any = Array.prototype.slice.call(block.querySelectorAll('.cverb-row')).some(function (r) { return r.style.display !== 'none'; });
+        block.style.display = any ? '' : 'none';
+      });
+      var empty = el('cverb-empty');
+      if (empty) empty.style.display = visible ? 'none' : 'block';
+    };
+    box.querySelectorAll('.cverb-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        state.cat = chip.dataset.cverbCat || 'all';
+        box.querySelectorAll('.cverb-chip').forEach(function (c) {
+          var on = c === chip;
+          c.classList.toggle('active', on);
+          c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyFilter();
+      });
+    });
+    if (input) input.addEventListener('input', applyFilter);
+    box.querySelectorAll('[data-cverb-jump]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var target = document.getElementById(b.dataset.cverbJump);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  /* ============ 初級文法 bl06：可能形・〜ことができる・受動態の見分け方 ============ */
+  function potentialGuideHtml(g) {
+    if (!g) return '';
+    var cards = (g.rows || []).map(function (r, i) {
+      return '<div class="pot-card pot-c' + (i + 1) + '">' +
+        '<div class="pot-card-head"><span class="pot-no">' + esc(r.no) + '</span><span class="pot-name" lang="ja">' + esc(r.name) + '</span></div>' +
+        '<div class="pot-name-ko" lang="ko">' + esc(r.nameKo) + '</div>' +
+        '<div class="pot-forms">' + (r.forms || []).map(function (f) { return '<span class="pot-form" lang="ja">' + esc(f) + '</span>'; }).join('') + '</div>' +
+        '<div class="pot-field"><span class="pot-lbl">ニュアンス <span lang="ko">뉘앙스</span></span><p class="pot-p">' + esc(r.nuance) + '</p><p class="pot-pko" lang="ko">' + esc(r.nuanceKo) + '</p></div>' +
+        '<div class="pot-field"><span class="pot-lbl">助詞 <span lang="ko">조사</span></span><p class="pot-particle" lang="ja">' + esc(r.particle) + '</p><p class="pot-p">' + esc(r.particleNote) + '</p><p class="pot-pko" lang="ko">' + esc(r.particleNoteKo || '') + '</p></div>' +
+        '<div class="pos-ex pot-ex"><div class="pos-ex-jp" lang="ja">' + emphHtml(r.example.jp) + '</div><div class="pos-ex-ko" lang="ko">' + emphHtml(r.example.ko) + '</div></div>' +
+      '</div>';
+    }).join('');
+    var tips = (g.lookTips || []).map(function (t) {
+      return '<div class="pot-tip"><div class="pot-tip-lbl">' + esc(t.label) + ' <span lang="ko">' + esc(t.labelKo) + '</span></div><p>' + esc(t.descJa) + '</p><p class="pot-pko" lang="ko">' + esc(t.descKo) + '</p></div>';
+    }).join('');
+    var pairs = (g.pairs || []).map(function (p, i) {
+      return '<div class="pot-pair pot-pair-' + (i + 1) + '"><span class="pot-pair-lbl">' + esc(p.label) + ' <span lang="ko">' + esc(p.labelKo) + '</span></span><div class="pos-ex-jp" lang="ja">' + emphHtml(p.jp) + '</div><div class="pos-ex-ko" lang="ko">' + emphHtml(p.ko) + '</div></div>';
+    }).join('');
+    var notes = (g.notes || []).map(function (n) {
+      return '<li>' + esc(n.ja) + '<span class="pot-note-ko" lang="ko">' + esc(n.ko) + '</span></li>';
+    }).join('');
+    return '<section class="pot-guide" aria-label="' + esc(g.title) + '">' +
+      '<div class="pot-guide-head"><span class="pot-kicker">＼ 一目でわかる！ ／</span><h3 class="pot-title">' + esc(g.title) + '</h3><p class="pot-title-ko" lang="ko">' + esc(g.titleKo) + '</p></div>' +
+      '<p class="pot-lead" lang="ja">' + esc(g.lead) + '</p>' +
+      '<p class="pot-lead-ko" lang="ko">' + esc(g.leadKo) + '</p>' +
+      '<div class="pot-grid">' + cards + '</div>' +
+      '<div class="pot-tips">' + tips + '</div>' +
+      '<div class="pot-pairs">' + pairs + '</div>' +
+      '<ul class="pot-notes">' + notes + '</ul>' +
+    '</section>';
+  }
+
   /* ============ 初級：文法（30項目） ============ */
   function renderBegChips() {
     var box = el('beg-level-chips');
@@ -605,7 +1225,7 @@
   function renderBeginner() {
     var sub = state.begSub;
     if (sub !== 'gojuon') gojuonStopAudio();
-    ['gojuon', 'numbers', 'grammar', 'conversation', 'compare', 'joshi'].forEach(function (s) {
+    BEG_SUBS.forEach(function (s) {
       var b = el('beg-sub-' + s);
       if (!b) return;
       var on = s === sub;
@@ -623,6 +1243,8 @@
     el('beg-gojuon-view').style.display = (sub === 'gojuon') ? 'block' : 'none';
     el('beg-joshi-view').style.display = (sub === 'joshi') ? 'block' : 'none';
     el('beg-numbers-view').style.display = (sub === 'numbers') ? 'block' : 'none';
+    el('beg-position-view').style.display = (sub === 'position') ? 'block' : 'none';
+    el('beg-compound-view').style.display = (sub === 'compound') ? 'block' : 'none';
     detailView.style.display = showDetail ? 'block' : 'none';
     convDetailView.style.display = showConvDetail ? 'block' : 'none';
 
@@ -632,6 +1254,8 @@
     if (sub === 'gojuon') { renderGojuon(); return; }
     if (sub === 'joshi') { renderJoshi(); return; }
     if (sub === 'numbers') { renderNumbers(); return; }
+    if (sub === 'position') { renderPosition(); return; }
+    if (sub === 'compound') { renderCompound(); return; }
     if (sub === 'conversation') { renderBegConv(); return; }
 
     renderBegChips();
@@ -765,6 +1389,7 @@
         '<p class="beg-korean-title" lang="ko">' + esc(l.titleKo) + '</p>' +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">①</span> 意味・公式 <span class="beg-sec-ko" lang="ko">뜻·공식</span></h3>' +
         '<div class="beg-formula-list">' + formulaHtml + '</div>' +
+        potentialGuideHtml(l.potentialGuide) +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">②</span> 例文 <span class="beg-sec-ko" lang="ko">예문</span></h3>' +
         '<div class="beg-ex-list">' + examplesHtml + '</div>' +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">③</span> 詳しい解説・注意点 <span class="beg-sec-ko" lang="ko">자세한 설명·주의점</span></h3>' +
@@ -914,8 +1539,8 @@
   }
 
   async function init() {
-    var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers()]);
-    DATA = res[0]; GOJUON = res[1]; JOSHI = res[2]; NUM = res[3];
+    var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers(), Site.Data.position(), Site.Data.compound()]);
+    DATA = res[0]; GOJUON = res[1]; JOSHI = res[2]; NUM = res[3]; POS = res[4]; COMPOUND = res[5];
 
     BEG_LESSONS = DATA.beginnerLessons || [];
     BEG_TABLES = DATA.comparisonTables || [];
@@ -933,6 +1558,8 @@
     setSubLabel('beg-sub-compare', '⚖️ 比較表（' + BEG_TABLES.length + '）', '비교표 ' + BEG_TABLES.length);
     setSubLabel('beg-sub-joshi', '🔗 助詞一覧', '조사');
     setSubLabel('beg-sub-numbers', '🔢 数字・助数詞', '숫자·달력');
+    setSubLabel('beg-sub-position', '📍 位置表現', '위치 표현');
+    setSubLabel('beg-sub-compound', '🔁 複合動詞', '복합동사');
 
     // URL の ?sub= で初期表示のサブを指定できる（例：beginner.html?sub=joshi）
     var params = new URLSearchParams(window.location.search);
@@ -945,6 +1572,8 @@
     UI.on('beg-sub-compare', 'click', function () { setBegSub('compare'); });
     UI.on('beg-sub-joshi', 'click', function () { setBegSub('joshi'); });
     UI.on('beg-sub-numbers', 'click', function () { setBegSub('numbers'); });
+    UI.on('beg-sub-position', 'click', function () { setBegSub('position'); });
+    UI.on('beg-sub-compound', 'click', function () { setBegSub('compound'); });
     UI.on('beg-search', 'input', function (e) { state.begQuery = e.target.value; renderBeginner(); });
 
     // 上部の3ステップカード（タップで各サブへ）

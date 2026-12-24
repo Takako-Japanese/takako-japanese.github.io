@@ -36,6 +36,8 @@
     gojuon:  function () { return cached('gojuon',  'data/gojuon.json'); },
     joshi:   function () { return cached('joshi',   'data/joshi.json'); },
     numbers: function () { return cached('numbers', 'data/numbers.json'); },
+    position: function () { return cached('position', 'data/position.json'); },
+    compound: function () { return cached('compound', 'data/compound.json'); },
     travel:  function () { return cached('travel',  'data/travel.json'); }
   };
 

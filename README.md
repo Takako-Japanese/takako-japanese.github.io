@@ -11,7 +11,7 @@
 | --- | --- |
 | `index.html` | トップ（目的別カード・件数サマリー） |
 | `levels/index.html` | レベル別の入口 |
-| `levels/beginner.html` | 初級：五十音表（音声再生・発音コーチング）／文法30／会話6／比較表10／助詞一覧／数字・助数詞 |
+| `levels/beginner.html` | 初級：五十音表（音声再生・発音コーチング）／数字・助数詞／位置表現（イラスト付きSVG）／複合動詞／文法30／会話6／比較表10／助詞一覧 |
 | `levels/intermediate.html` | 中級：文法・表現12／会話5／読み物8 |
 | `levels/advanced.html` | 上級：文法5／会話2＋ディスカッション4／読み物4 |
 | `scenes/index.html` | シーン別の入口 |
@@ -23,7 +23,7 @@
 | `tools/vocab.html` | 語彙帳：184語（レベル別・ジャンル別・検索・テスト） |
 | `jlpt/index.html` | JLPT（N3・N2・N1）準備中 |
 
-各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`scenes/business.html?sub=graph`、`scenes/travel.html?sub=terms`）。
+各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`scenes/business.html?sub=graph`、`scenes/travel.html?sub=terms`）。
 
 ## フォルダ構成
 
@@ -41,6 +41,8 @@
 │   ├── gojuon.json        … 五十音表（104音）と発音コーチング
 │   ├── joshi.json         … 助詞一覧
 │   ├── numbers.json       … 数字・助数詞・カレンダー
+│   ├── position.json      … 位置表現（17語・部屋の地図・文型・使い分け）
+│   ├── compound.json      … 複合動詞（後項動詞28個・4カテゴリ）
 │   └── travel.json        … 旅行会話8シーンと旅行用語72語
 ├── audio/        … 五十音表の音声（MP3・74ファイル）
 └── assets/
