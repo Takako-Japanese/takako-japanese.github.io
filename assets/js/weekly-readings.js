@@ -381,7 +381,7 @@
     var tab = el(TAB_ID);
     if (!tab) return;
     tab.textContent = isKo()
-      ? ('📚 40분 읽기（' + items().length + '）')
+      ? ('📚 40분 읽기(' + items().length + ')')
       : ('📚 40分読み物（' + items().length + '）');
   }
   function ensureTabVisible() {
