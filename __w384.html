@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>384px layout check (temporary)</title>
+<style>
+body{margin:0;font:13px/1.5 monospace;background:#222;color:#eee}
+#bar{padding:6px 10px;background:#000;white-space:pre-wrap;word-break:break-all}
+#frame{border:0;display:block;margin:0;width:384px;height:900px;background:#fff}
+</style></head>
+<body>
+<div id="bar">loading…</div>
+<iframe id="frame" title="384 check"></iframe>
+<script>
+var map={
+  home:'/?lang=ko', levels:'/levels/?lang=ko', scenes:'/scenes/?lang=ko', tools:'/tools/?lang=ko', jlpt:'/jlpt/?lang=ko',
+  beginner:'/levels/beginner.html?sub=gojuon&lang=ko', intermediate:'/levels/intermediate.html?lang=ko',
+  discussion:'/levels/intermediate.html?sub=discussion&lang=ko', advanced:'/levels/advanced.html?lang=ko',
+  travel:'/scenes/travel.html?lang=ko', business:'/scenes/business.html?lang=ko', email:'/scenes/business.html?sub=email&lang=ko',
+  drama:'/scenes/drama.html?lang=ko', news:'/scenes/news.html?lang=ko', vocab:'/tools/vocab.html?lang=ko', adj:'/tools/vocab.html?sub=adj&lang=ko'
+};
+var p=new URLSearchParams(location.search).get('p')||'home';
+var bar=document.getElementById('bar'), f=document.getElementById('frame');
+f.src=map[p]||map.home;
+f.onload=function(){ setTimeout(function(){
+  try{
+    var w=f.contentWindow, d=w.document, de=d.documentElement;
+    var sw=Math.max(de.scrollWidth, d.body?d.body.scrollWidth:0), cw=de.clientWidth;
+    var lang=de.lang;
+    var ls=d.querySelector('.lang-switch'), tb=d.querySelector('.site-topbar'), fs=d.querySelector('.font-switch'), brand=d.querySelector('.site-brand');
+    function r(el){ if(!el) return null; var b=el.getBoundingClientRect(); return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]; }
+    var active=d.querySelector('.lang-btn.active');
+    var overflow=[];
+    if (d.body) Array.prototype.forEach.call(d.body.querySelectorAll('*'), function(el){
+      var b=el.getBoundingClientRect();
+      if (b.width>0 && b.right>cw+1) overflow.push(el.tagName+'.'+String(el.className||'').slice(0,24)+':'+Math.round(b.right));
+    });
+    bar.textContent = p+' | lang='+lang+' | scrollWidth='+sw+' clientWidth='+cw+' | '+(sw<=cw?'PASS no-h-overflow':'FAIL overflow')+
+      ' | langSwitch='+JSON.stringify(r(ls))+' topbar='+JSON.stringify(r(tb))+' fontSwitch='+JSON.stringify(r(fs))+' brand='+JSON.stringify(r(brand))+
+      ' active='+(active?active.textContent:'-')+' | offscreen='+JSON.stringify(overflow.slice(0,8));
+  }catch(e){ bar.textContent='ERR '+e.message; }
+}, 1400); };
+</script></body></html>
