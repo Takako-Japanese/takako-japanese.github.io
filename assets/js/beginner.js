@@ -249,7 +249,7 @@
       '        </div>\n' +
       '        <h2 style="margin:0 0 6px;font-size:18px;">ひらがな・カタカナ 五十音表（韓国語読み付き）</h2>\n' +
       '        <p style="margin:0;font-size:13.5px;color:var(--quiet);line-height:1.65;">1マスに「ひらがな／カタカナ／韓国語の読み」をまとめました。マスをタップすると発音が聞けます（🔊）。表示を「ひらがな／カタカナ／両方」に切り替えられます。※印を押すと、下の「発音コーチング」でコツを確認できます。表は横にスクロールできます（→）。</p>\n' +
-      '        <div class="gojuon-audio-hint"><span aria-hidden="true">🔊</span> マスをタップすると発音が聞けます。<span class="hint-sub">※ を押すと発音のコツへ</span></div>\n' +
+      '        <div class="gojuon-audio-hint"><span aria-hidden="true">🔊</span> マスをタップすると発音が聞けます。<span class="hint-sub" lang="ko">각 칸을 탭하면 발음을 들을 수 있습니다.</span><span class="hint-sub">※ を押すと発音のコツへ <span lang="ko">※를 누르면 발음 코칭으로</span></span></div>\n' +
       '        <div class="gojuon-toolbar">\n' +
       '          <div class="sub-seg gojuon-seg" id="gojuon-script-seg" role="tablist" aria-label="ひらがな・カタカナの表示切替">\n' +
       GOJUON_SEGMENTS.map(function (sg) {
