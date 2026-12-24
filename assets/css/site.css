@@ -1646,6 +1646,63 @@ details.drama-fold[open] .drama-summary .fold-caret { transform: rotate(90deg); 
 .travel-tip { margin-top: 14px; }
 .tr-tip-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; line-height: 1.75; }
 .tr-tip-list .ko { display: block; font-size: 12.5px; color: var(--quiet); line-height: 1.55; margin-top: 2px; }
+/* 旅行：3つのタブ（シーン別会話・リアル表現・旅行用語集）をスマホでも折り返して見やすく */
+#travel-sub-seg { flex-wrap: wrap; overflow-x: visible; justify-content: center; }
+#travel-sub-seg button { flex: 1 1 auto; padding: 9px 10px; font-size: 13px; }
+@media (min-width: 760px) {
+  #travel-sub-seg button { font-size: 14px; padding: 9px 14px; }
+}
+/* 旅行：現地でよく聞かれる表現＆落とし穴（realTalk） */
+.rt-callout {
+  background: var(--key-soft); border-radius: var(--radius-sm);
+  padding: 10px 12px; margin-bottom: 10px;
+  font-size: 13.5px; font-weight: 700; line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.rt-callout .ko { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.55; word-break: keep-all; }
+.rt-qa-list, .rt-pit-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 760px) { .rt-qa-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rt-qa, .rt-pit { background: var(--fill); border-radius: var(--radius-sm); padding: 11px 12px; min-width: 0; }
+.rt-q-top { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+.rt-who {
+  flex: 0 0 auto; font-size: 11px; font-weight: 800; line-height: 1.5;
+  color: var(--key-ink); background: var(--key-soft); border-radius: 999px; padding: 2px 8px;
+}
+.rt-q-jp { flex: 1 1 200px; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.95; overflow-wrap: anywhere; }
+.rt-ko { font-size: 12.5px; color: var(--quiet); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.rt-answers { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.rt-answer { background: var(--card); border-radius: 10px; padding: 7px 10px; border-left: 4px solid var(--line); min-width: 0; }
+.rt-answer.yes { border-left-color: var(--green); }
+.rt-answer.no { border-left-color: var(--coral); }
+.rt-answer-label { font-size: 11px; font-weight: 800; color: var(--quiet); line-height: 1.5; }
+.rt-answer.yes .rt-answer-label { color: var(--green); }
+.rt-answer.no .rt-answer-label { color: var(--coral); }
+.rt-ans-jp { font-size: 14px; font-weight: 700; line-height: 1.85; overflow-wrap: anywhere; }
+.rt-tip { margin-top: 8px; font-size: 12.5px; line-height: 1.65; color: var(--quiet); overflow-wrap: anywhere; }
+.rt-tip strong { color: var(--text); }
+.rt-tip .ko { display: block; margin-top: 2px; font-size: 12px; line-height: 1.55; }
+.rt-pit-scene { font-size: 12px; font-weight: 800; color: var(--quiet); line-height: 1.55; margin-bottom: 2px; }
+.rt-scene-ko { font-weight: 600; }
+.rt-pit-row { background: var(--card); border-radius: 10px; padding: 8px 10px; margin-top: 6px; min-width: 0; }
+.rt-pit-row.you { background: var(--key-soft); }
+.rt-pit-who { font-size: 11px; font-weight: 800; color: var(--key-ink); line-height: 1.5; margin-bottom: 1px; }
+.rt-jp { font-size: 14.5px; font-weight: 700; line-height: 1.9; overflow-wrap: anywhere; }
+.rt-result {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  margin-top: 8px; border-radius: 999px; padding: 4px 11px;
+  font-size: 12.5px; font-weight: 800; line-height: 1.5; max-width: 100%;
+}
+.rt-result.yes { background: var(--green-soft); color: var(--green); }
+.rt-result.no { background: var(--coral-soft); color: var(--coral); }
+.rt-result .ko { font-weight: 700; }
+.rt-note { margin-top: 7px; font-size: 12.5px; line-height: 1.65; color: var(--quiet); overflow-wrap: anywhere; }
+.rt-note .ko { display: block; margin-top: 2px; font-size: 12px; color: var(--quiet); line-height: 1.55; word-break: keep-all; }
+.rt-phrases { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 720px) { .rt-phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rt-phrase { background: var(--fill); border-radius: var(--radius-sm); padding: 10px 12px; min-width: 0; }
+.rt-phrase .jp { font-size: 14.5px; font-weight: 700; line-height: 1.95; overflow-wrap: anywhere; }
+.rt-phrase .ko { font-size: 13px; color: var(--quiet); margin-top: 2px; line-height: 1.5; word-break: keep-all; }
+.rt-phrase .rt-note { margin-top: 6px; }
 
 /* ============================================================
    公開サイト共通の追加スタイル（ナビ・トップページ・文字サイズ）

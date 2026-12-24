@@ -1,6 +1,6 @@
 /* ============================================================
    日本語レッスン — 旅行ページ（3泊4日の日本国内旅行）
-   シーン別会話8本＋旅行用語集72語
+   シーン別会話11本＋リアル表現7テーマ＋旅行用語集72語
    ============================================================ */
 (function () {
   'use strict';
@@ -10,12 +10,13 @@
   var esc = Site.esc, rubyHtml = Site.rubyHtml, Progress = Site.Progress;
   var el = UI.el;
 
-  var TRAVEL = null, TRAVEL_SCENES = [], TRAVEL_VOCAB = [], TRAVEL_CATS = [];
+  var TRAVEL = null, TRAVEL_SCENES = [], TRAVEL_VOCAB = [], TRAVEL_CATS = [], TRAVEL_REAL = null;
   var state = {
     travelSub: 'conversation',
     travelCat: 'すべて',
     travelQuery: '',
-    travelOpen: {}
+    travelOpen: {},
+    realOpen: {}
   };
 
   function travelDayClass(day) {
@@ -91,6 +92,86 @@
     }
   }
 
+  function realAnswerClass(kind) {
+    if (kind === 'yes') return ' yes';
+    if (kind === 'no') return ' no';
+    return ' reply';
+  }
+
+  function renderRealItem(g, item) {
+    if (g.kind === 'qa') {
+      var ans = (item.answers || []).map(function (a) {
+        var label = a.label || (a.kind === 'yes' ? 'はい' : a.kind === 'no' ? 'いいえ' : '返し方');
+        return '              <div class="rt-answer' + realAnswerClass(a.kind) + '">' +
+          '<div class="rt-answer-label">' + esc(label) + '</div>' +
+          '<div class="rt-ans-jp">' + rubyHtml(a.jp) + '</div>' +
+          '<div class="rt-ko">' + esc(a.ko) + '</div>' +
+        '</div>\n';
+      }).join('');
+      return '        <div class="rt-qa">\n' +
+        '          <div class="rt-q-top"><span class="rt-who">店員</span><div class="rt-q-jp">' + rubyHtml(item.q) + '</div></div>\n' +
+        '          <div class="rt-ko">' + esc(item.qKo) + '</div>\n' +
+        '          <div class="rt-answers">\n' + ans + '          </div>\n' +
+        (item.tip ? '          <div class="rt-tip"><strong>💡 コツ：</strong>' + rubyHtml(item.tip) + '<span class="ko">' + esc(item.tipKo) + '</span></div>\n' : '') +
+        '        </div>\n';
+    }
+    if (g.kind === 'pitfall') {
+      return '        <div class="rt-pit">\n' +
+        '          <div class="rt-pit-scene">' + esc(item.scene) + ' <span class="rt-scene-ko">' + esc(item.sceneKo) + '</span></div>\n' +
+        '          <div class="rt-pit-row"><div class="rt-pit-who">店員</div><div class="rt-jp">' + rubyHtml(item.said) + '</div><div class="rt-ko">' + esc(item.saidKo) + '</div></div>\n' +
+        '          <div class="rt-pit-row you"><div class="rt-pit-who">旅行者</div><div class="rt-jp">' + rubyHtml(item.reply) + '</div><div class="rt-ko">' + esc(item.replyKo) + '</div></div>\n' +
+        '          <div class="rt-result' + (item.resultType === 'yes' ? ' yes' : ' no') + '">' + esc(item.result) + ' <span class="ko">' + esc(item.resultKo) + '</span></div>\n' +
+        '          <div class="rt-note">' + rubyHtml(item.note) + '<span class="ko">' + esc(item.noteKo) + '</span></div>\n' +
+        '        </div>\n';
+    }
+    return '          <div class="rt-phrase"><div class="jp">' + rubyHtml(item.jp) + '</div><div class="ko">' + esc(item.ko) + '</div>' +
+      (item.note ? '<div class="rt-note">' + rubyHtml(item.note) + '<span class="ko">' + esc(item.noteKo) + '</span></div>' : '') +
+      '</div>\n';
+  }
+
+  function renderTravelRealTalk() {
+    var rt = TRAVEL_REAL || {};
+    var groups = rt.groups || [];
+    var total = groups.reduce(function (a, g) { return a + ((g.items || []).length); }, 0);
+    el('travel-real-count').textContent = '全' + groups.length + 'テーマ・' + total + '表現（タップで開く）';
+    var box = el('travel-real-list');
+    if (!groups.length) {
+      box.innerHTML = '<div class="empty-note card">リアル表現がありません。</div>';
+      return;
+    }
+    if (!state.realOpen) state.realOpen = {};
+    box.innerHTML = groups.map(function (g) {
+      var body;
+      if (g.kind === 'qa') body = '<div class="rt-qa-list">' + g.items.map(function (it) { return renderRealItem(g, it); }).join('') + '</div>';
+      else if (g.kind === 'pitfall') body = '<div class="rt-pit-list">' + g.items.map(function (it) { return renderRealItem(g, it); }).join('') + '</div>';
+      else body = '<div class="rt-phrases">' + g.items.map(function (it) { return renderRealItem(g, it); }).join('') + '</div>';
+      return '\n      <details class="card drama-fold travel-fold rt-group" data-real-id="' + esc(g.id) + '"' + (state.realOpen[g.id] ? ' open' : '') + '>\n' +
+        '        <summary class="drama-summary">\n' +
+        '          <span class="tag-row">\n' +
+        '            <span class="tag kind-conv">' + esc(g.icon) + ' リアル表現</span>\n' +
+        '            <span class="tag">' + esc(g.tag) + '</span>\n' +
+        '            <span class="tag">' + g.items.length + '表現</span>\n' +
+        '            <span class="fold-caret" aria-hidden="true">▶</span>\n' +
+        '          </span>\n' +
+        '          <span class="reading-title beg-title">' + esc(g.icon) + ' ' + esc(g.title) + '</span>\n' +
+        '          <span class="beg-sub">' + esc(g.summary) + '</span>\n' +
+        '        </summary>\n' +
+        '        <div class="fold-body drama-body-pad">\n' +
+        (g.callout ? '          <div class="rt-callout">' + rubyHtml(g.callout.jp) + '<span class="ko">' + esc(g.callout.ko) + '</span></div>\n' : '') +
+        body +
+        '        </div>\n' +
+        '      </details>';
+    }).join('');
+    if (box.querySelectorAll) {
+      box.querySelectorAll('details.rt-group').forEach(function (det) {
+        det.addEventListener('toggle', function () {
+          if (!state.realOpen) state.realOpen = {};
+          state.realOpen[det.dataset.realId] = det.open;
+        });
+      });
+    }
+  }
+
   function renderTravelTerms() {
     UI.renderChips('travel-cat-chips', TRAVEL_CATS, state.travelCat, function (c) { state.travelCat = c; renderTravelTerms(); });
     var q = state.travelQuery.trim().toLowerCase();
@@ -137,7 +218,7 @@
 
   function renderTravel() {
     var sub = state.travelSub;
-    ['conversation', 'terms'].forEach(function (s) {
+    ['conversation', 'real', 'terms'].forEach(function (s) {
       var b = el('travel-sub-' + s);
       if (!b) return;
       var on = s === sub;
@@ -145,13 +226,15 @@
       if (b.setAttribute) b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     el('travel-conv-view').style.display = sub === 'conversation' ? 'block' : 'none';
+    el('travel-real-view').style.display = sub === 'real' ? 'block' : 'none';
     el('travel-terms-view').style.display = sub === 'terms' ? 'block' : 'none';
     if (sub === 'conversation') renderTravelConv();
+    else if (sub === 'real') renderTravelRealTalk();
     else renderTravelTerms();
   }
 
   function setTravelSub(sub) {
-    state.travelSub = (sub === 'terms') ? 'terms' : 'conversation';
+    state.travelSub = (sub === 'terms') ? 'terms' : (sub === 'real' ? 'real' : 'conversation');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderTravel();
   }
@@ -160,16 +243,21 @@
     TRAVEL = await Site.Data.travel();
     TRAVEL_SCENES = TRAVEL.scenes || [];
     TRAVEL_VOCAB = TRAVEL.vocab || [];
+    TRAVEL_REAL = TRAVEL.realTalk || null;
     TRAVEL_CATS = ['すべて'].concat(TRAVEL_VOCAB.map(function (v) { return v.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
 
     el('travel-sub-conversation').textContent = '🗣️ シーン別会話（' + TRAVEL_SCENES.length + '）';
+    if (TRAVEL_REAL) {
+      el('travel-sub-real').textContent = '🎧 リアル表現（' + (TRAVEL_REAL.groups || []).length + '）';
+    }
     el('travel-sub-terms').textContent = '📖 旅行用語集（' + TRAVEL_VOCAB.length + '語）';
 
     var params = new URLSearchParams(window.location.search);
     var sub = params.get('sub');
-    if (sub === 'terms' || sub === 'conversation') state.travelSub = sub;
+    if (sub === 'terms' || sub === 'real' || sub === 'conversation') state.travelSub = sub;
 
     UI.on('travel-sub-conversation', 'click', function () { setTravelSub('conversation'); });
+    UI.on('travel-sub-real', 'click', function () { setTravelSub('real'); });
     UI.on('travel-sub-terms', 'click', function () { setTravelSub('terms'); });
     UI.on('travel-search', 'input', function (e) { state.travelQuery = e.target.value; renderTravelTerms(); });
 
