@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>中級（文法・表現12・会話5・読み物8） | 日本語レッスン</title>
-<meta name="description" content="中級の日本語教材。会話で使う文法・表現12項目、文化トークと会話教材5本、読み物8編をまとめています。">
+<title>中級（文法・表現12・会話5・読み物8・ディスカッション60） | 日本語レッスン</title>
+<meta name="description" content="中級の日本語教材。会話で使う文法・表現12項目、文化トークと会話教材5本、読み物8編、気軽に話せるオリジナル・ディスカッションテーマ60（6カテゴリ・ふりがな・韓国語訳つき）をまとめています。">
 <meta property="og:title" content="中級 | 日本語レッスン">
-<meta property="og:description" content="文法・表現12項目、会話5本、読み物8編。">
+<meta property="og:description" content="文法・表現12項目、会話5本、読み物8編、ディスカッション60テーマ。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="日本語レッスン">
 <meta property="og:url" content="https://takako-japanese.github.io/levels/intermediate.html">
@@ -18,12 +18,13 @@
 <div class="app">
   <div id="site-header"></div>
 
-  <h1 class="sr-only">中級 — 文法・表現・会話・読み物</h1>
+  <h1 class="sr-only">中級 — 文法・表現・会話・読み物・ディスカッション</h1>
 
-  <div class="sub-seg level-seg" id="sub-seg" role="tablist" aria-label="中級の教材切替（文法・表現・会話・読み物）">
+  <div class="sub-seg level-seg" id="sub-seg" role="tablist" aria-label="中級の教材切替（文法・表現・会話・読み物・ディスカッション）">
     <button id="sub-grammar" type="button" role="tab" class="active" aria-selected="true">文法・表現</button>
     <button id="sub-conversation" type="button" role="tab" aria-selected="false">会話</button>
     <button id="sub-readings" type="button" role="tab" aria-selected="false">読み物</button>
+    <button id="sub-discussion" type="button" role="tab" aria-selected="false">🗣️ ディスカッション</button>
   </div>
 
   <!-- 文法・表現 -->
@@ -82,6 +83,46 @@
     <div id="readings-grid" class="reading-list"></div>
   </div>
 
+  <!-- ディスカッション（中級・オリジナル60テーマ） -->
+  <div id="mid-discussion-view" style="display:none;">
+    <section class="card mdisc-intro" aria-labelledby="mdisc-heading">
+      <div class="mdisc-intro-line">
+        <span class="mdisc-intro-ico" aria-hidden="true">🗣️</span>
+        <div class="mdisc-intro-text">
+          <h2 id="mdisc-heading">中級ディスカッション — スラスラ話せる60テーマ</h2>
+          <p class="mdisc-intro-lead" id="mdisc-lead"></p>
+          <p class="mdisc-intro-lead-ko" id="mdisc-lead-ko" lang="ko"></p>
+        </div>
+      </div>
+      <details class="mdisc-tip">
+        <summary>使い方のヒント（5つのステップ）</summary>
+        <div class="mdisc-tip-body" id="mdisc-tip-body"></div>
+      </details>
+    </section>
+
+    <div class="controls mdisc-controls">
+      <input id="mdisc-search" class="search-input" type="search" placeholder="日本語・韓国語で探す（例：旅行、朝型、집밥、단골）" aria-label="ディスカッションテーマを検索">
+      <div class="mdisc-filter-label" id="mdisc-year-label">年で絞り込み（データに新しい年が増えるとタブが自動で増えます）</div>
+      <div id="mdisc-year-chips" class="chip-row mdisc-chips" role="group" aria-labelledby="mdisc-year-label"></div>
+      <div class="mdisc-filter-label" id="mdisc-type-label">タイプで絞り込み</div>
+      <div id="mdisc-type-chips" class="chip-row mdisc-chips" role="group" aria-labelledby="mdisc-type-label"></div>
+      <div class="mdisc-filter-label" id="mdisc-cat-label">カテゴリで絞り込み（6カテゴリ・各10テーマ）</div>
+      <div id="mdisc-cat-chips" class="chip-row mdisc-chips" role="group" aria-labelledby="mdisc-cat-label"></div>
+      <div class="mdisc-toolbar">
+        <button id="mdisc-random" type="button" class="btn mdisc-random-btn">🎲 ランダムで1つ選ぶ</button>
+      </div>
+      <p class="mdisc-pick-note" id="mdisc-pick-note" aria-live="polite"></p>
+    </div>
+
+    <div id="mdisc-rephrase"></div>
+
+    <div class="stats-line">
+      <span id="mdisc-count"></span>
+      <span id="mdisc-done-count"></span>
+    </div>
+    <div id="mdisc-list"></div>
+  </div>
+
   <div id="reading-detail-view" style="display:none;"></div>
   <div id="mid-detail-view" style="display:none;"></div>
   <div id="conv-detail-view" style="display:none;"></div>
@@ -96,5 +137,6 @@
 <script src="../assets/js/common-ui.js"></script>
 <script src="../assets/js/level-pages.js"></script>
 <script>LevelPages.initIntermediate();</script>
+<script src="../assets/js/mid-discussions.js"></script>
 </body>
 </html>
