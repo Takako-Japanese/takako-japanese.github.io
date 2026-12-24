@@ -329,6 +329,18 @@
     if (tab && DATA) tab.textContent = '🗣️ ディスカッション（' + allItems().length + '）';
   }
 
+  /* スマホ幅ではタブバーが横スクロールになるため、選んだタブが見える位置に寄せる */
+  function ensureTabVisible() {
+    var tab = el(TAB_ID), seg = el('sub-seg');
+    if (!tab || !seg) return;
+    if (seg.scrollWidth <= seg.clientWidth + 1) return;
+    if (typeof tab.getBoundingClientRect !== 'function' || typeof seg.getBoundingClientRect !== 'function') return;
+    var tr = tab.getBoundingClientRect(), sr = seg.getBoundingClientRect();
+    if (tr.left < sr.left + 4 || tr.right > sr.right - 4) {
+      seg.scrollLeft += (tr.left - sr.left) - 8;
+    }
+  }
+
   function showDiscussion(scroll) {
     state.active = true;
     PANE_IDS.forEach(function (id) {
@@ -349,6 +361,7 @@
     });
     var own = el(OWN_VIEW);
     if (own) own.style.display = 'block';
+    ensureTabVisible();
     if (DATA) {
       renderChips();
       renderList();
