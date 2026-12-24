@@ -1797,6 +1797,97 @@
     bindNoteLang(l, box);
   }
 
+  /* ============ 初級：比較表の詳解（条件形 と・ば・たら・なら） ============ */
+  /* ふりがな {漢字|かな} と 強調 «…» をまとめて変換 */
+  function jokenRich(s) {
+    var src = String(s == null ? '' : s);
+    var out = '', last = 0, m, re = /«([^»]+)»/g;
+    while ((m = re.exec(src))) {
+      out += rubyHtml(src.slice(last, m.index));
+      out += '<strong class="em-key">' + rubyHtml(m[1]) + '</strong>';
+      last = re.lastIndex;
+    }
+    return out + rubyHtml(src.slice(last));
+  }
+
+  function jokenDetailHtml(d) {
+    if (!d) return '';
+    var cards = (d.cards || []).map(function (c) {
+      var uses = (c.uses || []).map(function (u) {
+        var exs = (u.examples || []).map(function (ex) {
+          return '<li class="joken-ex"><span class="joken-ex-ja" lang="ja">' + jokenRich(ex.ja) + '</span>' +
+            (ex.ko ? '<span class="joken-ex-ko" lang="ko">' + esc(ex.ko) + '</span>' : '') + '</li>';
+        }).join('');
+        return '<div class="joken-use">' +
+          '<div class="joken-use-title" lang="ja">' +
+            (u.no ? '<span class="joken-no" aria-hidden="true">' + esc(u.no) + '</span>' : '') + jokenRich(u.titleJa || '') +
+            (u.titleKo ? ' <span class="joken-use-ko" lang="ko">' + esc(u.titleKo) + '</span>' : '') +
+          '</div>' +
+          (u.noteJa ? '<p class="joken-use-note" lang="ja">' + jokenRich(u.noteJa) + '</p>' : '') +
+          (u.noteKo ? '<p class="joken-use-note ko" lang="ko">' + esc(u.noteKo) + '</p>' : '') +
+          (exs ? '<ul class="joken-exs">' + exs + '</ul>' : '') +
+        '</div>';
+      }).join('');
+      return '<article class="joken-card joken-' + esc(c.key) + '">' +
+        '<div class="joken-card-top">' +
+          '<span class="joken-badge" lang="ja">' + esc(c.label) + '</span>' +
+          (c.tagKo ? '<span class="joken-tag" lang="ko">' + esc(c.tagKo) + '</span>' : '') +
+        '</div>' +
+        '<p class="joken-catch" lang="ja">' + jokenRich(c.catchJa || '') + '</p>' +
+        (c.catchKo ? '<p class="joken-catch ko" lang="ko">' + esc(c.catchKo) + '</p>' : '') +
+        '<div class="joken-form">' +
+          '<span class="joken-form-main" lang="ja">' + jokenRich(c.form || '') + '</span>' +
+          (c.formNoteJa ? '<span class="joken-form-note" lang="ja">' + jokenRich(c.formNoteJa) + '</span>' : '') +
+          (c.formNoteKo ? '<span class="joken-form-note ko" lang="ko">' + esc(c.formNoteKo) + '</span>' : '') +
+        '</div>' +
+        '<div class="joken-uses">' + uses + '</div>' +
+        (c.pointJa ? '<div class="joken-point"><p lang="ja"><span aria-hidden="true">💡 </span>' + jokenRich(c.pointJa) + '</p>' +
+          (c.pointKo ? '<p class="ko" lang="ko">' + esc(c.pointKo) + '</p>' : '') + '</div>' : '') +
+      '</article>';
+    }).join('');
+
+    var h = d.hints || {};
+    var hItems = (h.items || []).map(function (it) {
+      var exs = (it.examples || []).map(function (e) {
+        return '<div class="joken-hint-ex"><span class="joken-hint-ex-ja" lang="ja">' + jokenRich(e.ja) + '</span>' +
+          (e.ko ? '<span class="joken-hint-ex-ko" lang="ko">' + esc(e.ko) + '</span>' : '') + '</div>';
+      }).join('');
+      return '<div class="joken-hint-item">' +
+        '<div class="joken-hint-label" lang="ja">' + jokenRich(it.label || '') + '</div>' +
+        (exs ? '<div class="joken-hint-exs">' + exs + '</div>' : '') +
+        (it.noteJa ? '<p class="joken-hint-note" lang="ja">' + jokenRich(it.noteJa) + '</p>' : '') +
+        (it.noteKo ? '<p class="joken-hint-note ko" lang="ko">' + esc(it.noteKo) + '</p>' : '') +
+      '</div>';
+    }).join('');
+    var chooser = (h.chooser || []).map(function (c) {
+      return '<li class="joken-chooser-row">' +
+        '<span class="joken-chooser-use" lang="ja">' + esc(c.use || '') + '</span>' +
+        '<span class="joken-chooser-line">' +
+          '<span class="joken-chooser-cond" lang="ja">' + jokenRich(c.condJa || '') + '</span>' +
+          (c.condKo ? '<span class="joken-chooser-cond-ko" lang="ko">' + esc(c.condKo) + '</span>' : '') +
+        '</span>' +
+      '</li>';
+    }).join('');
+
+    return '\n      <section class="joken-detail" aria-label="条件形の詳解">\n' +
+      '        <div class="joken-head">\n' +
+      '          <h4 class="joken-h" lang="ja">' + jokenRich(d.titleJa || '') + (d.titleKo ? ' <span lang="ko">' + esc(d.titleKo) + '</span>' : '') + '</h4>\n' +
+      (d.leadJa ? '          <p class="joken-lead" lang="ja">' + jokenRich(d.leadJa) + '</p>\n' : '') +
+      (d.leadKo ? '          <p class="joken-lead ko" lang="ko">' + esc(d.leadKo) + '</p>\n' : '') +
+      '        </div>\n' +
+      '        <div class="joken-grid">' + cards + '</div>\n' +
+      ((hItems || chooser) ? '        <div class="joken-hints">\n' +
+        '          <h5 class="joken-hints-h"><span class="ko" lang="ko">' + esc(h.titleKo || '') + '</span> <span lang="ja">' + esc(h.titleJa || '') + '</span></h5>\n' +
+        (hItems ? '          <div class="joken-hint-list">' + hItems + '</div>\n' : '') +
+        (chooser ? '          <div class="joken-chooser">\n' +
+          '            <div class="joken-chooser-title" lang="ja">' + jokenRich(h.chooserTitleJa || '') +
+            (h.chooserTitleKo ? ' <span lang="ko">' + esc(h.chooserTitleKo) + '</span>' : '') + '</div>\n' +
+          '            <ul class="joken-chooser-list">' + chooser + '</ul>\n' +
+          '          </div>\n' : '') +
+        '        </div>\n' : '') +
+      '      </section>\n    ';
+  }
+
   /* ============ 初級：比較表（10種） ============ */
   function renderBegCompare() {
     var box = el('beg-compare-view');
@@ -1812,7 +1903,9 @@
       '        <div class="chip-row" style="margin-top:10px;">\n' +
       BEG_TABLES.map(function (t, i) { return '<button type="button" class="chip cmp-jump-chip" data-cmp-jump="' + esc(t.id) + '">' + (i + 1) + '. ' + esc(t.shortTitle || t.title) + '</button>'; }).join('') +
       '\n        </div>\n      </div>\n' +
-      BEG_TABLES.map(function (t) { return UI.cmpTableHtml(t, { anchor: t.id }); }).join('');
+      BEG_TABLES.map(function (t) {
+      return UI.cmpTableHtml(t, { anchor: t.id }) + ((t.id === 'cmp-joken' && t.detail) ? jokenDetailHtml(t.detail) : '');
+    }).join('');
     box.querySelectorAll('[data-cmp-jump]').forEach(function (b) {
       b.addEventListener('click', function () {
         var target = document.getElementById(b.dataset.cmpJump);
