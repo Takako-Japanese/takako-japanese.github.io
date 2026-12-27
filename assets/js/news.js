@@ -2,7 +2,7 @@
    日本語レッスン — ニュース記事ページ
    ・📰 毎朝のニュース（data/daily-news.json・7ジャンル×3本を毎日追記）
      年次タブ・ジャンルチップ・配信日/月タグ・日韓要約・元記事リンク
-   ・📖 授業用ピック記事（portal-data.json の news01〜）
+   ・📖 雑学記事（portal-data.json の news01〜）
      本文転載なし：要点・要約・語彙・質問・元記事リンク
    ============================================================ */
 (function () {
@@ -186,7 +186,7 @@
   }
 
   /* ============================================================
-     📖 授業用ピック記事（既存）
+     📖 雑学記事（既存）
      ============================================================ */
   function renderNews() {
     var listView = el('news-list-view');
@@ -366,7 +366,7 @@
     DN_GENRES = dnGenreList();
 
     el('news-sub-daily').textContent = '📰 毎朝のニュース（' + DN.length + '）';
-    el('news-sub-picks').textContent = '📖 授業用ピック記事（' + NEWS.length + '）';
+    el('news-sub-picks').textContent = '📖 雑学記事（' + NEWS.length + '）';
 
     var params = new URLSearchParams(window.location.search);
     var sub = params.get('sub');
@@ -390,7 +390,7 @@
     host.appendChild(div);
   }
 
-  /* 共通の「← 前のページへ戻る」：ピック記事の詳細を開いていれば、先に一覧へ閉じる */
+  /* 共通の「← 前のページへ戻る」：雑学記事の詳細を開いていれば、先に一覧へ閉じる */
   document.addEventListener('site:back', function (e) {
     var box = el('news-detail-view');
     if (state.newsSub === 'picks' && state.activeNewsId && box && box.style.display !== 'none') {
