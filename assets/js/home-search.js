@@ -82,7 +82,7 @@
     });
   }
 
-  /* ---- 語彙帳（184語） ---- */
+  /* ---- 語彙帳（192語） ---- */
   function buildVocabEntries(DATA) {
     var list = [];
     (DATA.drama || []).filter(function (x) { return x.level === '初級'; }).forEach(function (x) {
