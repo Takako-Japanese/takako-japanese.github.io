@@ -1,0 +1,964 @@
+/* ============================================================
+   日本語レッスン — JLPT 予想試験問題（/jlpt/）
+   site.css の変数（--key #0F8B7D 等）とトーンを継承
+   ============================================================ */
+
+.jlpt-controls {
+  padding: 14px 16px 12px;
+  margin-bottom: 12px;
+}
+.jlpt-seg-label {
+  margin: 0 2px 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--key-ink);
+}
+.jlpt-seg-label:not(:first-child) { margin-top: 12px; }
+
+/* ---- レベル切替（N3 / N2 / N1） ---- */
+.jlpt-level-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.jlpt-level-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 58px;
+  padding: 8px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color .15s ease, background .15s ease, color .15s ease, transform .1s ease;
+}
+.jlpt-level-btn:active { transform: scale(.97); }
+.jlpt-level-btn .jlpt-lv-code {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+}
+.jlpt-level-btn .jlpt-lv-desc {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+.jlpt-level-btn.active {
+  background: var(--key);
+  border-color: var(--key);
+  color: var(--on-key);
+  box-shadow: 0 4px 14px rgba(15, 139, 125, .22);
+}
+.jlpt-level-btn.active .jlpt-lv-desc { opacity: .92; }
+
+/* ---- 練習タイプ切替（全体問題 / カテゴリー別） ---- */
+.jlpt-view-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.jlpt-view-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 56px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.jlpt-view-btn:active { transform: scale(.98); }
+.jlpt-view-btn .jlpt-view-main {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.jlpt-view-btn .jlpt-view-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.jlpt-view-btn.active {
+  border-color: var(--key);
+  background: var(--key-soft);
+}
+.jlpt-view-btn.active .jlpt-view-main { color: var(--key-ink); }
+.jlpt-view-btn.active .jlpt-view-sub { color: var(--key-ink); }
+
+/* ---- 聴解メモ ---- */
+.jlpt-listen-line {
+  margin: 0 2px 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--key-soft);
+  color: var(--key-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+/* ---- 全体問題：予想試験問題セット一覧 ---- */
+.jlpt-exam-block { margin-bottom: 12px; }
+.jlpt-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 2px 8px;
+}
+.jlpt-block-head strong { font-size: 15px; font-weight: 800; }
+.jlpt-block-head span { font-size: 12px; color: var(--quiet); line-height: 1.5; }
+.jlpt-exam-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.jlpt-exam-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.jlpt-exam-card:active { transform: scale(.99); }
+.jlpt-exam-card.active {
+  border-color: var(--key);
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
+}
+.jlpt-exam-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jlpt-exam-num {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.jlpt-exam-card:not(.active) .jlpt-exam-num {
+  background: var(--key-soft);
+  color: var(--key-ink);
+}
+.jlpt-exam-name { font-size: 16px; font-weight: 800; line-height: 1.4; }
+.jlpt-exam-meta { font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+.jlpt-exam-cta { font-size: 12.5px; font-weight: 800; color: var(--key-ink); }
+.jlpt-note-line {
+  margin: 7px 2px 0;
+  font-size: 12px;
+  color: var(--faint);
+  line-height: 1.6;
+}
+
+/* ---- 演習モード切替 ---- */
+.jlpt-mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: var(--fill);
+  border: 1px solid var(--line);
+}
+.jlpt-mode-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  min-height: 44px;
+  padding: 8px 6px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .1s ease;
+}
+.jlpt-mode-btn:active { transform: scale(.98); }
+.jlpt-mode-btn.active {
+  background: var(--card);
+  color: var(--key-ink);
+  box-shadow: 0 2px 8px rgba(31, 41, 51, .08);
+}
+
+/* ---- 進捗カード ---- */
+.jlpt-progress {
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.jlpt-progress-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.jlpt-progress-top strong { font-size: 13.5px; font-weight: 800; }
+.jlpt-reset-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  min-height: 34px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.jlpt-reset-btn:hover { border-color: var(--coral); color: var(--coral); }
+.jlpt-progress-bar {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.jlpt-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--key), #2BB8A6);
+  transition: width .25s ease;
+}
+.jlpt-progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.jlpt-progress-stats span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  background: var(--fill);
+  text-align: center;
+}
+.jlpt-progress-stats em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  line-height: 1.3;
+}
+.jlpt-progress-stats strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+/* ---- カテゴリー別フィルター ---- */
+.jlpt-filter-block {
+  padding: 12px 14px 4px;
+  margin-bottom: 12px;
+}
+.jlpt-chip-row {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.jlpt-chip-row .chip {
+  min-height: 40px;
+  font-size: 12.5px;
+  padding: 8px 12px;
+  white-space: normal;
+  text-align: left;
+}
+.jlpt-chip-row .chip.jlpt-chip-wrong { color: var(--coral); background: var(--coral-soft); }
+.jlpt-chip-row .chip.jlpt-chip-wrong.active { background: var(--coral); color: #fff; }
+
+.jlpt-hint {
+  margin: 0 2px 10px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--quiet);
+}
+
+/* ---- 問題番号ナビ（1問ずつ演習） ---- */
+.jlpt-numgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.jlpt-num-btn {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--quiet);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .1s ease, border-color .15s ease;
+}
+.jlpt-num-btn:active { transform: scale(.94); }
+.jlpt-num-btn.is-ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
+.jlpt-num-btn.is-ng { background: var(--coral-soft); color: var(--coral); border-color: transparent; }
+.jlpt-num-btn.is-current {
+  border: 2px solid var(--key);
+  box-shadow: 0 0 0 2px var(--key-soft);
+  color: var(--key-ink);
+}
+
+/* ---- 問題カード ---- */
+.jlpt-q-card {
+  padding: 16px 15px 14px;
+  scroll-margin-top: 12px;
+}
+.jlpt-mock-card { margin-top: 12px; }
+.jlpt-q-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.jlpt-tags { gap: 5px; }
+.jlpt-tags .tag { font-size: 11.5px; padding: 3px 9px; }
+.jlpt-tag-vocab { background: var(--amber-soft); color: var(--amber); }
+.jlpt-tag-grammar { background: var(--teal-soft); color: var(--teal); }
+.jlpt-tag-reading { background: var(--sky-soft); color: var(--sky); }
+.jlpt-tag-set { background: var(--key-soft); color: var(--key-ink); }
+.jlpt-q-counter {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.jlpt-instr {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--quiet);
+}
+
+/* ---- 読解本文 ---- */
+.jlpt-passage {
+  margin: 10px 0 4px;
+  padding: 13px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--fill);
+}
+.jlpt-passage-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: var(--key-ink);
+}
+.jlpt-passage p {
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.jlpt-passage p:last-child { margin-bottom: 0; }
+.jlpt-blank-mark {
+  font-weight: 800;
+  color: var(--key-ink);
+  background: var(--key-soft);
+  border-radius: 6px;
+  padding: 1px 4px;
+  white-space: nowrap;
+}
+
+/* ---- 情報検索の案内ブロック ---- */
+.jlpt-info {
+  margin: 10px 0 4px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.jlpt-info-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--text);
+}
+.jlpt-info-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+.jlpt-info-sec { margin-top: 10px; }
+.jlpt-info-heading {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--key-ink);
+  margin-bottom: 4px;
+  padding-left: 8px;
+  border-left: 3px solid var(--key);
+}
+.jlpt-info-dl { margin: 0; }
+.jlpt-info-row {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 2px;
+  border-top: 1px dashed var(--line);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.jlpt-info-row:first-child { border-top: 0; }
+.jlpt-info-row dt { font-weight: 800; color: var(--text); margin: 0; overflow-wrap: anywhere; }
+.jlpt-info-row dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.jlpt-info-notes {
+  margin: 10px 0 0;
+  padding: 8px 10px 8px 26px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--quiet);
+}
+.jlpt-info-notes li { margin: 0 0 2px; }
+
+/* ---- 語注 ---- */
+.jlpt-notes {
+  margin: 10px 0 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--key-soft);
+}
+.jlpt-notes-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--key-ink);
+  margin-bottom: 2px;
+}
+.jlpt-notes ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* ---- 問題文 ---- */
+.jlpt-stem {
+  margin: 12px 0 2px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 2.05;
+  overflow-wrap: anywhere;
+}
+.jlpt-target {
+  font-weight: 800;
+  border-bottom: 2px solid var(--key);
+  padding-bottom: 1px;
+}
+.jlpt-order-stem {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 2.1;
+  overflow-wrap: anywhere;
+}
+.jlpt-star {
+  color: var(--coral);
+  font-weight: 800;
+  font-size: 1.12em;
+  padding: 0 1px;
+}
+.jlpt-word-stem {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--key-ink);
+  letter-spacing: .02em;
+}
+
+/* ---- 選択肢 ---- */
+.jlpt-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+.jlpt-choice {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.65;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .1s ease;
+}
+@media (hover: hover) {
+  .jlpt-choice:not(.is-locked):hover { border-color: var(--key); background: var(--key-soft); }
+}
+.jlpt-choice:active:not(.is-locked) { transform: scale(.99); }
+.jlpt-choice.is-selected {
+  border-color: var(--key);
+  background: var(--key-soft);
+  color: var(--key-ink);
+  font-weight: 800;
+}
+.jlpt-choice.is-correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--text);
+}
+.jlpt-choice.is-wrong {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  color: var(--text);
+}
+.jlpt-choice.is-dim { opacity: .55; }
+.jlpt-choice.is-locked { cursor: default; }
+.jlpt-choice:disabled { cursor: default; }
+.jlpt-choice-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 800;
+}
+.jlpt-choice.is-selected .jlpt-choice-num { background: var(--key); color: var(--on-key); }
+.jlpt-choice.is-correct .jlpt-choice-num { background: var(--green); color: #fff; }
+.jlpt-choice.is-wrong .jlpt-choice-num { background: var(--coral); color: #fff; }
+.jlpt-choice-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.jlpt-choice-mark {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 800;
+}
+.jlpt-choice.is-correct .jlpt-choice-mark { color: var(--green); }
+.jlpt-choice.is-wrong .jlpt-choice-mark { color: var(--coral); }
+.jlpt-choice.is-selected .jlpt-choice-mark { color: var(--key); }
+
+/* ---- 正誤・解説 ---- */
+.jlpt-feedback {
+  margin-top: 14px;
+  padding: 13px 14px 12px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+}
+.jlpt-feedback.is-correct {
+  background: var(--green-soft);
+  border-color: var(--green);
+}
+.jlpt-feedback.is-wrong {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+}
+.jlpt-feedback-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.jlpt-fb-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.jlpt-feedback.is-correct .jlpt-fb-mark { background: var(--green); }
+.jlpt-feedback.is-wrong .jlpt-fb-mark { background: var(--coral); }
+.jlpt-fb-ans {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--quiet);
+}
+.jlpt-complete {
+  margin: 8px 0 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.jlpt-complete-label { color: var(--key-ink); font-size: 12px; font-weight: 800; margin-right: 2px; }
+.jlpt-complete-star {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--coral-soft);
+  color: var(--coral);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.jlpt-expl {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.jlpt-expl-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--key-ink);
+  margin-bottom: 3px;
+}
+.jlpt-expl p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.jlpt-feedback .jlpt-notes { background: var(--card); margin-top: 8px; }
+
+/* ---- 1問ずつ演習の前後ナビ ---- */
+.jlpt-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+.jlpt-nav-btn {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+.jlpt-nav-btn:disabled { opacity: .45; cursor: default; }
+.jlpt-nav-pos {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--quiet);
+  padding: 0 4px;
+}
+.jlpt-retry-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.jlpt-retry-btn {
+  min-height: 40px;
+  font-size: 13px;
+  padding: 8px 14px;
+}
+
+/* ---- 模擬モード ---- */
+.jlpt-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 22px 4px 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--key-ink);
+}
+.jlpt-sec-head small {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--quiet);
+}
+.jlpt-mock-status {
+  display: inline-block;
+  margin: 8px 0 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.jlpt-mock-status.is-correct { background: var(--green-soft); color: var(--green); }
+.jlpt-mock-status.is-wrong { background: var(--coral-soft); color: var(--coral); }
+
+.jlpt-scorebar {
+  position: sticky;
+  bottom: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 12px 10px 16px;
+  border: 1.5px solid var(--key);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 6px 22px rgba(15, 139, 125, .2);
+}
+.jlpt-scorebar-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.jlpt-scorebar-text strong { font-size: 16px; color: var(--key-ink); }
+.jlpt-score-btn {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+/* ---- 採点結果 ---- */
+.jlpt-result {
+  margin: 10px 0 4px;
+  padding: 16px 16px 14px;
+  border: 1.5px solid var(--key);
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
+  scroll-margin-top: 12px;
+}
+.jlpt-result-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--key-ink);
+}
+.jlpt-result-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 8px 0 12px;
+}
+.jlpt-result-score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.jlpt-result-score strong {
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--key);
+  letter-spacing: -.02em;
+}
+.jlpt-result-score span {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--quiet);
+}
+.jlpt-result-meta {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--text);
+}
+.jlpt-result-meta strong { color: var(--key-ink); font-size: 15px; }
+.jlpt-sec-scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+.jlpt-sec-score {
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+}
+.jlpt-sec-score span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  line-height: 1.35;
+}
+.jlpt-sec-score strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.4;
+}
+.jlpt-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jlpt-result-actions .btn { min-height: 44px; font-size: 13px; }
+.jlpt-perfect {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+/* ---- 空・読み込みエラー ---- */
+.jlpt-empty {
+  margin-top: 10px;
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--quiet);
+}
+.jlpt-empty p { margin: 0 0 12px; }
+
+/* ---- 試験構成ガイド ---- */
+.jlpt-guide {
+  margin-top: 22px;
+  padding: 15px 15px 13px;
+}
+.jlpt-guide-title {
+  margin: 0 0 6px;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.jlpt-guide-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--quiet);
+}
+.jlpt-guide-level {
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--key-ink);
+}
+.jlpt-guide-list {
+  display: grid;
+  gap: 8px;
+}
+.jlpt-guide-row {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill);
+}
+.jlpt-guide-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.jlpt-guide-min {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--key-ink);
+  background: var(--key-soft);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.jlpt-guide-items {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--quiet);
+}
+
+/* ---- レスポンシブ ---- */
+@media (min-width: 720px) {
+  .jlpt-exam-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jlpt-q-card { padding: 22px 24px 18px; }
+  .jlpt-stem { font-size: 18px; }
+  .jlpt-passage p { font-size: 16px; }
+  .jlpt-level-btn { min-height: 64px; }
+  .jlpt-level-btn .jlpt-lv-desc { font-size: 12px; }
+  .jlpt-choice { font-size: 15.5px; }
+}
+@media (max-width: 560px) {
+  .jlpt-controls { padding: 12px 12px 10px; }
+  .jlpt-view-btn { padding: 8px 10px; }
+  .jlpt-view-btn .jlpt-view-main { font-size: 13.5px; }
+  .jlpt-q-card { padding: 14px 12px 12px; }
+  .jlpt-stem { font-size: 16.5px; line-height: 2; }
+  .jlpt-order-stem { font-size: 16.5px; letter-spacing: .01em; }
+  .jlpt-passage { padding: 11px 11px; }
+  .jlpt-passage p { font-size: 15px; line-height: 1.95; }
+  .jlpt-info-row { grid-template-columns: 1fr; gap: 1px; padding: 7px 2px; }
+  .jlpt-info-row dt { font-size: 12.5px; color: var(--key-ink); }
+  .jlpt-choice { font-size: 14.5px; padding: 10px 11px; min-height: 50px; gap: 8px; }
+  .jlpt-choice-num { width: 26px; height: 26px; font-size: 12px; }
+  .jlpt-scorebar { padding: 8px 10px 8px 13px; border-radius: 16px; bottom: 6px; }
+  .jlpt-scorebar-text { font-size: 12px; }
+  .jlpt-score-btn { padding: 9px 13px; font-size: 12.5px; }
+  .jlpt-result { padding: 14px 13px 12px; }
+  .jlpt-result-score strong { font-size: 36px; }
+  .jlpt-sec-scores { gap: 6px; }
+  .jlpt-sec-score strong { font-size: 14.5px; }
+  .jlpt-nav-btn { font-size: 12.5px; padding: 9px 8px; }
+  .jlpt-guide { padding: 13px 12px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jlpt-choice, .jlpt-level-btn, .jlpt-view-btn, .jlpt-mode-btn, .jlpt-exam-card, .jlpt-num-btn { transition: none; }
+}
