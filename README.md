@@ -12,7 +12,7 @@
 | `index.html` | トップ（サイト内検索・目的別カード・件数サマリー） |
 | `levels/index.html` | レベル別の入口 |
 | `levels/beginner.html` | 初級：五十音表（音声再生・発音コーチング）／数字・助数詞／位置表現（イラスト付きSVG）／複合動詞／文法30／会話6／比較表10／助詞一覧 |
-| `levels/intermediate.html` | 中級：文法・表現12／会話5／読み物8 |
+| `levels/intermediate.html` | 中級：文法・表現35（表現・文法15＋文法ノート20）／会話5／読み物8 |
 | `levels/advanced.html` | 上級：文法5／会話2＋ディスカッション4／読み物4 |
 | `scenes/index.html` | シーン別の入口 |
 | `scenes/travel.html` | 旅行：3泊4日のシーン別会話11／リアル表現11テーマ（79表現）／旅行用語集72語 |
