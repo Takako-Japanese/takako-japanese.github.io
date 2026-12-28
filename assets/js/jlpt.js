@@ -89,7 +89,7 @@
       viewLabel: '練習タイプ',
       modeLabel: '演習モード',
       tagSetPrefix: '',
-      forLevel: 'N3・N2・N1 各25問'
+      forLevel: 'N3・N2・N1 各50問'
     },
     ko: {
       viewFull: '📝 전체 문제',
@@ -158,7 +158,7 @@
       viewLabel: '연습 유형',
       modeLabel: '연습 모드',
       tagSetPrefix: '',
-      forLevel: 'N3·N2·N1 각 25문제'
+      forLevel: 'N3·N2·N1 각 50문제'
     }
   };
 

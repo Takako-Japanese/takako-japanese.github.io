@@ -21,7 +21,7 @@
 | `scenes/news.html` | ニュース記事：2本（要約・語彙・質問・元記事リンク） |
 | `tools/index.html` | 辞書・ツールの入口（語彙帳・い形容詞・な形容詞・敬語早見表・助詞・数字・旅行用語集・五十音表） |
 | `tools/vocab.html` | 語彙帳：184語（レベル別・ジャンル別・検索・テスト）＋ 🎨 い形容詞・な形容詞（`?sub=adj`、テーマ別・活用早見表・検索・テスト） |
-| `jlpt/index.html` | JLPT：N3〜N1 2027年 予想試験問題1（全75問：各レベル25問）／全体問題（模擬セット・まとめて採点／1問ずつ即解説）・カテゴリー別（文字・語彙10・文法10・読解5・間違えた問題だけ）／韓国語解説つき |
+| `jlpt/index.html` | JLPT：N3〜N1 2027年 予想試験問題1（全150問：各レベル50問）／全体問題（模擬セット・まとめて採点／1問ずつ即解説）・カテゴリー別（文字・語彙20・文法20・読解10・間違えた問題だけ）／韓国語解説つき |
 
 各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`scenes/business.html?sub=graph`、`scenes/business.html?sub=email`、`scenes/business.html?sub=chat`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`、`tools/vocab.html?sub=adj`）。
 
@@ -48,7 +48,7 @@
 │   ├── business-2026.json … ビジネス2026年実務表現（メール・チャット・オンライン会議）
 │   ├── travel.json        … 旅行会話11シーン・リアル表現11テーマ（79表現）と旅行用語72語
 │   ├── adjectives.json    … い形容詞・な形容詞の語彙リスト（い形容詞57語・な形容詞40語・い終わりのな形容詞6語・活用早見表）
-│   └── jlpt-practice.json … JLPT 予想試験問題（exams[] の回次構造。exam-2027-01＝2027年 予想試験問題1、N3・N2・N1 各25問・計75問、日本語＋韓国語解説）
+│   └── jlpt-practice.json … JLPT 予想試験問題（exams[] の回次構造。exam-2027-01＝2027年 予想試験問題1、N3・N2・N1 各50問・計150問、日本語＋韓国語解説）
 ├── audio/        … 五十音表の音声（MP3・74ファイル）
 └── assets/
     ├── css/site.css      … 共通スタイル（アイボリー×ミント・ティール）
