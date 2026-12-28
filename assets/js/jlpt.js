@@ -171,7 +171,7 @@
     usage: { ja: '次の言葉の使い方として最もよいものを、1・2・3・4から一つ選びなさい。', ko: '다음 단어의 쓰임으로 가장 알맞은 것을 1·2·3·4에서 하나 고르세요.' },
     bunpo1: { ja: '次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。', ko: '다음 문장의 （　　）에 들어가는 말로 가장 알맞은 것을 1·2·3·4에서 하나 고르세요.' },
     bunpo2: { ja: '次の文の ★ に入る最もよいものを、1・2・3・4から一つ選びなさい。', ko: '다음 문장의 ★에 들어가는 말로 가장 알맞은 것을 1·2·3·4에서 하나 고르세요.' },
-    bunpo3: { ja: '次の文章を読んで、［　］に入る最もよいものを、1・2・3・4から一つ選びなさい。', ko: '다음 글을 읽고 ［　］에 들어가는 말로 가장 알맞은 것을 1·2·3·4에서 하나 고르세요.' },
+    bunpo3: { ja: '次の文章を読んで、（　）に入る最もよいものを、1・2・3・4から一つ選びなさい。', ko: '다음 글을 읽고 （　）에 들어가는 말로 가장 알맞은 것을 1·2·3·4에서 하나 고르세요.' },
     'reading-short': { ja: '次の文章を読んで、後の問いに答えなさい。答えは1・2・3・4から最もよいものを一つ選びなさい。', ko: '다음 글을 읽고 질문에 답하세요. 답은 1·2·3·4 중에서 가장 알맞은 것을 하나 고르세요.' },
     'reading-medium': { ja: '次の文章を読んで、後の問いに答えなさい。答えは1・2・3・4から最もよいものを一つ選びなさい。', ko: '다음 글을 읽고 질문에 답하세요. 답은 1·2·3·4 중에서 가장 알맞은 것을 하나 고르세요.' },
     info: { ja: '次の案内を読んで、後の問いに答えなさい。答えは1・2・3・4から最もよいものを一つ選びなさい。', ko: '다음 안내를 읽고 질문에 답하세요. 답은 1·2·3·4 중에서 가장 알맞은 것을 하나 고르세요.' }
@@ -694,7 +694,7 @@
         if (!list.length) return;
         var secScore = '';
         if (result && result.byPart[part]) secScore = ' <small>' + result.byPart[part].c + ' / ' + result.byPart[part].t + '</small>';
-        h += '<h3 class="jlpt-sec-head">' + esc(partLabel(part)) + '（' + list.length + '問）' + secScore + '</h3>';
+        h += '<h3 class="jlpt-sec-head">' + esc(partLabel(part)) + '（' + esc(t('questionsCount', { n: list.length })) + '）' + secScore + '</h3>';
         list.forEach(function (q) {
           num++;
           var chosen = result ? (state.answers[q.id] ? state.answers[q.id].c : null) : null;
@@ -720,7 +720,7 @@
   function resultSummaryHtml(result, pool, opts) {
     var rate = result.total ? Math.round(result.correct / result.total * 100) : 0;
     var h = '<div class="card jlpt-result" id="jlpt-result">';
-    h += '<div class="jlpt-result-title">' + esc(t('resultTitle')) + (opts.full ? ' — ' + esc(examLabel(currentExam())) + '（' + esc(state.level) + '）' : '') + '</div>';
+    h += '<div class="jlpt-result-title">' + esc(t('resultTitle')) + (opts.full ? ' — ' + esc(examLabel(currentExam())) + (lang() === 'ko' ? ' (' + esc(state.level) + ')' : '（' + esc(state.level) + '）') : '') + '</div>';
     h += '<div class="jlpt-result-main"><div class="jlpt-result-score"><strong>' + result.correct + '</strong><span>/ ' + result.total + '</span></div>' +
       '<div class="jlpt-result-meta"><div>' + esc(t('scoreOf', { c: result.correct, t: result.total })) + '</div>' +
       '<div>' + esc(t('rate')) + ' <strong>' + rate + '%</strong></div></div></div>';
