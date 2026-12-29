@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>上級グラフ説明・口頭練習30選（2026年・実査データ） | 日本語レッスン</title>
+<meta name="description" content="2024〜2026年公表の日本の公的統計・調査の実査データを使った、日本語上級（N1・ビジネス）向けのグラフ説明・口頭練習教材です。6分野×5テーマ＝30テーマ、グラフ画像・出典・質問3〜4問・重要語彙つき。第5回（2026年12月30日）。">
+<meta property="og:title" content="上級グラフ説明・口頭練習30選 | 日本語レッスン">
+<meta property="og:description" content="実査データで学ぶ上級グラフ説明30テーマ（グラフ・質問・重要語彙）。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="日本語レッスン">
+<meta property="og:url" content="https://takako-japanese.github.io/scenes/graph30.html">
+<meta name="theme-color" content="#0F8B7D">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+  /* 上級グラフ説明30選（このページ専用） */
+  .g30-filter-label { font-size: 13px; color: var(--muted, #5b6b73); margin: 10px 0 6px; font-weight: 700; }
+  .g30-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  @media (max-width: 720px) { .g30-list { grid-template-columns: 1fr; } }
+  .g30-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; width: 100%;
+    background: #fff; border: 1px solid #dbe6e2; border-radius: 14px; padding: 14px 16px; cursor: pointer;
+    font: inherit; color: inherit; transition: box-shadow .15s, transform .15s; }
+  .g30-card:hover { box-shadow: 0 4px 14px rgba(15, 139, 125, .14); transform: translateY(-1px); }
+  .g30-card-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .g30-no { font-weight: 800; color: #0F8B7D; font-size: 14px; }
+  .g30-month, .g30-year { font-size: 12px; background: #eef6f3; color: #2f5d54; border-radius: 999px; padding: 2px 8px; }
+  .g30-year { background: #fdf3dc; color: #7a5a10; }
+  .g30-card-title { font-size: 16px; font-weight: 700; line-height: 1.5; color: #1f3b63; }
+  .g30-card-meta { font-size: 12.5px; color: #5b6b73; line-height: 1.5; }
+  .g30-card-more { font-size: 13px; color: #0F8B7D; font-weight: 700; margin-top: 2px; }
+  .g30-loading { padding: 24px; text-align: center; }
+  .g30-detail-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .g30-article { padding: 18px 18px 22px; }
+  .g30-head-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .g30-title { font-size: 20px; line-height: 1.5; color: #1f3b63; margin: 4px 0 6px; }
+  .g30-meta { font-size: 13px; color: #5b6b73; margin: 0 0 12px; }
+  .g30-figure { margin: 0 0 8px; }
+  .g30-img { width: 100%; height: auto; display: block; border: 1px solid #e3ece9; border-radius: 10px; background: #fff; }
+  .g30-caption { font-size: 12.5px; color: #4a5a60; margin-top: 6px; line-height: 1.6; }
+  .g30-srclink { margin: 0 0 14px; font-size: 13.5px; }
+  .g30-srclink a { color: #0F8B7D; font-weight: 700; }
+  .g30-h3 { font-size: 16px; color: #1f3b63; margin: 18px 0 8px; border-left: 4px solid #0F8B7D; padding-left: 8px; }
+  .g30-h3 small { font-weight: 400; color: #5b6b73; font-size: 13px; }
+  .g30-questions { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .g30-q { display: flex; gap: 10px; align-items: flex-start; background: #f6faf8; border: 1px solid #e0ece7; border-radius: 10px; padding: 10px 12px; }
+  .g30-q-label { flex: 0 0 auto; font-weight: 800; color: #fff; background: #0F8B7D; border-radius: 6px; padding: 1px 8px; font-size: 13px; }
+  .g30-q-text { font-size: 15px; line-height: 1.8; color: #24343a; }
+  .g30-vocab-wrap { overflow-x: auto; }
+  .g30-vocab { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .g30-vocab th { background: #eef6f3; color: #1f3b63; text-align: left; padding: 8px 10px; border-bottom: 2px solid #cfe2dc; white-space: nowrap; }
+  .g30-vocab td { padding: 8px 10px; border-bottom: 1px solid #e6efec; vertical-align: top; line-height: 1.6; }
+  .g30-v-jp { font-weight: 700; color: #1f3b63; white-space: nowrap; }
+  .g30-v-read { color: #4a5a60; white-space: nowrap; }
+  .g30-v-ko { color: #7a4a12; }
+  @media (max-width: 560px) {
+    .g30-title { font-size: 17.5px; }
+    .g30-q-text { font-size: 14px; }
+    .g30-vocab { font-size: 13px; }
+    .g30-vocab td, .g30-vocab th { padding: 7px 6px; }
+  }
+</style>
+</head>
+<body data-page="scenes">
+<div class="app">
+  <div id="site-header"></div>
+
+  <header class="page-intro card intro-card">
+    <div class="intro-line">
+      <span class="intro-ico" aria-hidden="true">📊</span>
+      <div class="intro-text">
+        <h1>上級グラフ説明・口頭練習30選</h1>
+        <p class="intro-lead" id="g30-lead">2024〜2026年公表の日本の公的統計・調査の実査データを使った、上級（N1・ビジネス）向けのグラフ説明・口頭練習教材です。1回30テーマ（6分野×5問）。</p>
+      </div>
+    </div>
+    <p class="g30-meta" style="margin:8px 0 0;">グラフ画像＋出典＋質問3〜4問＋重要語彙。年・月タグ（2026年12月）つき。</p>
+  </header>
+
+  <div id="g30-root"></div>
+
+  <div id="site-footer" class="footer-info card site-footer"></div>
+</div>
+<script>window.SITE_ROOT = '../';</script>
+<script src="../assets/js/site-config.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/graph30.js"></script>
+</body>
+</html>
