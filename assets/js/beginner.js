@@ -1,6 +1,6 @@
 /* ============================================================
    日本語レッスン — 初級ページ
-   五十音表（音声再生）・数字・助数詞・位置表現・助詞一覧・複合動詞・文法31・比較表12・会話6
+   五十音表（音声再生）・数字・助数詞・位置表現・助詞一覧・複合動詞・文法32・比較表12・会話6
    ============================================================ */
 (function () {
   'use strict';
@@ -32,7 +32,7 @@
   var BEG_LEVELS = [
     { value: 'すべて', label: 'すべて', ko: '전체' },
     { value: '上', label: '前半15（超入門）', ko: '초입문' },
-    { value: '下', label: '後半16（基本）', ko: '기본' },
+    { value: '下', label: '後半17（基本）', ko: '기본' },
     { value: '未完了', label: '未完了', ko: '미완료' }
   ];
   function begLevelLabel(b) { return b === '上' ? '超入門' : '基本'; }
@@ -1553,7 +1553,7 @@
     '</section>';
   }
 
-  /* ============ 初級 bl16：希望・願望（〜たい・〜たがる／ほしい・欲しがる） ============ */
+  /* ============ 初級 bl16/bl17：使い分けガイド（希望・願望／好み・得意不得意） ============ */
   function desireGuideHtml(g) {
     if (!g) return '';
     var cardHtml = function (r, i) {
@@ -1590,12 +1590,13 @@
       });
       cards += '</div>';
     } else {
-      cards = '<div class="dg-grid">' + (g.rows || []).map(cardHtml).join('') + '</div>';
+      var rowCount = (g.rows || []).length;
+      cards = '<div class="dg-grid' + (rowCount === 6 ? ' dg-grid-6' : '') + '">' + (g.rows || []).map(cardHtml).join('') + '</div>';
     }
 
-    var cmp = '';
-    if (g.table) {
-      var t = g.table;
+    var cmpTableHtml = function (t) {
+      if (!t) return '';
+      var nCols = Math.max(1, (t.headers || []).length - 1);
       var heads = (t.headers || []).map(function (h, i) {
         return '<div class="dg-cmp-hcell' + (i === 0 ? ' dg-cmp-hlabel' : '') + '" lang="ja">' + dgRich(h.ja || '') + '</div>';
       }).join('');
@@ -1610,10 +1611,12 @@
           '<div class="dg-cmp-label" lang="ja">' + dgRich(row.label) + ' <span class="dg-cmp-label-ko" lang="ko">' + esc(row.labelKo || '') + '</span></div>' +
           cells + '</div>';
       }).join('');
-      cmp = '<div class="dg-block dg-cmp">' +
+      return '<div class="dg-block dg-cmp dg-cmp-c' + nCols + '">' +
         '<h4 class="dg-sub" lang="ja">' + dgRich(t.title || '') + ' <span lang="ko">' + esc(t.titleKo || '') + '</span></h4>' +
         '<div class="dg-cmp-head">' + heads + '</div>' + cmpRows + '</div>';
-    }
+    };
+    var cmp = cmpTableHtml(g.table);
+    var conj = cmpTableHtml(g.conj);
 
     var ngok = '';
     if (g.ngok && g.ngok.length) {
@@ -1638,15 +1641,27 @@
     var tipsBlock = tips ? '<div class="pot-tips">' + tips + '</div>' : '';
 
     var quiz = (g.quiz || []).map(function (q) {
+      if (g.quizToggle) {
+        return '<details class="dg-quiz-item dg-quiz-details">' +
+          '<summary class="dg-quiz-sum">' +
+            '<span class="dg-quiz-q" lang="ja">' + dgRich(q.q) + '</span>' +
+            '<span class="dg-quiz-qko" lang="ko">' + esc(q.ko || '') + '</span>' +
+            '<span class="dg-quiz-reveal">答えを見る <span lang="ko">정답 보기</span></span>' +
+          '</summary>' +
+          '<div class="dg-quiz-a"><span class="dg-quiz-a-lbl">答え <span lang="ko">정답</span></span><span class="dg-quiz-ans" lang="ja">→ ' + dgRich(q.a) + '</span></div>' +
+        '</details>';
+      }
       return '<div class="dg-quiz-item">' +
         '<div class="dg-quiz-q" lang="ja">' + dgRich(q.q) + '</div>' +
         '<div class="dg-quiz-qko" lang="ko">' + esc(q.ko || '') + '</div>' +
         '<div class="dg-quiz-a"><span class="dg-quiz-a-lbl">答え <span lang="ko">정답</span></span><span class="dg-quiz-ans" lang="ja">→ ' + dgRich(q.a) + '</span></div>' +
       '</div>';
     }).join('');
+    var quizCount = (g.quiz || []).length;
+    var quizListCls = 'dg-quiz-list' + (quizCount === 4 ? ' dg-quiz-4' : (quizCount === 5 ? ' dg-quiz-5' : ''));
     var quizBlock = quiz ? '<div class="dg-block">' +
       '<h4 class="dg-sub" lang="ja">' + dgRich(g.quizTitle || '') + ' <span lang="ko">' + esc(g.quizTitleKo || '') + '</span></h4>' +
-      '<div class="dg-quiz-list dg-quiz-4">' + quiz + '</div></div>' : '';
+      '<div class="' + quizListCls + '">' + quiz + '</div></div>' : '';
 
     var notes = (g.notes || []).map(function (n) {
       return '<li lang="ja">' + dgRich(n.ja) + '<span class="pot-note-ko" lang="ko">' + esc(n.ko) + '</span></li>';
@@ -1656,9 +1671,14 @@
       '<p class="pot-lead" lang="ja">' + dgRich(g.lead) + '</p>' +
       '<p class="pot-lead-ko" lang="ko">' + esc(g.leadKo) + '</p>' +
       cards +
-      ngok + cmp + tipsBlock + quizBlock +
+      ngok + cmp + conj + tipsBlock + quizBlock +
       '<ul class="pot-notes">' + notes + '</ul>' +
     '</section>';
+  }
+
+  /* ============ 初級 bl17：好み・得意不得意（好き・嫌い／上手・下手／得意・苦手） ============ */
+  function preferenceGuideHtml(g) {
+    return desireGuideHtml(g);
   }
 
   /* ============ 初級 bu04：助詞「の」の3つの使い方 ============ */
@@ -1733,7 +1753,7 @@
     return raw + ' ' + raw.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$1') + ' ' + raw.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$2');
   }
 
-  /* ============ 初級：文法（31項目） ============ */
+  /* ============ 初級：文法（32項目） ============ */
   function renderBegChips() {
     var box = el('beg-level-chips');
     if (!box) return;
@@ -1820,7 +1840,7 @@
       var noteHay = typeof n === 'string' ? n : [n.lead, n.ko, n.mistake, n.leadKo].concat(n.rules || []).concat(n.rulesKo || []).join(' ');
       var cmp = l.compareTable;
       var cmpHay = cmp ? [cmp.title].concat(cmp.headers || []).concat((cmp.rows || []).reduce(function (a, r) { return a.concat(r); }, [])).concat([cmp.tip || '']).join(' ') : '';
-      var ngHay = noGuideHay(l.noGuide) + ' ' + noGuideHay(l.potentialGuide) + ' ' + noGuideHay(l.difficultyGuide) + ' ' + noGuideHay(l.desireGuide);
+      var ngHay = noGuideHay(l.noGuide) + ' ' + noGuideHay(l.potentialGuide) + ' ' + noGuideHay(l.difficultyGuide) + ' ' + noGuideHay(l.desireGuide) + ' ' + noGuideHay(l.preferenceGuide);
       var hay = [l.title, l.titleKo, l.practice, noteHay, cmpHay, ngHay]
         .concat(l.grammar.map(function (g) { return [g.pattern, g.patternKo, g.form, g.meaning, g.ko]; }).reduce(function (a, b) { return a.concat(b); }, []))
         .concat(l.vocab.map(function (v) { return [v[0], v[1]]; }).reduce(function (a, b) { return a.concat(b); }, []))
@@ -1944,6 +1964,7 @@
         potentialGuideHtml(l.potentialGuide) +
         difficultyGuideHtml(l.difficultyGuide) +
         desireGuideHtml(l.desireGuide) +
+        preferenceGuideHtml(l.preferenceGuide) +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">②</span> 例文 <span class="beg-sec-ko" lang="ko">예문</span></h3>' +
         '<div class="beg-ex-list">' + examplesHtml + '</div>' +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">③</span> 詳しい解説・注意点 <span class="beg-sec-ko" lang="ko">자세한 설명·주의점</span></h3>' +
