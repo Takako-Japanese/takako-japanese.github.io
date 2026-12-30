@@ -29,7 +29,7 @@
 
   var T = {
     ja: {
-      searchPh: '単語・韓国語で検索（例：ざあざあ、쫄깃쫄깃、雨）',
+      searchPh: '単語・韓国語で検索',
       searchLabel: 'オノマトペを検索',
       catLabel: 'カテゴリで絞り込み',
       toneLabel: 'トーンで絞り込み',
@@ -51,7 +51,7 @@
       topLabel: '検索と絞り込み'
     },
     ko: {
-      searchPh: '단어·한국어로 검색(예: ざあざあ, 쫄깃쫄깃, 雨)',
+      searchPh: '단어·한국어로 검색',
       searchLabel: '의성어·의태어 검색',
       catLabel: '카테고리로 좁히기',
       toneLabel: '톤으로 좁히기',

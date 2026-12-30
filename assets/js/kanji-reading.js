@@ -28,7 +28,7 @@
 
   var T = {
     ja: {
-      searchPh: '漢字・読み・韓国語で検索（例：生、せい、학생）',
+      searchPh: '漢字・読み・韓国語で検索',
       searchLabel: '漢字を検索',
       chipLabel: '漢字で絞り込み（12字）',
       all: 'すべて',
@@ -61,7 +61,7 @@
       quizNum: 'Q{n}'
     },
     ko: {
-      searchPh: '한자·읽기·한국어로 검색(예: 生, せい, 학생)',
+      searchPh: '한자·읽기·한국어로 검색',
       searchLabel: '한자 검색',
       chipLabel: '한자로 좁히기(12자)',
       all: '전체',
