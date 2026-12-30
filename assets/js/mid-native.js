@@ -114,8 +114,9 @@
       '<span class="mn-focus">' + esc(it.focusExpr) + '</span>' +
       '<span class="mn-headline" lang="ja">' + rubyHtml(it.headline) + '</span>' +
       '<span class="mn-headline-ko" lang="ko">' + esc(it.headlineKo) + '</span>' +
-      '<span class="mn-card-foot">' + esc(tr('会話' + (it.dialogue || []).length + '・語彙' + (it.vocab || []).length + '・ミニ練習' + (it.practice || []).length + ' → レッスンを見る',
-        '회화 ' + (it.dialogue || []).length + '·어휘 ' + (it.vocab || []).length + '·미니 연습 ' + (it.practice || []).length + ' → 레슨 보기')) + '</span>' +
+      '<span class="mn-card-mean" lang="ko">' + esc(it.meaningKo) + '</span>' +
+      '<span class="mn-card-foot">' + esc(tr('タップで会話・解説を見る →（会話' + (it.dialogue || []).length + '・語彙' + (it.vocab || []).length + '）',
+        '탭하면 회화·해설 보기 →(회화 ' + (it.dialogue || []).length + '·어휘 ' + (it.vocab || []).length + ')')) + '</span>' +
     '</button>';
   }
 
@@ -395,36 +396,30 @@
     var title = isKo() ? (DATA.titleKo || DATA.title) : (DATA.title || '');
     var lead = isKo() ? (DATA.leadKo || '') : (DATA.lead || '');
     own.innerHTML =
-      '<section class="card mn-intro" aria-labelledby="mn-heading">' +
-        '<div class="mn-intro-line">' +
-          '<span class="mn-intro-ico" aria-hidden="true">💬</span>' +
-          '<div class="mn-intro-text">' +
-            '<h2 class="mn-intro-title" id="mn-heading" lang="' + (isKo() ? 'ko' : 'ja') + '">' + esc(title) + '</h2>' +
-            '<p class="mn-intro-lead" lang="' + (isKo() ? 'ko' : 'ja') + '">' + rubyHtml(lead) + '</p>' +
-            '<p class="mn-intro-lead-ko" lang="ko">' + esc(DATA.leadKo || '') + '</p>' +
-          '</div>' +
-        '</div>' +
-        '<details class="mn-tip"><summary>' + esc(tr('使い方のヒント（3つのステップ）', '사용 팁(3단계)')) + '</summary>' +
-          '<div class="mn-tip-body">' + tipsHtml() + '</div>' +
-        '</details>' +
-      '</section>' +
+      '<h2 class="sr-only" id="mn-heading" lang="' + (isKo() ? 'ko' : 'ja') + '">' + esc(title) + '</h2>' +
       '<div id="mn-list-wrap">' +
         '<div class="controls mn-controls">' +
           '<input id="mn-search" class="search-input" type="search" value="' + esc(state.query) + '" placeholder="' +
             esc(tr('日本語・韓国語で探す（例：どころじゃない、念のため、タイパ、빠지다）', '일본어·한국어로 찾기(예: どころじゃない, 念のため, タイパ, 빠지다)')) + '" aria-label="' +
             esc(tr('ネイティブ表現のレッスンを検索', '원어민 표현 레슨 검색')) + '">' +
-          '<div class="mn-filter-label" id="mn-cat-label">' + esc(tr('カテゴリで絞り込み（4カテゴリ）', '카테고리로 필터링(4카테고리)')) + '</div>' +
-          '<div id="mn-cat-chips" class="chip-row mn-chips" role="group" aria-labelledby="mn-cat-label"></div>' +
+          '<div id="mn-cat-chips" class="chip-row mn-chips" role="group" aria-label="' + esc(tr('カテゴリで絞り込み', '카테고리로 필터링')) + '"></div>' +
           '<div class="mn-toolbar">' +
             '<button id="mn-random" type="button" class="btn mn-random-btn">' + esc(tr('🎲 ランダムで1つ選ぶ', '🎲 랜덤으로 1개 선택')) + '</button>' +
+            '<p class="mn-pick-note" id="mn-pick-note" aria-live="polite"></p>' +
           '</div>' +
-          '<p class="mn-pick-note" id="mn-pick-note" aria-live="polite"></p>' +
         '</div>' +
         '<div class="stats-line">' +
           '<span id="mn-count"></span>' +
           '<span id="mn-done-count"></span>' +
         '</div>' +
         '<div id="mn-list" class="mn-list"></div>' +
+        '<details class="card mn-about">' +
+          '<summary>' + esc(tr('このページの使い方（3つのステップ）', '이 페이지 사용법(3단계)')) + '</summary>' +
+          '<div class="mn-about-body">' +
+            '<p class="mn-about-lead" lang="' + (isKo() ? 'ko' : 'ja') + '">' + (isKo() ? esc(lead) : rubyHtml(lead)) + '</p>' +
+            tipsHtml() +
+          '</div>' +
+        '</details>' +
       '</div>' +
       '<div id="mn-detail" style="display:none;"></div>';
 

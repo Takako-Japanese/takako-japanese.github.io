@@ -28,12 +28,12 @@ details.mn-tip[open] > summary::before { content: "－"; }
 .mn-tip-ko { margin: 6px 0 0; font-size: 12px; line-height: 1.65; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
 
 /* ---- 検索・チップ・ランダム ---- */
-.mn-controls { gap: 8px; }
+.mn-controls { gap: 8px; margin-bottom: 10px; }
 .mn-filter-label { font-size: 12px; font-weight: 800; color: var(--quiet); margin: 2px 4px -3px; line-height: 1.5; }
 .mn-chips { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
 .mn-chips .chip { min-height: 40px; padding: 8px 13px; }
-.mn-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.mn-random-btn { background: var(--key); color: var(--on-key); border: 0; font-weight: 800; }
+.mn-toolbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.mn-random-btn { background: var(--key); color: var(--on-key); border: 0; font-weight: 800; min-height: 44px; }
 .mn-random-btn:hover { filter: brightness(1.05); }
 .mn-pick-note { margin: 0 4px; min-height: 0; font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--key-ink); overflow-wrap: anywhere; }
 .mn-pick-note:empty { display: none; }
@@ -74,8 +74,28 @@ details.mn-tip[open] > summary::before { content: "－"; }
 }
 .mn-headline { display: block; font-size: 16px; font-weight: 800; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
 .mn-headline-ko { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mn-card-mean {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 12.5px; line-height: 1.65; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere;
+}
 .mn-card-foot { display: block; margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--key-ink); }
 .mn-empty { padding: 16px; font-size: 13.5px; color: var(--quiet); line-height: 1.7; }
+
+/* ページの使い方（一覧の下に折りたたみで配置） */
+details.mn-about { margin-top: 14px; padding: 0; overflow: hidden; }
+details.mn-about > summary {
+  list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 8px;
+  padding: 12px 15px; font-size: 13px; font-weight: 800; color: var(--key-ink); line-height: 1.5;
+}
+details.mn-about > summary::-webkit-details-marker { display: none; }
+details.mn-about > summary::before { content: "＋"; font-weight: 800; flex: 0 0 auto; }
+details.mn-about[open] > summary::before { content: "－"; }
+details.mn-about[open] > summary { border-bottom: 1px dashed var(--line); }
+details.mn-about > summary:focus-visible { outline: 3px solid var(--key); outline-offset: -3px; }
+.mn-about-body { padding: 11px 15px 14px; }
+.mn-about-lead { margin: 0 0 6px; font-size: 12.5px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
+.mn-about-body ol { margin: 0; padding-left: 1.35em; font-size: 12.5px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.mn-about-body li + li { margin-top: 4px; }
 
 /* ---- 詳細 ---- */
 .mn-detail-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
