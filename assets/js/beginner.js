@@ -1469,42 +1469,19 @@
 
   function difficultyGuideHtml(g) {
     if (!g) return '';
-    var cardHtml = function (r, i) {
+    var cards = (g.rows || []).map(function (r, i) {
       var ex = (r.examples || []).map(function (e) {
         return '<div class="pos-ex pot-ex"><div class="pos-ex-jp" lang="ja">' + dgRich(e.jp) + '</div><div class="pos-ex-ko" lang="ko">' + esc(e.ko) + '</div></div>';
       }).join('');
       return '<div class="pot-card dg-card dg-c' + (i + 1) + '">' +
         '<div class="pot-card-head"><span class="pot-no">' + esc(r.no) + '</span><span class="pot-name" lang="ja">' + dgRich(r.name) + '</span></div>' +
         '<div class="pot-name-ko" lang="ko">' + esc(r.nameKo) + '</div>' +
-        '<div class="dg-meta">' +
-          (r.target ? '<span class="dg-mx-tag" lang="ja">' + dgRich(r.target) + '<span lang="ko"> ' + esc(r.targetKo || '') + '</span></span>' : '') +
-          (r.level ? '<span class="dg-level" lang="ja">' + dgRich(r.level) + '</span>' : '') +
-          (r.levelKo ? '<span class="dg-level-ko" lang="ko">' + esc(r.levelKo) + '</span>' : '') +
-        '</div>' +
+        '<div class="dg-meta"><span class="dg-level" lang="ja">' + dgRich(r.level) + '</span>' + (r.levelKo ? '<span class="dg-level-ko" lang="ko">' + esc(r.levelKo) + '</span>' : '') + '</div>' +
         '<div class="pot-forms">' + (r.forms || []).map(function (f) { return '<span class="pot-form" lang="ja">' + dgRich(f) + '</span>'; }).join('') + '</div>' +
         '<div class="pot-field"><span class="pot-lbl">ニュアンス <span lang="ko">뉘앙스</span></span><p class="pot-p" lang="ja">' + dgRich(r.nuance) + '</p><p class="pot-pko" lang="ko">' + esc(r.nuanceKo) + '</p></div>' +
         ex +
       '</div>';
-    };
-
-    /* 「誰の気持ちか × 動作／モノか」の 2×2 マトリクス（g.matrix があれば） */
-    var cards;
-    if (g.matrix && g.matrix.cells) {
-      var m = g.matrix;
-      cards = '<div class="dg-mx" role="group" aria-label="誰の気持ちか × 動作かモノか">' +
-        '<div class="dg-mx-corner" aria-hidden="true"></div>' +
-        (m.colHeads || []).map(function (h) {
-          return '<div class="dg-mx-col" lang="ja">' + dgRich(h.ja || '') + '<span lang="ko">' + esc(h.ko || '') + '</span></div>';
-        }).join('');
-      (m.cells || []).forEach(function (row, ri) {
-        var rh = (m.rowHeads || [])[ri];
-        if (rh) cards += '<div class="dg-mx-row" lang="ja">' + dgRich(rh.ja || '') + '<span lang="ko">' + esc(rh.ko || '') + '</span></div>';
-        (row || []).forEach(function (idx) { if (g.rows && g.rows[idx]) cards += cardHtml(g.rows[idx], idx); });
-      });
-      cards += '</div>';
-    } else {
-      cards = '<div class="dg-grid">' + (g.rows || []).map(cardHtml).join('') + '</div>';
-    }
+    }).join('');
 
     var cmp = '';
     if (g.table) {
@@ -1578,19 +1555,42 @@
   /* ============ 初級 bl16：希望・願望（〜たい・〜たがる／ほしい・欲しがる） ============ */
   function desireGuideHtml(g) {
     if (!g) return '';
-    var cards = (g.rows || []).map(function (r, i) {
+    var cardHtml = function (r, i) {
       var ex = (r.examples || []).map(function (e) {
         return '<div class="pos-ex pot-ex"><div class="pos-ex-jp" lang="ja">' + dgRich(e.jp) + '</div><div class="pos-ex-ko" lang="ko">' + esc(e.ko) + '</div></div>';
       }).join('');
       return '<div class="pot-card dg-card dg-c' + (i + 1) + '">' +
         '<div class="pot-card-head"><span class="pot-no">' + esc(r.no) + '</span><span class="pot-name" lang="ja">' + dgRich(r.name) + '</span></div>' +
         '<div class="pot-name-ko" lang="ko">' + esc(r.nameKo) + '</div>' +
-        '<div class="dg-meta"><span class="dg-level" lang="ja">' + dgRich(r.level) + '</span>' + (r.levelKo ? '<span class="dg-level-ko" lang="ko">' + esc(r.levelKo) + '</span>' : '') + '</div>' +
+        '<div class="dg-meta">' +
+          (r.target ? '<span class="dg-mx-tag" lang="ja">' + dgRich(r.target) + '<span lang="ko"> ' + esc(r.targetKo || '') + '</span></span>' : '') +
+          (r.level ? '<span class="dg-level" lang="ja">' + dgRich(r.level) + '</span>' : '') +
+          (r.levelKo ? '<span class="dg-level-ko" lang="ko">' + esc(r.levelKo) + '</span>' : '') +
+        '</div>' +
         '<div class="pot-forms">' + (r.forms || []).map(function (f) { return '<span class="pot-form" lang="ja">' + dgRich(f) + '</span>'; }).join('') + '</div>' +
         '<div class="pot-field"><span class="pot-lbl">ニュアンス <span lang="ko">뉘앙스</span></span><p class="pot-p" lang="ja">' + dgRich(r.nuance) + '</p><p class="pot-pko" lang="ko">' + esc(r.nuanceKo) + '</p></div>' +
         ex +
       '</div>';
-    }).join('');
+    };
+
+    /* 「誰の気持ちか × 動作／モノか」の 2×2 マトリクス（g.matrix があれば） */
+    var cards;
+    if (g.matrix && g.matrix.cells) {
+      var m = g.matrix;
+      cards = '<div class="dg-mx" role="group" aria-label="誰の気持ちか × 動作かモノか">' +
+        '<div class="dg-mx-corner" aria-hidden="true"></div>' +
+        (m.colHeads || []).map(function (h) {
+          return '<div class="dg-mx-col" lang="ja">' + dgRich(h.ja || '') + '<span lang="ko">' + esc(h.ko || '') + '</span></div>';
+        }).join('');
+      (m.cells || []).forEach(function (row, ri) {
+        var rh = (m.rowHeads || [])[ri];
+        if (rh) cards += '<div class="dg-mx-row" lang="ja">' + dgRich(rh.ja || '') + '<span lang="ko">' + esc(rh.ko || '') + '</span></div>';
+        (row || []).forEach(function (idx) { if (g.rows && g.rows[idx]) cards += cardHtml(g.rows[idx], idx); });
+      });
+      cards += '</div>';
+    } else {
+      cards = '<div class="dg-grid">' + (g.rows || []).map(cardHtml).join('') + '</div>';
+    }
 
     var cmp = '';
     if (g.table) {
