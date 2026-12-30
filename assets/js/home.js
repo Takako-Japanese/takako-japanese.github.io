@@ -34,15 +34,22 @@
     var wantAdvNative = wants('a-native');
     var wantDramaDaily = wants('drama-daily');
     var wantDnAll = wants('dn-all');
+    var wantG30 = wants('g30-total');
+    var wantBooking = wants('travel-booking');
+    var wantW40 = wants('w40-total');
     var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers(), Site.Data.travel(), Site.Data.adjectives(),
       safe(Site.loadJSON('data/mid-native.json')), safe(Site.loadJSON('data/mid-discussions.json')), safe(Site.loadJSON('data/discussions.json')),
       safe(Site.loadJSON('data/daily-readings.json')), safe(Site.loadJSON('data/onomatopoeia.json')), safe(Site.loadJSON('data/kanji-reading.json')),
       wantAdvNative ? safe(Site.loadJSON('data/adv-native.json')) : Promise.resolve(null),
       wantDramaDaily ? safe(Site.loadJSON('data/drama-daily.json')) : Promise.resolve(null),
-      wantDnAll ? safe(Site.loadJSON('data/daily-news.json')) : Promise.resolve(null)]);
+      wantDnAll ? safe(Site.loadJSON('data/daily-news.json')) : Promise.resolve(null),
+      wantG30 ? safe(Site.loadJSON('data/graph30.json')) : Promise.resolve(null),
+      wantBooking ? safe(Site.loadJSON('data/travel-booking.json')) : Promise.resolve(null),
+      wantW40 ? safe(Site.loadJSON('data/weekly-readings.json')) : Promise.resolve(null)]);
     var DATA = res[0], GOJUON = res[1], JOSHI = res[2], NUM = res[3], TRAVEL = res[4], ADJ = res[5];
     var MIDNATIVE = res[6], MIDDISC = res[7], DISC = res[8], DAILYREAD = res[9], ONO = res[10], KANJI = res[11];
     var ADVNATIVE = res[12], DRAMADAILY = res[13], DAILYNEWS = res[14];
+    var GRAPH30 = res[15], BOOKING = res[16], WEEKLY40 = res[17];
     var vocabList = buildVocabList(DATA);
     var vocabByLevel = {}, vocabByGenre = {};
     vocabList.forEach(function (v) {
@@ -134,6 +141,14 @@
       counts['drama-daily'] = DRAMADAILY.categories.reduce(function (a, c) { return a + ((c.items || []).length); }, 0);
     }
     if (DAILYNEWS && DAILYNEWS.articles) counts['dn-all'] = DAILYNEWS.articles.length;
+    if (GRAPH30 && GRAPH30.rounds && GRAPH30.rounds.length) {
+      var gLast = GRAPH30.rounds[GRAPH30.rounds.length - 1];
+      counts['g30-total'] = (gLast.items || []).length;
+    }
+    if (BOOKING && BOOKING.categories) {
+      counts['travel-booking'] = BOOKING.categories.reduce(function (a, c) { return a + ((c.items || []).length); }, 0);
+    }
+    if (WEEKLY40 && WEEKLY40.items) counts['w40-total'] = WEEKLY40.items.length;
 
     document.querySelectorAll('[data-count]').forEach(function (node) {
       var k = node.getAttribute('data-count');

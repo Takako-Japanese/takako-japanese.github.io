@@ -229,9 +229,55 @@
     }
   }
 
+  /* ---- 画面右下のフローティング復帰ボタン（← 戻る／↑ 上へ） ----
+     ・トップ以外の全ページに「← 戻る」を常時表示
+     ・少しスクロールしたとき（240px超）に「↑ 上へ」をふわっと表示
+     ・「← 戻る」は上部の「← 前のページへ戻る」と同じ requestBack を使う
+       （ページ内詳細を開いていれば先に一覧へ閉じる／同サイトから来たなら history.back()／
+         直リンク時は安全な親ハブへ） ---- */
+  function renderFloatNav() {
+    if (document.getElementById('site-float-nav')) return;
+    var page = document.body.getAttribute('data-page') || 'home';
+    var nav = document.createElement('div');
+    nav.id = 'site-float-nav';
+    nav.className = 'site-float-nav';
+    nav.setAttribute('role', 'group');
+    nav.setAttribute('aria-label', 'ページ移動');
+    var html = '';
+    if (page !== 'home') {
+      html += '<button type="button" id="site-float-back" class="site-float-btn site-float-back" aria-label="前のページへ戻る">← 戻る</button>';
+    }
+    html += '<button type="button" id="site-float-top" class="site-float-btn site-float-top" aria-label="ページの上部へ戻る">↑ 上へ</button>';
+    nav.innerHTML = html;
+    document.body.appendChild(nav);
+    var backBtn = document.getElementById('site-float-back');
+    if (backBtn) backBtn.addEventListener('click', requestBack);
+    var topBtn = document.getElementById('site-float-top');
+    if (topBtn) {
+      var ticking = false;
+      var updateTop = function () {
+        ticking = false;
+        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+        topBtn.classList.toggle('show', y > 240);
+      };
+      window.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        if (window.requestAnimationFrame) window.requestAnimationFrame(updateTop);
+        else setTimeout(updateTop, 60);
+      }, { passive: true });
+      updateTop();
+      topBtn.addEventListener('click', function () {
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        catch (e) { window.scrollTo(0, 0); }
+      });
+    }
+  }
+
   function init() {
     applyFontSize(getFontSize());
     renderChrome();
+    renderFloatNav();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

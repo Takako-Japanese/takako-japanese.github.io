@@ -2550,22 +2550,7 @@
       b.addEventListener('click', function () { setBegSub(b.getAttribute('data-beg-step')); });
     });
 
-    // 「↑ 上へ」ボタン（控えめ・スクロールしたときだけ表示）
-    var topBtn = document.createElement('button');
-    topBtn.type = 'button';
-    topBtn.id = 'beg-to-top';
-    topBtn.className = 'beg-to-top';
-    topBtn.setAttribute('aria-label', 'ページの上部へ戻る');
-    topBtn.innerHTML = '<span class="top-jp">↑ 上へ</span><span class="top-ko" lang="ko">위로</span>';
-    var topHost = document.querySelector('.app') || document.body;
-    topHost.appendChild(topBtn);
-    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    var updateTopBtn = function () {
-      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-      topBtn.classList.toggle('show', y > 420);
-    };
-    window.addEventListener('scroll', updateTopBtn, { passive: true });
-    updateTopBtn();
+    // 「↑ 上へ」は全ページ共通のフローティングボタン（assets/js/core.js）に統一
 
     renderBeginner();
   }
