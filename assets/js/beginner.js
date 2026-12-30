@@ -1580,11 +1580,11 @@
       cards = '<div class="dg-mx" role="group" aria-label="誰の気持ちか × 動作かモノか">' +
         '<div class="dg-mx-corner" aria-hidden="true"></div>' +
         (m.colHeads || []).map(function (h) {
-          return '<div class="dg-mx-col" lang="ja">' + dgRich(h.ja || '') + '<span lang="ko">' + esc(h.ko || '') + '</span></div>';
+          return '<div class="dg-mx-col"><span class="dg-mx-ch" lang="ja">' + dgRich(h.ja || '') + '</span><span class="dg-mx-ko" lang="ko">' + esc(h.ko || '') + '</span></div>';
         }).join('');
       (m.cells || []).forEach(function (row, ri) {
         var rh = (m.rowHeads || [])[ri];
-        if (rh) cards += '<div class="dg-mx-row" lang="ja">' + dgRich(rh.ja || '') + '<span lang="ko">' + esc(rh.ko || '') + '</span></div>';
+        if (rh) cards += '<div class="dg-mx-row"><span class="dg-mx-rh" lang="ja">' + dgRich(rh.ja || '') + '</span><span class="dg-mx-ko" lang="ko">' + esc(rh.ko || '') + '</span></div>';
         (row || []).forEach(function (idx) { if (g.rows && g.rows[idx]) cards += cardHtml(g.rows[idx], idx); });
       });
       cards += '</div>';
