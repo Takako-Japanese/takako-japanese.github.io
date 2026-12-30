@@ -1,0 +1,202 @@
+/* ============================================================
+   日本語レッスン — 漢字の音読み・訓読み入門（/tools/kanji-reading.html）
+   site.css の変数（--key #0F8B7D 等）とトーンを継承
+   ・最上段に検索バー＋漢字チップ（押しやすい大きさ）
+   ・12字カードで 音/訓の読み・代表熟語・例文 をすぐ読める
+   ============================================================ */
+#kr-app { min-width: 0; }
+.kr-loading { padding: 18px; font-size: 14px; color: var(--quiet); }
+
+/* ---- 最上段：検索と絞り込み ---- */
+.kr-top {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px; margin-bottom: 14px; min-width: 0;
+}
+.kr-search { min-height: 48px; font-size: 16px; }
+.kr-filter-label {
+  margin: 4px 2px -3px;
+  font-size: 12px; font-weight: 800; line-height: 1.5; letter-spacing: .02em;
+  color: var(--quiet);
+}
+.kr-chips { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; gap: 6px; padding-bottom: 0; }
+.kr-chip {
+  min-height: 44px; padding: 8px 12px;
+  font-size: 13.5px; border: 1px solid var(--line);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.kr-chip.active { border-color: var(--key); }
+.kr-chip-char { font-size: 18px; font-weight: 800; line-height: 1.2; }
+.kr-chip-ko { font-size: 11.5px; font-weight: 700; opacity: .8; line-height: 1.2; }
+.kr-chip-n { font-size: 11px; font-weight: 800; opacity: .75; }
+.kr-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.kr-jump .chip-link { min-height: 40px; padding: 8px 13px; font-size: 12.5px; }
+
+/* ---- セクション共通 ---- */
+.kr-section { margin-top: 18px; min-width: 0; scroll-margin-top: 12px; }
+.kr-section.card { padding: 16px; }
+.kr-section-head { margin-bottom: 4px; }
+.kr-section-title { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.4; color: var(--text); }
+.kr-section-lead { margin: 5px 0 0; font-size: 13px; line-height: 1.65; color: var(--quiet); }
+.kr-section.card .kr-section-lead { margin-bottom: 10px; }
+.kr-stats { margin: 6px 2px 8px; }
+.kr-empty {
+  padding: 18px; text-align: center;
+  font-size: 14px; line-height: 1.7; color: var(--quiet);
+}
+
+/* ---- 漢字カード ---- */
+.kr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) {
+  .kr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.kr-card {
+  display: flex; flex-direction: column; gap: 9px;
+  min-width: 0; padding: 15px 16px;
+  background: var(--card); border: 1px solid var(--line);
+  border-top: 5px solid var(--key);
+  border-radius: 18px; box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.kr-card-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.kr-char-box {
+  flex: 0 0 auto; width: 76px; height: 76px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--key-soft); border-radius: 16px; line-height: 1.05;
+}
+.kr-char { font-size: 42px; font-weight: 800; color: var(--text); }
+.kr-char-ko { font-size: 13px; font-weight: 800; color: var(--key-ink); margin-top: 3px; }
+.kr-readings { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.kr-reading-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.kr-rtype {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 52px; padding: 3px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.4;
+}
+.kr-rtype.on { background: var(--sky-soft); color: var(--sky); }
+.kr-rtype.kun { background: var(--amber-soft); color: var(--amber); }
+.kr-rvals { font-size: 15px; font-weight: 800; line-height: 1.55; color: var(--text); min-width: 0; }
+
+.kr-block { min-width: 0; }
+.kr-block-label {
+  display: block; margin-bottom: 3px;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--faint);
+}
+.kr-ex-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.kr-ex-list-plain { display: flex; flex-direction: column; gap: 5px; }
+.kr-ex {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px;
+  min-width: 0; padding: 5px 9px;
+  background: var(--fill); border-radius: 10px;
+  font-size: 13.5px; line-height: 1.55;
+}
+.kr-ex-wide { padding: 7px 10px; }
+.kr-ex-type {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1; align-self: center;
+}
+.kr-ex-type.on { background: var(--sky-soft); color: var(--sky); }
+.kr-ex-type.kun { background: var(--amber-soft); color: var(--amber); }
+.kr-ex-word { font-size: 15.5px; font-weight: 800; color: var(--text); }
+.kr-ex-word ruby rt { font-size: .5em; font-weight: 700; color: var(--quiet); }
+.kr-ex-ko { font-size: 13px; font-weight: 700; color: var(--key-ink); word-break: keep-all; }
+.kr-ex-note { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
+.kr-ex-note > span:last-child { word-break: keep-all; }
+
+.kr-sentence-block { border-top: 1px dashed var(--line); padding-top: 8px; }
+.kr-sentence-ja { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.7; color: var(--text); }
+.kr-sentence-ko { margin: 2px 0 0; font-size: 13px; line-height: 1.65; color: var(--quiet); word-break: keep-all; }
+.kr-sentence-ja ruby rt { font-size: .5em; font-weight: 700; color: var(--quiet); }
+
+.kr-tip-box { background: var(--key-soft); border-radius: 12px; padding: 9px 11px; }
+.kr-tip-box .kr-block-label { color: var(--key-ink); }
+.kr-tip-ja { margin: 0; font-size: 13px; line-height: 1.65; color: var(--text); }
+.kr-tip-ko { margin: 2px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; }
+
+/* ---- ルール・法則・注意 ---- */
+.kr-rule-list, .kr-point-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 760px) {
+  .kr-rule-list { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .kr-point-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.kr-rule-card, .kr-point-card {
+  min-width: 0; padding: 12px 13px;
+  background: var(--fill); border: 1px solid var(--line); border-radius: 14px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.kr-caution-card { border-color: var(--amber); background: var(--amber-soft); }
+.kr-rule-head, .kr-point-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; }
+.kr-rule-ico, .kr-point-ico { font-size: 17px; line-height: 1.2; }
+.kr-rule-title, .kr-point-title { margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.45; color: var(--text); }
+.kr-rule-title-ko, .kr-point-title-ko { font-size: 12px; font-weight: 700; color: var(--quiet); word-break: keep-all; }
+.kr-rule-body-ja, .kr-point-body-ja { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.kr-rule-body-ko, .kr-point-body-ko { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--quiet); word-break: keep-all; }
+.kr-rule-card .kr-ex-list, .kr-point-card .kr-ex-list { margin-top: 3px; }
+.kr-rule-card .kr-ex, .kr-point-card .kr-ex { background: var(--card); }
+
+/* ---- ミニクイズ ---- */
+.kr-quiz-head { margin-bottom: 10px; }
+.kr-quiz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.kr-quiz-score { font-size: 13.5px; font-weight: 800; color: var(--key-ink); }
+.kr-quiz-reset { min-height: 40px; padding: 8px 13px; font-size: 12.5px; border: 1px solid var(--line); }
+.kr-quiz-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) {
+  .kr-quiz-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.kr-quiz-item {
+  min-width: 0; padding: 13px 14px;
+  background: var(--fill); border: 1px solid var(--line); border-radius: 14px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.kr-quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kr-quiz-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 10px; border-radius: 999px;
+  background: var(--key); color: var(--on-key);
+  font-size: 12px; font-weight: 800; line-height: 1.5;
+}
+.kr-quiz-done { font-size: 16px; line-height: 1; }
+.kr-quiz-context { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.75; color: var(--text); }
+.kr-quiz-context ruby rt { font-size: .5em; font-weight: 700; color: var(--quiet); }
+.kr-quiz-context-ko { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; }
+.kr-target {
+  font-weight: 800; color: var(--key-ink);
+  background: var(--key-soft); border-radius: 6px; padding: 0 3px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.kr-quiz-q { margin: 5px 0 0; font-size: 14px; font-weight: 800; line-height: 1.6; color: var(--text); }
+.kr-quiz-q-ko { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; }
+.kr-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 5px; }
+.kr-choice {
+  -webkit-appearance: none; appearance: none;
+  min-height: 46px; padding: 9px 8px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
+  color: var(--text); font: inherit; font-size: 15px; font-weight: 800;
+  cursor: pointer; text-align: center; overflow-wrap: anywhere;
+}
+.kr-choice:active:not(:disabled) { transform: scale(.97); }
+.kr-choice:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+.kr-choice:disabled { cursor: default; opacity: .62; }
+.kr-choice.is-correct { background: var(--green-soft); border-color: var(--green); color: var(--green); opacity: 1; }
+.kr-choice.is-wrong { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); opacity: 1; }
+.kr-feedback { margin-top: 5px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.kr-feedback.ok { border-color: var(--green); }
+.kr-feedback.ng { border-color: var(--coral); }
+.kr-feedback-verdict { font-size: 14px; font-weight: 800; line-height: 1.5; color: var(--text); }
+.kr-feedback.ok .kr-feedback-verdict { color: var(--green); }
+.kr-feedback.ng .kr-feedback-verdict { color: var(--coral); }
+.kr-feedback-answer { font-size: 13px; font-weight: 800; color: var(--text); margin-left: 4px; }
+.kr-feedback-label { margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--faint); }
+.kr-feedback-ja { margin: 1px 0 0; font-size: 13px; line-height: 1.65; color: var(--text); }
+.kr-feedback-ko { margin: 2px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; }
+
+@media (max-width: 380px) {
+  .kr-card { padding: 13px 13px; }
+  .kr-char-box { width: 68px; height: 68px; }
+  .kr-char { font-size: 38px; }
+  .kr-rvals { font-size: 14px; }
+  .kr-choice { min-height: 44px; font-size: 14px; }
+}

@@ -1,0 +1,154 @@
+/* ============================================================
+   日本語レッスン — オノマトペ40語（/tools/onomatopoeia.html）
+   site.css の変数（--key #0F8B7D 等）とトーンを継承
+   ・最上段に検索バー＋チップ（押しやすい大きさ）
+   ・カードで表記・韓国語・意味・例文をすぐ読める
+   ============================================================ */
+#ono-app { min-width: 0; }
+.ono-loading { padding: 18px; font-size: 14px; color: var(--quiet); }
+
+/* ---- 最上段：検索と絞り込み ---- */
+.ono-top {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px; margin-bottom: 12px;
+  min-width: 0;
+}
+.ono-search { min-height: 48px; font-size: 16px; }
+.ono-filter-label {
+  margin: 4px 2px -3px;
+  font-size: 12px; font-weight: 800; line-height: 1.5; letter-spacing: .02em;
+  color: var(--quiet);
+}
+.ono-chips { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; gap: 6px; padding-bottom: 0; }
+.ono-chip {
+  min-height: 44px; padding: 9px 14px;
+  font-size: 13.5px; border: 1px solid var(--line);
+}
+.ono-chip.active { border-color: var(--key); }
+.ono-chip-n { font-size: 11px; font-weight: 800; opacity: .75; margin-left: 2px; }
+.ono-stats { margin: 4px 2px 0; flex-wrap: wrap; gap: 2px 12px; }
+.ono-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.ono-jump .chip-link { min-height: 40px; padding: 8px 13px; font-size: 12.5px; }
+
+/* ---- カード一覧 ---- */
+.ono-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) {
+  .ono-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.ono-card {
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0; padding: 15px 16px;
+  background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line);
+  border-radius: 18px; box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.ono-card.tone-pos { border-left-color: var(--green); }
+.ono-card.tone-neg { border-left-color: var(--coral); }
+.ono-card.tone-neutral { border-left-color: var(--sky); }
+.ono-card.is-done { border-color: var(--green); }
+
+.ono-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ono-word-wrap { min-width: 0; }
+.ono-word {
+  display: block; font-size: 26px; font-weight: 800; line-height: 1.3;
+  letter-spacing: .02em; color: var(--text);
+}
+.ono-alt { display: block; margin-top: 1px; font-size: 12px; color: var(--quiet); }
+.ono-learn-btn {
+  flex: 0 0 auto; -webkit-appearance: none; appearance: none;
+  border: 1.5px solid var(--line); background: var(--fill); color: var(--quiet);
+  font: inherit; font-size: 13px; font-weight: 800;
+  min-height: 44px; min-width: 84px; padding: 8px 12px;
+  border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.ono-learn-btn:active { transform: scale(.97); }
+.ono-learn-btn:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+.ono-learn-btn.is-done { background: var(--green); border-color: var(--green); color: var(--on-key); }
+
+.ono-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ono-cat-tag { font-size: 11.5px; background: var(--key-soft); color: var(--key-ink); }
+.ono-tone-tag.tone-pos { background: var(--green-soft); color: var(--green); }
+.ono-tone-tag.tone-neg { background: var(--coral-soft); color: var(--coral); }
+.ono-tone-tag.tone-neutral { background: var(--sky-soft); color: var(--sky); }
+
+.ono-ko-box {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  padding: 8px 12px; border-radius: 12px; background: var(--key-soft);
+  min-width: 0;
+}
+.ono-ko-label { font-size: 11px; font-weight: 800; color: var(--key-ink); }
+.ono-ko {
+  font-size: 19px; font-weight: 800; line-height: 1.5; color: var(--key-ink);
+  word-break: keep-all;
+}
+
+.ono-mean, .ono-ex { min-width: 0; }
+.ono-block-label {
+  display: block; margin-bottom: 1px;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--faint);
+}
+.ono-mean-ja, .ono-ex-ja { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--text); }
+.ono-ex-ja { font-weight: 700; }
+.ono-mean-ko, .ono-ex-ko {
+  margin: 2px 0 0; font-size: 13px; line-height: 1.65; color: var(--quiet);
+  word-break: keep-all;
+}
+.ono-ex { border-top: 1px dashed var(--line); padding-top: 7px; }
+.ono-word ruby rt, .ono-ex-ja ruby rt, .ono-alt ruby rt {
+  font-size: .5em; font-weight: 700; color: var(--quiet);
+}
+
+.ono-empty {
+  grid-column: 1 / -1; padding: 18px; text-align: center;
+  font-size: 14px; line-height: 1.7; color: var(--quiet);
+}
+
+/* ---- 強弱ペア比較 ---- */
+.ono-pairs { margin-top: 20px; padding: 16px; min-width: 0; }
+.ono-pairs-title { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.4; }
+.ono-pairs-lead { margin: 4px 0 12px; font-size: 13px; line-height: 1.6; color: var(--quiet); }
+.ono-pair-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) {
+  .ono-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.ono-pair {
+  min-width: 0; padding: 12px 13px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--fill);
+}
+.ono-pair-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+  margin: 0 0 8px; font-size: 15px; font-weight: 800; line-height: 1.5;
+}
+.ono-pair-title-ko { font-size: 12px; font-weight: 700; color: var(--quiet); word-break: keep-all; }
+.ono-pair-steps {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.ono-pair-step {
+  position: relative; min-width: 0;
+  padding: 9px 11px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line);
+}
+.ono-pair-step + .ono-pair-step::before {
+  content: "↓"; position: absolute; top: -15px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px; font-weight: 800; line-height: 1; color: var(--key);
+  background: var(--fill); padding: 0 4px;
+}
+.ono-pair-step-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.ono-pair-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 999px;
+  background: var(--key); color: var(--on-key);
+  font-size: 11px; font-weight: 800; line-height: 1;
+}
+.ono-pair-word { font-size: 18px; font-weight: 800; color: var(--text); }
+.ono-pair-ko { font-size: 14px; font-weight: 700; color: var(--key-ink); word-break: keep-all; }
+.ono-pair-note-ja { margin: 3px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--text); }
+.ono-pair-note-ko { margin: 1px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
+
+@media (max-width: 380px) {
+  .ono-card { padding: 13px 13px; }
+  .ono-word { font-size: 24px; }
+  .ono-chip { padding: 8px 12px; font-size: 13px; }
+}
