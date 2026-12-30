@@ -2655,6 +2655,64 @@ a.chip-link:active { transform: scale(.97); }
 .pot-notes li { font-size: 12.5px; line-height: 1.65; color: var(--text); }
 .pot-note-ko { display: block; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
 
+/* ---- 文法 bu15：〜やすい・〜にくい・〜づらい・〜難いの使い分け ---- */
+.dg-guide { min-width: 0; }
+.dg-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+@media (min-width: 620px) { .dg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .dg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dg-card { min-width: 0; overflow-wrap: anywhere; }
+.pot-card.dg-c1 { border-top-color: var(--key); }
+.pot-card.dg-c2 { border-top-color: var(--sky); }
+.pot-card.dg-c3 { border-top-color: var(--coral); }
+.pot-card.dg-c4 { border-top-color: var(--amber); }
+.dg-card .pot-name { font-size: 15px; }
+.dg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.dg-level { font-size: 10.5px; font-weight: 800; color: var(--key-ink); background: var(--key-soft); border-radius: 999px; padding: 1px 8px; line-height: 1.7; }
+.dg-level-ko { font-size: 10.5px; font-weight: 700; color: var(--quiet); }
+.dg-card .pot-ex { margin-top: 2px; }
+.dg-card .pos-ex-jp { font-size: 13px; line-height: 1.7; }
+.dg-block { margin-top: 12px; min-width: 0; }
+.dg-sub { margin: 0 0 4px; font-size: 13.5px; font-weight: 800; color: var(--key-ink); line-height: 1.5; }
+.dg-sub span { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+.dg-cmp-head { display: none; }
+.dg-cmp-row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 9px; display: grid; grid-template-columns: 1fr; gap: 5px; margin-top: 6px; min-width: 0; }
+.dg-cmp-label { font-size: 12px; font-weight: 800; color: var(--key-ink); line-height: 1.5; }
+.dg-cmp-label-ko { font-weight: 700; color: var(--quiet); font-size: 10.5px; }
+.dg-cmp-cell { background: var(--fill); border-radius: 8px; padding: 4px 7px; min-width: 0; overflow-wrap: anywhere; }
+.dg-cmp-cell::before { content: attr(data-col); display: block; font-size: 10.5px; font-weight: 800; color: var(--key-ink); margin-bottom: 1px; }
+.dg-cmp-ja { font-size: 12px; font-weight: 700; line-height: 1.55; color: var(--text); }
+.dg-cmp-ko { font-size: 11px; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+@media (min-width: 760px) {
+  .dg-cmp-head { display: grid; grid-template-columns: 104px repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px 9px; background: var(--key-soft); border-radius: 10px; font-size: 11.5px; font-weight: 800; color: var(--key-ink); }
+  .dg-cmp-head > :first-child { visibility: hidden; }
+  .dg-cmp-row { grid-template-columns: 104px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+  .dg-cmp-label { padding: 4px 2px; }
+  .dg-cmp-cell::before { display: none; }
+}
+.dg-usage { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
+@media (min-width: 760px) { .dg-usage { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.dg-use { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; min-width: 0; border-top: 4px solid var(--sky); }
+.dg-use-verb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; margin-bottom: 4px; }
+.dg-use-verb-lbl { font-size: 10px; font-weight: 800; color: var(--quiet); }
+.dg-use-verb-jp { font-size: 14px; font-weight: 800; color: var(--text); }
+.dg-use-verb-ko { font-size: 11px; font-weight: 700; color: var(--sky); }
+.dg-use-item { background: var(--fill); border-radius: 10px; padding: 6px 8px; border-left: 3px solid var(--key); margin-top: 5px; min-width: 0; overflow-wrap: anywhere; }
+.dg-use-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
+.dg-use-form { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.5; }
+.dg-use-tag { font-size: 10px; font-weight: 800; color: var(--key-ink); background: var(--key-soft); border-radius: 999px; padding: 0 7px; line-height: 1.7; }
+.dg-use-jp { font-size: 12.5px; line-height: 1.65; color: var(--text); margin-top: 2px; }
+.dg-use-ko { font-size: 11.5px; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+.dg-use-note { font-size: 11.5px; line-height: 1.55; color: var(--key-ink); margin-top: 3px; }
+.dg-use-noteko { font-size: 11px; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+.dg-quiz-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+@media (min-width: 760px) { .dg-quiz-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dg-quiz-item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; min-width: 0; overflow-wrap: anywhere; }
+.dg-quiz-q { font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--text); }
+.dg-quiz-qko { font-size: 11px; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+.dg-quiz-a { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
+.dg-quiz-a-lbl { font-size: 10px; font-weight: 800; color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 999px; padding: 0 7px; line-height: 1.7; }
+.dg-quiz-ans { font-size: 13px; font-weight: 800; color: var(--key-ink); }
+
 /* ---- 文法 bu04：助詞「の」の3つの使い方 ---- */
 .nog-guide { margin: 16px 0 4px; border: 1.5px solid var(--key); border-radius: 18px; background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); padding: 14px 13px 15px; min-width: 0; }
 .nog-head { text-align: center; margin-bottom: 8px; }
