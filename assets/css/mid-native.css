@@ -80,7 +80,7 @@ details.mn-tip[open] > summary::before { content: "－"; }
   font-size: 13px; font-weight: 800; line-height: 1.5; color: var(--key-ink);
   background: var(--key-soft); border-radius: 10px; padding: 3px 10px; overflow-wrap: anywhere;
 }
-.mn-headline { display: block; font-size: 16px; font-weight: 800; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.mn-headline { display: block; font-size: 16px; font-weight: 800; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
 .mn-headline-ko { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .mn-card-mean {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -111,7 +111,7 @@ details.mn-about > summary:focus-visible { outline: 3px solid var(--key); outlin
 .mn-detail-head .mn-done-btn { margin-left: auto; font-size: 13px; padding: 9px 12px; }
 .mn-article { display: flex; flex-direction: column; gap: 4px; padding: 16px 17px; min-width: 0; }
 .mn-detail-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.mn-detail-headline { margin: 8px 0 0; font-size: 21px; font-weight: 800; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
+.mn-detail-headline { margin: 8px 0 0; font-size: 21px; font-weight: 800; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
 .mn-detail-headline-ko { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: var(--quiet); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
 
 /* 核心表現ボックス（直訳 vs 本当のニュアンス） */
@@ -186,7 +186,7 @@ details.mn-about > summary:focus-visible { outline: 3px solid var(--key); outlin
 /* ミニコラム */
 .mn-culture { margin-top: 14px; padding: 12px 14px; background: var(--hero-a); border: 1px solid var(--line); border-radius: var(--radius-sm); min-width: 0; }
 .mn-culture-lbl { font-size: 11.5px; font-weight: 800; color: var(--amber); line-height: 1.5; letter-spacing: .02em; }
-.mn-culture-title { margin: 3px 0 0; font-size: 15px; font-weight: 800; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
+.mn-culture-title { margin: 3px 0 0; font-size: 15px; font-weight: 800; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
 .mn-culture-title-ko { margin: 1px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .mn-culture-ja { margin: 7px 0 0; font-size: 13.5px; line-height: 1.85; color: var(--text); overflow-wrap: anywhere; }
 .mn-culture-ko { margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.65; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
