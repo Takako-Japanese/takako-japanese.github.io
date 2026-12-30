@@ -25,7 +25,7 @@
 | `tools/vocab.html` | 語彙帳：200語（初級24・中級64・上級32・ビジネス32・ニュース48、レベル別・ジャンル別・検索・テスト）＋ 🎨 い形容詞・な形容詞（`?sub=adj`、97語＝い形容詞57・な形容詞40・い終わり6） |
 | `tools/onomatopoeia.html` | 🔊 オノマトペ82語（5カテゴリ：4カテゴリ×10語＋📱 ウェブトゥーン・漫画42語・強弱ペア9組・検索・「覚えた」保存 `onomatopoeia:done:v1`） |
 | `tools/kanji-reading.html` | 🈴 漢字の音読み・訓読み入門（3分ルール・同字異読12字・ミニクイズ6問） |
-| `jlpt/index.html` | JLPT：N3〜N1 2027年 予想試験問題1・2・3（全450問・3回分：予想試験問題1・2・3とも各レベル50問）／全体問題（模擬セット・まとめて採点／1問ずつ即解説）・カテゴリー別（文字・語彙・文法・読解・間違えた問題だけ）／韓国語解説つき |
+| `jlpt/index.html` | JLPT：N3〜N1 2027年 予想試験問題1・2・3・4（全600問・4回分：予想試験問題1・2・3・4とも各レベル50問）／全体問題（模擬セット・まとめて採点／1問ずつ即解説）・カテゴリー別（文字・語彙・文法・読解・間違えた問題だけ）／韓国語解説つき |
 
 各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`levels/beginner.html?sub=compare`、`levels/intermediate.html?sub=discussion`、`levels/intermediate.html?sub=native`、`levels/advanced.html?sub=discussion`、`scenes/business.html?sub=graph`、`scenes/business.html?sub=email`、`scenes/business.html?sub=chat`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`、`tools/vocab.html?sub=adj`）。
 
@@ -69,7 +69,7 @@
 │   ├── onomatopoeia.json    … オノマトペ82語（5カテゴリ：4カテゴリ×10語＋ウェブトゥーン・漫画42語・強弱ペア9組）
 │   ├── kanji-reading.json   … 漢字の音読み・訓読み入門（ルール3・法則3・注意2・同字異読12字・クイズ6問）
 │   ├── graph30.json         … 上級グラフ説明30選（6分野×5テーマ）
-│   └── jlpt-practice.json   … JLPT 予想試験問題（exams[] の回次構造。exam-2027-01＝2027年 予想試験問題1、N3・N2・N1 各50問・計150問／exam-2027-02＝2027年 予想試験問題2、各50問・計150問／exam-2027-03＝2027年 予想試験問題3、各50問・計150問。累計450問・3回分。日本語＋韓国語解説）
+│   └── jlpt-practice.json   … JLPT 予想試験問題（exams[] の回次構造。exam-2027-01＝2027年 予想試験問題1、N3・N2・N1 各50問・計150問／exam-2027-02＝2027年 予想試験問題2、各50問・計150問／exam-2027-03＝2027年 予想試験問題3、各50問・計150問／exam-2027-04＝2027年 予想試験問題4、各50問・計150問。累計600問・4回分。日本語＋韓国語解説）
 ├── audio/        … 五十音表の音声（MP3・104ファイル、001_a.mp3〜104_pyo.mp3）
 └── assets/
     ├── css/site.css           … 共通スタイル（アイボリー×ミント・ティール）

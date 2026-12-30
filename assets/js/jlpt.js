@@ -30,7 +30,7 @@
       modeStudy: '1問ずつ演習（即解説）',
       examListTitle: '予想試験問題セット',
       examListSub: '本試験のように 文字・語彙 → 文法 → 読解 を通しで解きます',
-      moreExamsNote: '※新しい回（予想試験問題2・3…）が追加されると、ここに自動で並びます。',
+      moreExamsNote: '※新しい回（予想試験問題2・3・4…）が追加されると、ここに自動で並びます。',
       taking: '挑戦する',
       resume: '続きから',
       answered: '回答済み',
@@ -89,7 +89,7 @@
       viewLabel: '練習タイプ',
       modeLabel: '演習モード',
       tagSetPrefix: '',
-      forLevel: 'N3・N2・N1 各150問（全450問・3回分）'
+      forLevel: 'N3・N2・N1 各200問（全600問・4回分）'
     },
     ko: {
       viewFull: '📝 전체 문제',
@@ -158,7 +158,7 @@
       viewLabel: '연습 유형',
       modeLabel: '연습 모드',
       tagSetPrefix: '',
-      forLevel: 'N3·N2·N1 각 150문제(전체 450문제·3회분)'
+      forLevel: 'N3·N2·N1 각 200문제(전체 600문제·4회분)'
     }
   };
 
