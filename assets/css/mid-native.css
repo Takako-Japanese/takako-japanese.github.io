@@ -32,6 +32,14 @@ details.mn-tip[open] > summary::before { content: "－"; }
 .mn-filter-label { font-size: 12px; font-weight: 800; color: var(--quiet); margin: 2px 4px -3px; line-height: 1.5; }
 .mn-chips { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
 .mn-chips .chip { min-height: 40px; padding: 8px 13px; }
+@media (max-width: 640px) {
+  /* スマホではチップを1行の横スクロールにして、一覧に早く届くようにする */
+  .mn-chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 3px; -webkit-overflow-scrolling: touch; }
+  .mn-chips .chip { flex: 0 0 auto; }
+  .mn-controls { gap: 7px; }
+  .mn-card { padding: 13px 13px 14px; }
+  .mn-card-top { gap: 4px; }
+}
 .mn-toolbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .mn-random-btn { background: var(--key); color: var(--on-key); border: 0; font-weight: 800; min-height: 44px; }
 .mn-random-btn:hover { filter: brightness(1.05); }

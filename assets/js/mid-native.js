@@ -321,8 +321,8 @@
     var doneN = all.filter(function (x) { return isDone(x.id); }).length;
     var countEl = el('mn-count');
     if (countEl) countEl.textContent = tr(
-      shown.length + 'レッスンを表示中（全' + all.length + 'レッスン・' + categories().length + 'カテゴリ）',
-      shown.length + '레슨 표시 중(전체 ' + all.length + '레슨·' + categories().length + '카테고리)');
+      shown.length + 'レッスンを表示中（全' + all.length + '）',
+      shown.length + '레슨 표시 중(전체 ' + all.length + ')');
     var doneEl = el('mn-done-count');
     if (doneEl) doneEl.textContent = tr('覚えた ' + doneN + ' / ' + all.length, '외움 ' + doneN + ' / ' + all.length);
 
