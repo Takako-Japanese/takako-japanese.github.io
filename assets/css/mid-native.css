@@ -1,0 +1,211 @@
+/* ============================================================
+   中級：💬 ネイティブの日常表現（data/mid-native.json）— .mn-*
+   ・カテゴリチップ（すべて＋4カテゴリ）・キーワード検索・🎲 ランダム
+   ・カード一覧 → 詳細（会話バブル・3ポイント解説・教科書vsネイティブ対比・
+     ミニコラム・語彙・ミニ練習）・「覚えた／授業済」トグル
+   ============================================================ */
+#mid-native-view { min-width: 0; }
+
+/* ---- 冒頭カード ---- */
+.mn-intro { padding: 14px 16px; margin-bottom: 12px; }
+.mn-intro-line { display: flex; align-items: flex-start; gap: 10px; }
+.mn-intro-ico { flex: 0 0 auto; font-size: 22px; line-height: 1.25; }
+.mn-intro-text { min-width: 0; }
+.mn-intro-title { margin: 0; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.mn-intro-lead { margin: 4px 0 0; font-size: 13.5px; line-height: 1.85; color: var(--text); overflow-wrap: anywhere; }
+.mn-intro-lead-ko { margin: 3px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+details.mn-tip { margin-top: 8px; padding-top: 2px; border-top: 1px dashed var(--line); }
+details.mn-tip > summary {
+  list-style: none; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 4px 4px 0; font-size: 12.5px; font-weight: 800; color: var(--key-ink);
+}
+details.mn-tip > summary::-webkit-details-marker { display: none; }
+details.mn-tip > summary::before { content: "＋"; font-weight: 800; }
+details.mn-tip[open] > summary::before { content: "－"; }
+.mn-tip-body { margin: 2px 0 4px; }
+.mn-tip-body ol { margin: 0; padding-left: 1.35em; font-size: 12.5px; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
+.mn-tip-body li + li { margin-top: 4px; }
+.mn-tip-ko { margin: 6px 0 0; font-size: 12px; line-height: 1.65; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ---- 検索・チップ・ランダム ---- */
+.mn-controls { gap: 8px; }
+.mn-filter-label { font-size: 12px; font-weight: 800; color: var(--quiet); margin: 2px 4px -3px; line-height: 1.5; }
+.mn-chips { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
+.mn-chips .chip { min-height: 40px; padding: 8px 13px; }
+.mn-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mn-random-btn { background: var(--key); color: var(--on-key); border: 0; font-weight: 800; }
+.mn-random-btn:hover { filter: brightness(1.05); }
+.mn-pick-note { margin: 0 4px; min-height: 0; font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--key-ink); overflow-wrap: anywhere; }
+.mn-pick-note:empty { display: none; }
+
+/* ---- 一覧カード ---- */
+.mn-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 760px) { .mn-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.mn-card {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0;
+  padding: 14px 15px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: var(--shadow); overflow-wrap: anywhere; -webkit-appearance: none; appearance: none;
+}
+.mn-card:active { transform: scale(.985); }
+.mn-card:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+@media (hover: hover) { .mn-card:hover { border-color: var(--key); } }
+.mn-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.mn-no {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; letter-spacing: .02em; line-height: 1.5;
+  background: var(--key-soft); color: var(--key-ink); border-radius: 999px; padding: 2px 8px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.mn-no-lg { font-size: 12.5px; padding: 3px 10px; }
+.mn-cat { font-size: 11.5px; padding: 3px 10px; line-height: 1.5; }
+.mn-cat-daily { background: var(--teal-soft); color: var(--teal); }
+.mn-cat-work { background: var(--sky-soft); color: var(--sky); }
+.mn-cat-trend { background: var(--amber-soft); color: var(--amber); }
+.mn-cat-culture { background: var(--coral-soft); color: var(--coral); }
+.mn-tag {
+  font-size: 11px; font-weight: 800; line-height: 1.5; padding: 2px 8px; border-radius: 999px;
+  background: var(--fill); color: var(--quiet); white-space: nowrap;
+}
+.mn-focus {
+  align-self: flex-start; max-width: 100%;
+  font-size: 13px; font-weight: 800; line-height: 1.5; color: var(--key-ink);
+  background: var(--key-soft); border-radius: 10px; padding: 3px 10px; overflow-wrap: anywhere;
+}
+.mn-headline { display: block; font-size: 16px; font-weight: 800; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.mn-headline-ko { display: block; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mn-card-foot { display: block; margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--key-ink); }
+.mn-empty { padding: 16px; font-size: 13.5px; color: var(--quiet); line-height: 1.7; }
+
+/* ---- 詳細 ---- */
+.mn-detail-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.mn-detail-head .btn { flex: 0 1 auto; }
+.mn-detail-head .mn-done-btn { margin-left: auto; font-size: 13px; padding: 9px 12px; }
+.mn-article { display: flex; flex-direction: column; gap: 4px; padding: 16px 17px; min-width: 0; }
+.mn-detail-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.mn-detail-headline { margin: 8px 0 0; font-size: 21px; font-weight: 800; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
+.mn-detail-headline-ko { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: var(--quiet); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 核心表現ボックス（直訳 vs 本当のニュアンス） */
+.mn-focusbox {
+  margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--key-soft); border-left: 5px solid var(--key); min-width: 0;
+}
+.mn-focusbox-label { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--key-ink); line-height: 1.5; }
+.mn-focusbox-expr { margin-top: 2px; font-size: 24px; font-weight: 800; line-height: 1.4; color: var(--key-ink); overflow-wrap: anywhere; }
+.mn-focusbox-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(15, 139, 125, .35); }
+.mn-focusbox-row:first-of-type { margin-top: 6px; }
+.mn-lbl {
+  display: inline-block; font-size: 10.5px; font-weight: 800; line-height: 1.6; border-radius: 999px;
+  padding: 1px 8px; background: var(--card); color: var(--quiet); margin-bottom: 3px;
+}
+.mn-literal .mn-lbl { color: var(--amber); }
+.mn-real .mn-lbl { color: var(--key-ink); }
+.mn-focusbox-row p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+.mn-literal p { color: var(--quiet); }
+
+/* セクション見出し */
+.mn-sec-h {
+  margin: 18px 0 7px; font-size: 15px; font-weight: 800; line-height: 1.5; color: var(--text);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.mn-sec-h .mn-sec-ico { font-size: 16px; line-height: 1.2; }
+.mn-sec-sub { font-size: 11.5px; font-weight: 700; color: var(--quiet); background: var(--fill); border-radius: 999px; padding: 2px 9px; line-height: 1.5; }
+
+/* 会話バブル */
+.mn-dialogue { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mn-msg { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
+.mn-msg-b { align-items: flex-end; }
+.mn-who-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 0 4px; max-width: 100%; }
+.mn-who { font-size: 12px; font-weight: 800; color: var(--key-ink); line-height: 1.4; }
+.mn-who-ko { font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.4; word-break: keep-all; }
+.mn-bubble {
+  position: relative; width: 100%; max-width: 100%; min-width: 0;
+  padding: 10px 13px; border-radius: 16px;
+  background: var(--fill); border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.mn-msg-a .mn-bubble { border-top-left-radius: 5px; }
+.mn-msg-b .mn-bubble { border-top-right-radius: 5px; background: var(--key-soft); border-color: transparent; }
+.mn-bubble-jp { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
+.mn-bubble-ko { margin: 5px 0 0; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 3ポイント解説 */
+.mn-explain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.mn-explain-item { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 12px; background: var(--card); }
+.mn-explain-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; margin-bottom: 4px; }
+.mn-explain-ico { font-size: 15px; line-height: 1.2; flex: 0 0 auto; }
+.mn-explain-t { font-size: 14.5px; font-weight: 800; line-height: 1.5; color: var(--key-ink); overflow-wrap: anywhere; }
+.mn-explain-tko { font-size: 11.5px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mn-explain-ja { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
+.mn-explain-ko { margin: 5px 0 0; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.65; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 教科書表現 vs ネイティブ表現 */
+.mn-compare {
+  display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; min-width: 0;
+}
+@media (min-width: 720px) { .mn-compare { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; } }
+.mn-compare-col { min-width: 0; border-radius: var(--radius-sm); padding: 11px 12px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.mn-compare-textbook { background: var(--fill); }
+.mn-compare-native { background: var(--key-soft); border-color: transparent; }
+.mn-compare-lbl { font-size: 11.5px; font-weight: 800; line-height: 1.5; margin-bottom: 4px; color: var(--quiet); }
+.mn-compare-native .mn-compare-lbl { color: var(--key-ink); }
+.mn-compare-ja { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
+.mn-compare-ko { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+.mn-compare-arrow { display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--key); line-height: 1; }
+@media (max-width: 719px) { .mn-compare-arrow { transform: rotate(90deg); padding: 1px 0; } }
+
+/* ミニコラム */
+.mn-culture { margin-top: 14px; padding: 12px 14px; background: var(--hero-a); border: 1px solid var(--line); border-radius: var(--radius-sm); min-width: 0; }
+.mn-culture-lbl { font-size: 11.5px; font-weight: 800; color: var(--amber); line-height: 1.5; letter-spacing: .02em; }
+.mn-culture-title { margin: 3px 0 0; font-size: 15px; font-weight: 800; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
+.mn-culture-title-ko { margin: 1px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mn-culture-ja { margin: 7px 0 0; font-size: 13.5px; line-height: 1.85; color: var(--text); overflow-wrap: anywhere; }
+.mn-culture-ko { margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.65; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 語彙 */
+.mn-vocab { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 760px) { .mn-vocab { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mn-vocab-item { min-width: 0; background: var(--fill); border-radius: var(--radius-sm); padding: 10px 12px; }
+.mn-vocab-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.mn-vocab-word { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
+.mn-vocab-read { font-size: 12px; font-weight: 700; color: var(--key-ink); line-height: 1.5; }
+.mn-vocab-ko { font-size: 12.5px; font-weight: 700; color: var(--key-ink); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mn-vocab-note { margin-top: 4px; font-size: 12.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.mn-vocab-noteko { margin-top: 2px; font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ミニ練習 */
+.mn-practice { list-style: none; counter-reset: mnp; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mn-practice li { position: relative; min-width: 0; background: var(--fill); border-radius: 11px; padding: 10px 12px 10px 40px; }
+.mn-practice li::before {
+  counter-increment: mnp; content: "Q" counter(mnp);
+  position: absolute; left: 10px; top: 11px;
+  font-size: 10.5px; font-weight: 800; color: var(--key-ink); background: var(--key-soft);
+  border-radius: 999px; padding: 1px 7px; line-height: 1.6;
+}
+.mn-practice-ja { font-size: 14.5px; font-weight: 700; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
+.mn-practice-ko { margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
+
+.mn-note { margin: 12px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--faint); overflow-wrap: anywhere; }
+.mn-actions { margin-top: 10px; }
+
+@media (max-width: 480px) {
+  .mn-intro { padding: 12px 13px; }
+  .mn-intro-title { font-size: 16px; }
+  .mn-card { padding: 12px 13px; }
+  .mn-article { padding: 13px 13px 15px; }
+  .mn-detail-headline { font-size: 19px; }
+  .mn-detail-head .mn-done-btn { margin-left: 0; }
+  .mn-focusbox-expr { font-size: 21px; }
+  .mn-bubble-jp { font-size: 14.5px; }
+  .mn-vocab-word { font-size: 15px; }
+  .mn-explain-t { font-size: 14px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .mn-focusbox-row { border-top-color: rgba(79, 209, 192, .35); }
+  .mn-lbl { background: var(--card); }
+  .mn-culture { background: var(--card); }
+  .mn-msg-b .mn-bubble { background: var(--key-soft); }
+  .mn-random-btn { color: var(--on-key); }
+}

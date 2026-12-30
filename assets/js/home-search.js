@@ -425,6 +425,22 @@
       ROOT + 'tools/vocab.html?sub=adj');
   }
 
+  /* ---- 中級 ネイティブの日常表現（data/mid-native.json） ---- */
+  function buildMidNativeEntries(MN) {
+    if (!MN) return;
+    var base = ROOT + 'levels/intermediate.html?sub=native&q=';
+    var list = MN.lessons || [];
+    add('中級 ページ', '中級 ネイティブの日常表現（' + list.length + 'レッスン）',
+      '日常会話・職場・トレンド・文化コラム／会話・ニュアンス解説・ミニコラム・語彙・ミニ練習',
+      '中級 ネイティブ 日常表現 口語 ニュアンス 表現 ' + list.map(function (l) { return plain(l.focusExpr) + ' ' + plain(l.headline); }).join(' '),
+      ROOT + 'levels/intermediate.html?sub=native');
+    list.forEach(function (l) {
+      add('中級 ネイティブ表現', 'No.' + l.no + ' ' + plain(l.focusExpr) + ' — ' + plain(l.headline),
+        [l.category, l.tag, l.headlineKo].filter(Boolean).join('・'),
+        textOf(l), base + encodeURIComponent(plain(l.focusExpr)));
+    });
+  }
+
   /* ---- 各ページ・コーナーへの入口 ---- */
   function buildSectionEntries(vocabCount) {
     var B = ROOT + 'levels/beginner.html?sub=';
@@ -477,7 +493,8 @@
       Site.Data.position(),
       Site.Data.compound(),
       Site.loadJSON('data/business-2026.json'),
-      Site.Data.adjectives()
+      Site.Data.adjectives(),
+      Site.loadJSON('data/mid-native.json')
     ]).then(function (res) {
       entries.length = 0;
       var DATA = res[0];
@@ -493,6 +510,7 @@
       buildCompoundEntries(res[6]);
       buildBiz26Entries(res[7]);
       buildAdjectiveEntries(res[8]);
+      buildMidNativeEntries(res[9]);
       buildBeginnerEntries(DATA);
       buildLevelEntries(DATA);
       buildReadingEntries(DATA);
