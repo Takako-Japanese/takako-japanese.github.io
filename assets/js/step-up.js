@@ -1,7 +1,7 @@
 /* ============================================================
    日本語レッスン — 🌉 初級→中級 ステップアップガイド（/levels/step-up.html）
    ・data/step-up.json を読み込んで描画
-   ・4タブ：🧭 5つのコツ／⚠️ 間違えやすい表現12／漢 漢字・同形異義語12／✏️ ミニ練習12問
+   ・6タブ：🧭 5つのコツ／⚠️ 間違えやすい表現12／漢 漢字・同形異義語12／✏️ ミニ練習12問／📖 やさしいコラム4／💬 会話練習トピック10
    ・UI言語は site:langchange / site:lang を監視して日韓を完全切替（i18n.js の辞書に依存しない）
    ・#su-app 全体に data-no-i18n を付けて i18n.js の自動置換を止めている
    ============================================================ */
@@ -14,21 +14,40 @@
   var rubyHtml = Site.rubyHtml || esc;
 
   var DATA = null;
-  var state = { tab: 'tips' };
+  var state = { tab: 'tips', speakCat: 'all', colOpen: {}, spkOpen: {} };
   var quiz = { picked: {} }; /* qid -> 選んだ選択肢のインデックス */
   var app = null;
-  var TABS = ['tips', 'mistakes', 'kanji', 'quiz'];
+  var TABS = ['tips', 'mistakes', 'kanji', 'quiz', 'columns', 'speaking'];
 
   var T = {
     ja: {
       docTitle: '🌉 初級→中級 ステップアップガイド',
       h1Text: '初級→中級 ステップアップガイド',
-      introLead: '初級を終えたら、次に何に気をつける？ コツ5・間違えやすい表現12・漢字12・練習問題12問を1ページで確認。',
+      introLead: '初級を終えたら、次に何に気をつける？ コツ5・間違えやすい表現12・漢字12・練習問題12問・やさしいコラム4本・会話練習トピック10を1ページで確認。',
       tabListLabel: 'ステップアップガイドの切り替え',
       tabTips: '🧭 5つのコツ',
       tabMistakes: '⚠️ 間違えやすい表現 12',
       tabKanji: '漢 漢字・同形異義語 12',
       tabQuiz: '✏️ ミニ練習 12問',
+      tabColumns: '📖 やさしいコラム',
+      tabSpeaking: '💬 会話練習トピック',
+      columnsLead: '初級を終えたばかりでも無理なく読める、350〜450字のやさしいミニコラム4本。〜から／ので・〜てしまう・〜ように・〜やすい／にくい など、中級で使う表現が自然に入っています。',
+      speakingLead: '「結論 → 理由 → ひとこと」の順で、2〜3文続けて話す練習に使える10テーマ。使えるつなぎ言葉と回答例を見ながら、自分のことばで話してみましょう。',
+      colFocus: '🔑 注目の表現',
+      colChars: '約{n}字',
+      colVocab: '📚 重要語彙 5語',
+      colCheck: '✅ 内容チェック',
+      colTalk: '💬 話してみよう',
+      showAnswer: '答えを見る',
+      hideAnswer: '答えをとじる',
+      showModel: '💡 回答例を見る',
+      hideModel: '💡 回答例をとじる',
+      modelLabel: '回答例',
+      startersLabel: '🔗 使えるつなぎ言葉',
+      followLabel: '➕ 追加の質問',
+      speakFilterLabel: 'カテゴリで絞り込み',
+      speakAll: 'すべて',
+      speakCount: '{n}テーマ',
       tipsLead: '初級から中級へ進むときに、まず意識したい5つのポイント。それぞれに「練習アクション」と「よくあるつまずき」があります。',
       mistakesLead: '韓国語話者が初級→中級でつまずきやすい12組。NG→OKの形と理由で確認しましょう。',
       kanjiLead: '同じ漢字（同形）なのに日韓で意味が違う12語。誤解すると困るものを優先しました。',
@@ -62,12 +81,31 @@
     ko: {
       docTitle: '🌉 초급→중급 스텝업 가이드',
       h1Text: '초급→중급 스텝업 가이드',
-      introLead: '초급을 마쳤다면 다음에는 무엇을 조심할까요? 요령 5가지·헷갈리기 쉬운 표현 12·한자 12·연습 문제 12문을 한 페이지에서 확인.',
+      introLead: '초급을 마쳤다면 다음에는 무엇을 조심할까요? 요령 5가지·헷갈리기 쉬운 표현 12·한자 12·연습 문제 12문·쉬운 칼럼 4편·회화 연습 토픽 10을 한 페이지에서 확인.',
       tabListLabel: '스텝업 가이드 전환',
       tabTips: '🧭 요령 5가지',
       tabMistakes: '⚠️ 헷갈리기 쉬운 표현 12',
       tabKanji: '漢 헷갈리기 쉬운 한자 12',
       tabQuiz: '✏️ 미니 연습 12문',
+      tabColumns: '📖 쉬운 칼럼',
+      tabSpeaking: '💬 회화 연습 토픽',
+      columnsLead: '초급을 막 끝낸 분도 부담 없이 읽을 수 있는 350~450자 분량의 쉬운 미니 칼럼 4편. 「~から／ので」「~てしまう」「~ように」「~やすい／にくい」 등 중급 표현이 자연스럽게 들어 있습니다.',
+      speakingLead: '「결론 → 이유 → 한마디」 순서로 2~3문장 이어서 말하는 연습에 바로 쓸 수 있는 10테마. 이어 말하기 표현과 모범 답안을 보면서 내 이야기로 말해 봅시다.',
+      colFocus: '🔑 주목 표현',
+      colChars: '약 {n}자',
+      colVocab: '📚 중요 어휘 5개',
+      colCheck: '✅ 내용 확인',
+      colTalk: '💬 말해 봅시다',
+      showAnswer: '답 보기',
+      hideAnswer: '답 닫기',
+      showModel: '💡 모범 답안 보기',
+      hideModel: '💡 모범 답안 닫기',
+      modelLabel: '모범 답안',
+      startersLabel: '🔗 쓸 수 있는 이어 말하기 표현',
+      followLabel: '➕ 추가 질문',
+      speakFilterLabel: '카테고리로 좁히기',
+      speakAll: '전체',
+      speakCount: '{n}테마',
       tipsLead: '초급에서 중급으로 넘어갈 때 먼저 의식하고 싶은 5가지 포인트입니다. 각각 「연습 액션」과 「자주 하는 실수」가 있습니다.',
       mistakesLead: '한국어 화자가 초급→중급에서 자주 넘어지는 12쌍입니다. NG→OK 형태와 이유로 확인합시다.',
       kanjiLead: '같은 한자(동형)인데 한일 간 뜻이 다른 12단어입니다. 오해하면 곤란한 것을 우선했습니다.',
@@ -173,6 +211,20 @@
           '<button type="button" class="su-reset" id="su-reset">' + esc(t('resetQuiz')) + '</button>' +
         '</div>' +
         '<div id="su-quiz-list"></div>' +
+      '</section>' +
+
+      '<section class="panel' + (state.tab === 'columns' ? ' active' : '') + '" id="su-panel-columns" role="tabpanel" aria-labelledby="su-tab-columns" aria-hidden="' + (state.tab === 'columns' ? 'false' : 'true') + '">' +
+        '<p class="su-panel-lead">' + esc(t('columnsLead')) + '</p>' +
+        '<div id="su-columns-list" class="su-list"></div>' +
+      '</section>' +
+
+      '<section class="panel' + (state.tab === 'speaking' ? ' active' : '') + '" id="su-panel-speaking" role="tabpanel" aria-labelledby="su-tab-speaking" aria-hidden="' + (state.tab === 'speaking' ? 'false' : 'true') + '">' +
+        '<p class="su-panel-lead">' + esc(t('speakingLead')) + '</p>' +
+        '<div class="su-spk-filter">' +
+          '<div class="su-cat-chips" id="su-speak-chips" role="group" aria-label="' + esc(t('speakFilterLabel')) + '"></div>' +
+          '<span class="su-cat-count" id="su-speak-count" aria-live="polite"></span>' +
+        '</div>' +
+        '<div id="su-speak-list" class="su-list"></div>' +
       '</section>';
   }
 
@@ -318,6 +370,138 @@
     return html;
   }
 
+  /* ---- 5. やさしいコラム 4本 ---- */
+  function columnHtml(c, i) {
+    var L = lang();
+    var focus = (c.focusGrammar || []).map(function (g) {
+      var ja = typeOf(g) === 'string' ? g : g.ja;
+      var ko = typeOf(g) === 'string' ? '' : (g.ko || '');
+      return '<li class="su-focus-item"><span class="su-focus-ja" lang="ja">' + esc(ja) + '</span>' +
+        (L === 'ko' && ko ? '<span class="su-focus-ko" lang="ko">' + esc(ko) + '</span>' : '') + '</li>';
+    }).join('');
+    var paras = (c.paragraphs || []).map(function (p) {
+      return '<p lang="ja">' + rubyHtml(p) + '</p>';
+    }).join('');
+    var vocab = (c.vocab || []).map(function (v) {
+      return '<li class="su-vitem">' +
+        '<span class="su-vhead"><span class="su-vword" lang="ja">' + esc(v.word) + '</span>' +
+        '<span class="su-vread">' + esc(v.reading) + '</span></span>' +
+        '<span class="su-vmean">' + esc(L === 'ko' ? v.ko : v.meaningJa) + '</span></li>';
+    }).join('');
+    var q = c.checkQ || {};
+    var open = !!state.colOpen[c.id];
+    var ans = '<div class="su-answer" id="su-col-a-' + esc(c.id) + '"' + (open ? '' : ' hidden') + '>' +
+      '<p class="su-answer-ja" lang="ja">' + rubyHtml(q.aJa || '') + '</p>' +
+      (L === 'ko' && q.aKo ? '<p class="su-answer-ko" lang="ko">' + esc(q.aKo) + '</p>' : '') +
+    '</div>';
+    var tq = c.talkQ || {};
+
+    return '' +
+      '<article class="card su-col" id="' + esc(c.id) + '">' +
+        '<div class="su-col-head">' +
+          '<span class="su-num" aria-hidden="true">' + pad2(i + 1) + '</span>' +
+          '<div class="su-col-titles">' +
+            '<h2 class="su-col-title">' + rubyHtml(pick(c, 'title')) + '</h2>' +
+            '<div class="su-col-meta">' +
+              '<span class="su-badge su-badge-lv">' + esc(c.levelTag || '') + '</span>' +
+              '<span class="su-badge su-badge-ch">' + esc(fmt(t('colChars'), { n: c.chars || 0 })) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        (focus ? '<div class="su-col-focus"><span class="su-lbl su-lbl-key">' + esc(t('colFocus')) + '</span><ul class="su-focus-list">' + focus + '</ul></div>' : '') +
+        '<div class="su-col-body">' + paras + '</div>' +
+        (vocab ? '<div class="su-col-vocab"><h3 class="su-col-h">' + esc(t('colVocab')) + '</h3><ul class="su-vlist">' + vocab + '</ul></div>' : '') +
+        '<div class="su-col-check">' +
+          '<span class="su-lbl su-lbl-key">' + esc(t('colCheck')) + '</span>' +
+          '<p class="su-col-q" lang="ja">' + rubyHtml(q.qJa || '') + '</p>' +
+          (L === 'ko' && q.qKo ? '<p class="su-col-q-ko" lang="ko">' + esc(q.qKo) + '</p>' : '') +
+          '<button type="button" class="su-reveal" data-col-ans="' + esc(c.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="su-col-a-' + esc(c.id) + '">' + esc(t(open ? 'hideAnswer' : 'showAnswer')) + '</button>' +
+          ans +
+        '</div>' +
+        '<div class="su-col-talk">' +
+          '<span class="su-lbl su-lbl-key">' + esc(t('colTalk')) + '</span>' +
+          '<p class="su-col-talk-ja" lang="ja">' + rubyHtml(tq.ja || '') + '</p>' +
+          (L === 'ko' && tq.ko ? '<p class="su-col-talk-ko" lang="ko">' + esc(tq.ko) + '</p>' : '') +
+        '</div>' +
+      '</article>';
+  }
+  function typeOf(x) { return typeof x; }
+  function renderColumns() {
+    var list = el('su-columns-list');
+    if (list && DATA) list.innerHTML = DATA.columns.map(columnHtml).join('');
+  }
+
+  /* ---- 6. 会話練習トピック 10 ---- */
+  function speakCatLabel(cat) {
+    var cs = DATA.speakingCats || [];
+    for (var i = 0; i < cs.length; i++) {
+      if (cs[i].id === cat) return lang() === 'ko' ? cs[i].labelKo : cs[i].labelJa;
+    }
+    return '';
+  }
+  function speakFiltered() {
+    return DATA.speaking.filter(function (s) {
+      return state.speakCat === 'all' || s.cat === state.speakCat;
+    });
+  }
+  function speakingChipsHtml() {
+    var cats = [{ id: 'all', label: t('speakAll') }].concat((DATA.speakingCats || []).map(function (c) {
+      return { id: c.id, label: lang() === 'ko' ? c.labelKo : c.labelJa };
+    }));
+    return cats.map(function (c) {
+      var on = state.speakCat === c.id;
+      return '<button type="button" class="su-cat' + (on ? ' active' : '') + '" data-speak-cat="' + esc(c.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.label) + '</button>';
+    }).join('');
+  }
+  function speakingHtml(s) {
+    var L = lang();
+    var num = 0;
+    for (var i = 0; i < DATA.speaking.length; i++) if (DATA.speaking[i].id === s.id) { num = i + 1; break; }
+    var open = !!state.spkOpen[s.id];
+    var starters = (s.starters || []).map(function (st) {
+      var ja = typeof st === 'string' ? st : st.ja;
+      var ko = typeof st === 'string' ? '' : (st.ko || '');
+      return '<li class="su-starter"><span class="su-starter-ja" lang="ja">' + rubyHtml(ja) + '</span>' +
+        (L === 'ko' && ko ? '<span class="su-starter-ko" lang="ko">' + esc(ko) + '</span>' : '') + '</li>';
+    }).join('');
+    var catLabel = speakCatLabel(s.cat);
+    return '' +
+      '<article class="card su-spk" id="' + esc(s.id) + '">' +
+        '<div class="su-spk-head">' +
+          '<span class="su-num" aria-hidden="true">' + pad2(num) + '</span>' +
+          '<div class="su-spk-titles">' +
+            (catLabel ? '<span class="su-spk-cat">' + esc(catLabel) + '</span>' : '') +
+            '<h2 class="su-spk-title">' + rubyHtml(pick(s, 'title')) + '</h2>' +
+          '</div>' +
+        '</div>' +
+        '<p class="su-spk-q" lang="ja">' + rubyHtml(s.questionJa) + '</p>' +
+        (L === 'ko' && s.questionKo ? '<p class="su-spk-q-ko" lang="ko">' + esc(s.questionKo) + '</p>' : '') +
+        (starters ? '<div class="su-starters"><span class="su-lbl su-lbl-key">' + esc(t('startersLabel')) + '</span><ul class="su-starter-list">' + starters + '</ul></div>' : '') +
+        '<button type="button" class="su-reveal" data-spk-model="' + esc(s.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="su-spk-m-' + esc(s.id) + '">' + esc(t(open ? 'hideModel' : 'showModel')) + '</button>' +
+        '<div class="su-model" id="su-spk-m-' + esc(s.id) + '"' + (open ? '' : ' hidden') + '>' +
+          '<span class="su-lbl su-lbl-key">' + esc(t('modelLabel')) + '</span>' +
+          '<p class="su-model-ja" lang="ja">' + rubyHtml(s.modelJa) + '</p>' +
+          (L === 'ko' && s.modelKo ? '<p class="su-model-ko" lang="ko">' + esc(s.modelKo) + '</p>' : '') +
+        '</div>' +
+        '<div class="su-follow">' +
+          '<span class="su-lbl">' + esc(t('followLabel')) + '</span>' +
+          '<p class="su-follow-ja" lang="ja">' + rubyHtml(s.followUpJa) + '</p>' +
+          (L === 'ko' && s.followUpKo ? '<p class="su-follow-ko" lang="ko">' + esc(s.followUpKo) + '</p>' : '') +
+        '</div>' +
+      '</article>';
+  }
+  function speakListHtml() {
+    return speakFiltered().map(speakingHtml).join('');
+  }
+  function renderSpeaking() {
+    var chips = el('su-speak-chips');
+    if (chips) chips.innerHTML = speakingChipsHtml();
+    var list = el('su-speak-list');
+    if (list) list.innerHTML = speakListHtml();
+    var cnt = el('su-speak-count');
+    if (cnt) cnt.textContent = fmt(t('speakCount'), { n: speakFiltered().length });
+  }
+
   /* ---- 描画 ---- */
   function renderAll() {
     if (!app || !DATA) return;
@@ -329,6 +513,14 @@
     el('su-readings-grid').innerHTML = DATA.readings.map(readingHtml).join('');
     el('su-quiz-list').innerHTML = quizListHtml();
     el('su-score').innerHTML = scoreHtml();
+    renderColumns();
+    renderSpeaking();
+  }
+  function refocus(sel) {
+    try {
+      var node = app && app.querySelector(sel);
+      if (node && node.focus) node.focus();
+    } catch (e) {}
   }
 
   function setTab(name, withUi) {
@@ -388,6 +580,33 @@
         quiz.picked[qid] = idx;
         renderAll();
       }
+      return;
+    }
+
+    var ansBtn = closestEl(ev.target, '[data-col-ans]');
+    if (ansBtn && app.contains(ansBtn)) {
+      var cid = ansBtn.getAttribute('data-col-ans');
+      state.colOpen[cid] = !state.colOpen[cid];
+      renderColumns();
+      refocus('[data-col-ans="' + cid + '"]');
+      return;
+    }
+
+    var modBtn = closestEl(ev.target, '[data-spk-model]');
+    if (modBtn && app.contains(modBtn)) {
+      var sid = modBtn.getAttribute('data-spk-model');
+      state.spkOpen[sid] = !state.spkOpen[sid];
+      renderSpeaking();
+      refocus('[data-spk-model="' + sid + '"]');
+      return;
+    }
+
+    var catBtn = closestEl(ev.target, '[data-speak-cat]');
+    if (catBtn && app.contains(catBtn)) {
+      state.speakCat = catBtn.getAttribute('data-speak-cat');
+      renderSpeaking();
+      refocus('[data-speak-cat="' + state.speakCat + '"]');
+      return;
     }
   }
 
