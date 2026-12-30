@@ -1,6 +1,6 @@
 /* ============================================================
    日本語レッスン — 初級ページ
-   五十音表（音声再生）・数字・助数詞・位置表現・助詞一覧・複合動詞・文法30・比較表10・会話6
+   五十音表（音声再生）・数字・助数詞・位置表現・助詞一覧・複合動詞・文法31・比較表10・会話6
    ============================================================ */
 (function () {
   'use strict';
@@ -31,7 +31,7 @@
   var BEG_LEVELS = [
     { value: 'すべて', label: 'すべて', ko: '전체' },
     { value: '上', label: '前半15（超入門）', ko: '초입문' },
-    { value: '下', label: '後半15（基本）', ko: '기본' },
+    { value: '下', label: '後半16（基本）', ko: '기본' },
     { value: '未完了', label: '未完了', ko: '미완료' }
   ];
   function begLevelLabel(b) { return b === '上' ? '超入門' : '基本'; }
@@ -1552,6 +1552,91 @@
     '</section>';
   }
 
+  /* ============ 初級 bl16：希望・願望（〜たい・〜たがる／ほしい・欲しがる） ============ */
+  function desireGuideHtml(g) {
+    if (!g) return '';
+    var cards = (g.rows || []).map(function (r, i) {
+      var ex = (r.examples || []).map(function (e) {
+        return '<div class="pos-ex pot-ex"><div class="pos-ex-jp" lang="ja">' + dgRich(e.jp) + '</div><div class="pos-ex-ko" lang="ko">' + esc(e.ko) + '</div></div>';
+      }).join('');
+      return '<div class="pot-card dg-card dg-c' + (i + 1) + '">' +
+        '<div class="pot-card-head"><span class="pot-no">' + esc(r.no) + '</span><span class="pot-name" lang="ja">' + dgRich(r.name) + '</span></div>' +
+        '<div class="pot-name-ko" lang="ko">' + esc(r.nameKo) + '</div>' +
+        '<div class="dg-meta"><span class="dg-level" lang="ja">' + dgRich(r.level) + '</span>' + (r.levelKo ? '<span class="dg-level-ko" lang="ko">' + esc(r.levelKo) + '</span>' : '') + '</div>' +
+        '<div class="pot-forms">' + (r.forms || []).map(function (f) { return '<span class="pot-form" lang="ja">' + dgRich(f) + '</span>'; }).join('') + '</div>' +
+        '<div class="pot-field"><span class="pot-lbl">ニュアンス <span lang="ko">뉘앙스</span></span><p class="pot-p" lang="ja">' + dgRich(r.nuance) + '</p><p class="pot-pko" lang="ko">' + esc(r.nuanceKo) + '</p></div>' +
+        ex +
+      '</div>';
+    }).join('');
+
+    var cmp = '';
+    if (g.table) {
+      var t = g.table;
+      var heads = (t.headers || []).map(function (h, i) {
+        return '<div class="dg-cmp-hcell' + (i === 0 ? ' dg-cmp-hlabel' : '') + '" lang="ja">' + dgRich(h.ja || '') + '</div>';
+      }).join('');
+      var cmpRows = (t.rows || []).map(function (row) {
+        var cells = (row.cells || []).map(function (c, ci) {
+          var col = (t.headers && t.headers[ci + 1]) ? dgPlain(t.headers[ci + 1].ja || '') : '';
+          return '<div class="dg-cmp-cell" data-col="' + esc(col) + '">' +
+            '<div class="dg-cmp-ja" lang="ja">' + dgRich(c.ja) + '</div>' +
+            '<div class="dg-cmp-ko" lang="ko">' + esc(c.ko || '') + '</div></div>';
+        }).join('');
+        return '<div class="dg-cmp-row">' +
+          '<div class="dg-cmp-label" lang="ja">' + dgRich(row.label) + ' <span class="dg-cmp-label-ko" lang="ko">' + esc(row.labelKo || '') + '</span></div>' +
+          cells + '</div>';
+      }).join('');
+      cmp = '<div class="dg-block dg-cmp">' +
+        '<h4 class="dg-sub" lang="ja">' + dgRich(t.title || '') + ' <span lang="ko">' + esc(t.titleKo || '') + '</span></h4>' +
+        '<div class="dg-cmp-head">' + heads + '</div>' + cmpRows + '</div>';
+    }
+
+    var ngok = '';
+    if (g.ngok && g.ngok.length) {
+      var ngItems = g.ngok.map(function (p) {
+        return '<div class="dg-ngok-item">' +
+          '<div class="nog-ng" lang="ja">' + dgRich(p.ng) + '</div>' +
+          (p.ngKo ? '<div class="dg-ngok-ko" lang="ko">' + esc(p.ngKo) + '</div>' : '') +
+          '<div class="nog-ok" lang="ja">' + dgRich(p.ok) + '</div>' +
+          (p.okKo ? '<div class="dg-ngok-ko" lang="ko">' + esc(p.okKo) + '</div>' : '') +
+          (p.point ? '<div class="dg-use-note" lang="ja">' + dgRich(p.point) + '</div>' : '') +
+          (p.pointKo ? '<div class="dg-use-noteko" lang="ko">' + esc(p.pointKo) + '</div>' : '') +
+        '</div>';
+      }).join('');
+      ngok = '<div class="dg-block dg-ngok">' +
+        '<h4 class="dg-sub" lang="ja">' + dgRich(g.ngokTitle || '') + ' <span lang="ko">' + esc(g.ngokTitleKo || '') + '</span></h4>' +
+        '<div class="dg-ngok-list">' + ngItems + '</div></div>';
+    }
+
+    var tips = (g.tips || []).map(function (tp) {
+      return '<div class="pot-tip"><div class="pot-tip-lbl">' + dgRich(tp.label) + ' <span lang="ko">' + esc(tp.labelKo) + '</span></div><p lang="ja">' + dgRich(tp.descJa) + '</p><p class="pot-pko" lang="ko">' + esc(tp.descKo) + '</p></div>';
+    }).join('');
+    var tipsBlock = tips ? '<div class="pot-tips">' + tips + '</div>' : '';
+
+    var quiz = (g.quiz || []).map(function (q) {
+      return '<div class="dg-quiz-item">' +
+        '<div class="dg-quiz-q" lang="ja">' + dgRich(q.q) + '</div>' +
+        '<div class="dg-quiz-qko" lang="ko">' + esc(q.ko || '') + '</div>' +
+        '<div class="dg-quiz-a"><span class="dg-quiz-a-lbl">答え <span lang="ko">정답</span></span><span class="dg-quiz-ans" lang="ja">→ ' + dgRich(q.a) + '</span></div>' +
+      '</div>';
+    }).join('');
+    var quizBlock = quiz ? '<div class="dg-block">' +
+      '<h4 class="dg-sub" lang="ja">' + dgRich(g.quizTitle || '') + ' <span lang="ko">' + esc(g.quizTitleKo || '') + '</span></h4>' +
+      '<div class="dg-quiz-list dg-quiz-4">' + quiz + '</div></div>' : '';
+
+    var notes = (g.notes || []).map(function (n) {
+      return '<li lang="ja">' + dgRich(n.ja) + '<span class="pot-note-ko" lang="ko">' + esc(n.ko) + '</span></li>';
+    }).join('');
+    return '<section class="pot-guide dg-guide" aria-label="' + esc(dgPlain(g.title)) + '">' +
+      '<div class="pot-guide-head"><span class="pot-kicker">＼ 一目でわかる！ ／</span><h3 class="pot-title" lang="ja">' + dgRich(g.title) + '</h3><p class="pot-title-ko" lang="ko">' + esc(g.titleKo) + '</p></div>' +
+      '<p class="pot-lead" lang="ja">' + dgRich(g.lead) + '</p>' +
+      '<p class="pot-lead-ko" lang="ko">' + esc(g.leadKo) + '</p>' +
+      '<div class="dg-grid">' + cards + '</div>' +
+      cmp + ngok + tipsBlock + quizBlock +
+      '<ul class="pot-notes">' + notes + '</ul>' +
+    '</section>';
+  }
+
   /* ============ 初級 bu04：助詞「の」の3つの使い方 ============ */
   function noGuideHtml(g) {
     if (!g) return '';
@@ -1621,10 +1706,10 @@
       }
     })(g);
     var raw = parts.join(' ');
-    return raw + ' ' + raw.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$1');
+    return raw + ' ' + raw.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$1') + ' ' + raw.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$2');
   }
 
-  /* ============ 初級：文法（30項目） ============ */
+  /* ============ 初級：文法（31項目） ============ */
   function renderBegChips() {
     var box = el('beg-level-chips');
     if (!box) return;
@@ -1711,7 +1796,7 @@
       var noteHay = typeof n === 'string' ? n : [n.lead, n.ko, n.mistake, n.leadKo].concat(n.rules || []).concat(n.rulesKo || []).join(' ');
       var cmp = l.compareTable;
       var cmpHay = cmp ? [cmp.title].concat(cmp.headers || []).concat((cmp.rows || []).reduce(function (a, r) { return a.concat(r); }, [])).concat([cmp.tip || '']).join(' ') : '';
-      var ngHay = noGuideHay(l.noGuide) + ' ' + noGuideHay(l.potentialGuide) + ' ' + noGuideHay(l.difficultyGuide);
+      var ngHay = noGuideHay(l.noGuide) + ' ' + noGuideHay(l.potentialGuide) + ' ' + noGuideHay(l.difficultyGuide) + ' ' + noGuideHay(l.desireGuide);
       var hay = [l.title, l.titleKo, l.practice, noteHay, cmpHay, ngHay]
         .concat(l.grammar.map(function (g) { return [g.pattern, g.patternKo, g.form, g.meaning, g.ko]; }).reduce(function (a, b) { return a.concat(b); }, []))
         .concat(l.vocab.map(function (v) { return [v[0], v[1]]; }).reduce(function (a, b) { return a.concat(b); }, []))
@@ -1834,6 +1919,7 @@
         noGuideHtml(l.noGuide) +
         potentialGuideHtml(l.potentialGuide) +
         difficultyGuideHtml(l.difficultyGuide) +
+        desireGuideHtml(l.desireGuide) +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">②</span> 例文 <span class="beg-sec-ko" lang="ko">예문</span></h3>' +
         '<div class="beg-ex-list">' + examplesHtml + '</div>' +
         '<h3 class="section-h beg-sec-h"><span class="beg-sec-no">③</span> 詳しい解説・注意点 <span class="beg-sec-ko" lang="ko">자세한 설명·주의점</span></h3>' +

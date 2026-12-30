@@ -250,8 +250,12 @@
     var u = ROOT + 'levels/beginner.html?sub=grammar&q=';
     (DATA.beginnerLessons || []).forEach(function (l) {
       /* 使い分けガイドはふりがな付きのため、ふりがなを外したつながった表記も検索キーに入れる（例：言いづらい・信じ難い） */
-      var guidePlain = [l.potentialGuide, l.difficultyGuide].filter(Boolean).map(function (g) { return plain(textOf(g)); }).join(' ');
-      add('初級 文法', l.title, l.titleKo || '', textOf(l) + (guidePlain ? ' ' + guidePlain : ''), u + encodeURIComponent(l.title));
+      var guidePlain = [l.potentialGuide, l.difficultyGuide, l.desireGuide].filter(Boolean).map(function (g) { return plain(textOf(g)); }).join(' ');
+      /* ふりがなの読みだけ（例：欲しがる→ほしがる）でもヒットするようにする */
+      var guideReading = [l.potentialGuide, l.difficultyGuide, l.desireGuide].filter(Boolean).map(function (g) {
+        return plain(String(textOf(g)).replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$2'));
+      }).join(' ');
+      add('初級 文法', l.title, l.titleKo || '', textOf(l) + (guidePlain ? ' ' + guidePlain : '') + (guideReading ? ' ' + guideReading : ''), u + encodeURIComponent(l.title));
       (l.grammar || []).forEach(function (g) {
         add('初級 文法', g.pattern, [plain(g.meaning || ''), g.ko || ''].filter(Boolean).join(' / '),
           textOf(g) + ' ' + l.title + ' ' + (l.titleKo || ''), u + encodeURIComponent(g.pattern));
@@ -444,7 +448,7 @@
     add('初級 ページ', '数字・助数詞・カレンダー', '数字・助数詞・日付・月・曜日の読み方', '数字 助数詞 カレンダー 日付 月 曜日', B + 'numbers');
     add('初級 ページ', '位置表現（イラストつき）', '上・下・前・後ろ・隣・横・側 など', '位置表現 位置 ここ そこ あそこ', B + 'position');
     add('初級 ページ', '複合動詞（後項動詞28個）', '〜始める・〜続ける・〜終わる など', '複合動詞 後項動詞', B + 'compound');
-    add('初級 ページ', '初級 文法（30項目）', '基礎（上）15・応用（下）15', '初級 文法 基本文型', B + 'grammar');
+    add('初級 ページ', '初級 文法（31項目）', '基礎（上）15・応用（下）16', '初級 文法 基本文型', B + 'grammar');
     add('初級 ページ', '初級 会話（6教材）', 'あいさつ・買い物・道案内など', '初級 会話 日常会話', B + 'conversation');
     add('初級 ページ', '初級 比較表（10種）', 'そうだ・ようだ・みたいだ・らしい など', '初級 比較表 比較', B + 'compare');
     add('初級 ページ', '助詞一覧表（韓国語解説つき）', '基本の助詞10・副助詞など10・使い分け4組', '助詞一覧 助詞 じょし', B + 'joshi');
