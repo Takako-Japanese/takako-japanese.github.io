@@ -1,0 +1,277 @@
+/* ============================================================
+   日本語レッスン — 🌉 初級→中級 ステップアップガイド（/levels/step-up.html）
+   site.css の変数（--key #0F8B7D 等）とトーンを継承。
+   ライト・ダーク（prefers-color-scheme）・スマホ384px対応。
+   ============================================================ */
+
+#su-app { min-width: 0; }
+.su-loading { padding: 18px 16px; font-size: 14px; line-height: 1.7; color: var(--quiet); }
+
+/* ---- 上部の固定タブ（4つ） ---- */
+.su-tabs-wrap {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--ground);
+  margin: -4px -4px 6px;
+  padding: 6px 4px 4px;
+  border-radius: 0 0 14px 14px;
+}
+.su-tabs { margin-bottom: 0; padding: 2px 2px 6px; gap: 7px; }
+.su-tabs .tab.su-tab {
+  font-size: 13.5px; padding: 10px 14px; min-height: 42px;
+  flex: 0 0 auto;
+}
+.su-tab:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+.su-panel-lead {
+  margin: 4px 2px 12px;
+  font-size: 13.5px; line-height: 1.7; color: var(--quiet);
+}
+.su-sub-title {
+  margin: 22px 2px 0;
+  font-size: 17px; font-weight: 800; line-height: 1.4; color: var(--text);
+}
+#su-app section.panel { min-width: 0; scroll-margin-top: 64px; }
+
+/* ---- 共通パーツ ---- */
+.su-list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.su-num {
+  flex: 0 0 auto;
+  width: 34px; height: 34px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--key-soft); color: var(--key-ink);
+  font-size: 13.5px; font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.su-lbl {
+  display: block; margin-bottom: 3px;
+  font-size: 12px; font-weight: 800; line-height: 1.4; letter-spacing: .02em;
+}
+.su-lbl-key { color: var(--key-ink); }
+.su-box {
+  border-radius: 14px; padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.72;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.su-box p { margin: 0; }
+.su-box-pitfall { background: var(--coral-soft); }
+.su-box-pitfall .su-lbl { color: var(--coral); }
+.su-box-action { background: var(--green-soft); }
+.su-box-action .su-lbl { color: var(--green); }
+
+/* ---- 1. 5つのコツ ---- */
+.su-tip {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 15px 16px 16px; min-width: 0;
+  border-left: 5px solid var(--key);
+  scroll-margin-top: 64px;
+}
+.su-tip-head { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.su-tip-title {
+  margin: 0; min-width: 0;
+  font-size: 16px; font-weight: 800; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.su-tip-ico { font-size: 17px; }
+.su-tip-lead { margin: 0; font-size: 14px; line-height: 1.78; color: var(--text); overflow-wrap: anywhere; }
+.su-keys-wrap { min-width: 0; }
+.su-keys {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.su-keys li {
+  min-width: 0; overflow-wrap: anywhere;
+  background: var(--fill); border-radius: 12px;
+  padding: 8px 11px;
+  font-size: 13.5px; line-height: 1.68;
+}
+
+/* ---- 2. 間違えやすい表現 12 ---- */
+.su-mistake {
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 15px 16px; min-width: 0;
+  scroll-margin-top: 64px;
+}
+.su-m-head { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.su-m-title { margin: 0; min-width: 0; font-size: 15.5px; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+.su-ng, .su-ok {
+  display: flex; align-items: flex-start; gap: 8px;
+  border-radius: 12px; padding: 8px 11px;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.su-ng { background: var(--coral-soft); }
+.su-ok { background: var(--green-soft); }
+.su-mark {
+  flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px;
+  border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 800; line-height: 1;
+  color: var(--card);
+}
+.su-ng .su-mark { background: var(--coral); }
+.su-ok .su-mark { background: var(--green); }
+.su-sent { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.6; }
+.su-why { margin: 0; font-size: 13.5px; line-height: 1.78; color: var(--text); overflow-wrap: anywhere; }
+.su-why-lbl { font-size: 12px; font-weight: 800; color: var(--key-ink); letter-spacing: .02em; }
+.su-point {
+  margin: 0; padding: 8px 11px;
+  border-radius: 12px; background: var(--key-soft);
+  font-size: 13px; line-height: 1.68; color: var(--text);
+  overflow-wrap: anywhere;
+}
+.su-point-lbl { font-weight: 800; color: var(--key-ink); }
+
+/* ---- 3. 漢字・同形異義語 12 ---- */
+.su-kanji-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) {
+  .su-kanji-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.su-kcard {
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 14px 15px 15px; min-width: 0;
+  border-top: 5px solid var(--sky);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 64px;
+}
+.su-khead { display: flex; align-items: stretch; gap: 9px; min-width: 0; }
+.su-kword {
+  flex: 0 0 auto; min-width: 76px; max-width: 46%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 7px 10px; border-radius: 14px;
+  background: var(--sky-soft);
+}
+.su-kword strong { font-size: 23px; font-weight: 800; line-height: 1.2; white-space: nowrap; color: var(--text); }
+.su-kword span { margin-top: 2px; font-size: 11.5px; font-weight: 700; line-height: 1.3; color: var(--sky); text-align: center; }
+.su-kko {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 7px 11px; border-radius: 14px;
+  background: var(--amber-soft);
+}
+.su-kko-lbl { font-size: 10.5px; font-weight: 800; color: var(--amber); letter-spacing: .02em; }
+.su-kko strong { font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--text); }
+.su-kko-sense { font-size: 12px; line-height: 1.45; color: var(--quiet); }
+.su-kmean { margin: 0; font-size: 13.5px; line-height: 1.72; color: var(--text); }
+.su-klbl { font-size: 12px; font-weight: 800; color: var(--key-ink); }
+.su-kex {
+  background: var(--fill); border-radius: 12px;
+  padding: 8px 11px; min-width: 0;
+}
+.su-kex-lbl { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 800; color: var(--faint); letter-spacing: .03em; }
+.su-kex-ja { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.65; }
+.su-kex-ko { margin: 2px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+.su-knote { margin: 0; font-size: 13px; line-height: 1.68; color: var(--quiet); }
+
+/* 読み間違い注意のミニ表（6語） */
+.su-readings-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 760px) {
+  .su-readings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.su-rcard {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 13px 14px; min-width: 0;
+  border-left: 5px solid var(--amber);
+  overflow-wrap: anywhere;
+}
+.su-rhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.su-rword { font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--text); }
+.su-rread { font-size: 13px; font-weight: 800; line-height: 1.5; color: var(--key-ink); }
+.su-rmean { margin: 0; font-size: 13.5px; line-height: 1.68; color: var(--text); }
+.su-rnote { margin: 0; font-size: 12.5px; line-height: 1.62; color: var(--quiet); }
+
+/* ---- 4. ミニ練習 12問 ---- */
+.su-quiz-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 11px 13px; margin-bottom: 4px;
+}
+.su-score { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.su-score-main { font-size: 14px; font-weight: 800; line-height: 1.5; color: var(--key-ink); }
+.su-all-done { font-size: 12.5px; font-weight: 800; line-height: 1.5; color: var(--green); }
+.su-reset {
+  appearance: none; cursor: pointer;
+  min-height: 44px; padding: 9px 15px;
+  border: 1.5px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 13px; font-weight: 800;
+  white-space: nowrap;
+}
+.su-reset:hover { border-color: var(--key); }
+.su-reset:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+.su-reset:active { transform: scale(.97); }
+
+.su-q-cat {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 18px 2px 8px;
+  font-size: 15px; font-weight: 800; line-height: 1.4; color: var(--text);
+}
+.su-q-cat span {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  background: var(--key-soft); color: var(--key-ink);
+  font-size: 11.5px; font-weight: 800;
+}
+.su-q {
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 13px 14px 14px; margin-bottom: 10px; min-width: 0;
+  scroll-margin-top: 64px;
+}
+.su-q-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.su-q-num {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  background: var(--text); color: var(--card);
+  font-size: 12px; font-weight: 800; line-height: 1.5;
+}
+.su-q-tag { font-size: 11.5px; font-weight: 800; color: var(--quiet); }
+.su-q-text { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.72; overflow-wrap: anywhere; }
+.su-q-trans { margin: -4px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--quiet); overflow-wrap: anywhere; }
+.su-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; }
+@media (min-width: 640px) {
+  .su-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.su-choice {
+  appearance: none; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 48px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--line); border-radius: 14px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: left;
+  overflow-wrap: anywhere; min-width: 0;
+  transition: border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.su-choice-n {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--fill); color: var(--quiet);
+  font-size: 11.5px; font-weight: 800; line-height: 1;
+}
+.su-choice-txt { min-width: 0; }
+.su-choice:not(:disabled):hover { border-color: var(--key); }
+.su-choice:not(:disabled):active { transform: scale(.98); }
+.su-choice:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+.su-choice:disabled { cursor: default; }
+.su-choice.is-correct { border-color: var(--green); background: var(--green-soft); }
+.su-choice.is-correct .su-choice-n { background: var(--green); color: var(--card); }
+.su-choice.is-wrong { border-color: var(--coral); background: var(--coral-soft); }
+.su-choice.is-wrong .su-choice-n { background: var(--coral); color: var(--card); }
+
+.su-result {
+  border-radius: 14px; padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+.su-result.ok { background: var(--green-soft); }
+.su-result.ng { background: var(--coral-soft); }
+.su-result-head { display: block; margin-bottom: 3px; font-size: 14px; font-weight: 800; line-height: 1.5; }
+.su-result.ok .su-result-head { color: var(--green); }
+.su-result.ng .su-result-head { color: var(--coral); }
+.su-exp-lbl {
+  display: inline-block; margin-right: 4px;
+  font-size: 11.5px; font-weight: 800; color: var(--key-ink);
+}
+
+/* ---- スマホ（〜420px）の微調整 ---- */
+@media (max-width: 420px) {
+  .su-tip, .su-mistake, .su-kcard, .su-rcard, .su-q { padding-left: 13px; padding-right: 13px; }
+  .su-tabs .tab.su-tab { font-size: 12.5px; padding: 9px 12px; }
+  .su-kword strong { font-size: 21px; }
+  .su-tip-title { font-size: 15.5px; }
+}
