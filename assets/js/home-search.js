@@ -467,6 +467,65 @@
     });
   }
 
+  /* ---- オノマトペ（data/onomatopoeia.json） ---- */
+  function buildOnomatopoeiaEntries(O) {
+    if (!O) return;
+    var base = ROOT + 'tools/onomatopoeia.html?q=';
+    var catJa = {}, catKo = {};
+    (O.categories || []).forEach(function (c) { catJa[c.id] = c.ja; catKo[c.id] = c.ko; });
+    var toneJa = {}, toneKo = {};
+    (O.tones || []).forEach(function (x) { toneJa[x.id] = x.ja; toneKo[x.id] = x.ko; });
+    add('ページ', 'オノマトペ40語（擬音語・擬態語）',
+      '天気・音／食感・味／体の感覚・気持ち／様子・動きの4カテゴリ×10語・強弱ペア比較4組',
+      'オノマトペ おのまとぺ 擬音語 擬態語 ぎおんご ぎたいご 音 40語 カード 擬音 擬態',
+      ROOT + 'tools/onomatopoeia.html');
+    (O.words || []).forEach(function (w) {
+      var keys = [w.word, w.kana || '', w.alt || '', w.ko || '', w.meaningJa || '', w.meaningKo || '',
+        stripRuby(w.exJa || ''), w.exKo || '', catJa[w.cat] || '', catKo[w.cat] || '', toneJa[w.tone] || '', toneKo[w.tone] || '',
+        'オノマトペ 擬音語 擬態語 おと 音'].join(' ');
+      add('オノマトペ', w.word + (w.alt ? '（' + w.alt + '）' : ''),
+        [w.ko ? '韓国語：' + w.ko : '', plain(w.meaningJa || '')].filter(Boolean).join(' / '),
+        keys, base + encodeURIComponent(w.word));
+    });
+    (O.contrastPairs || []).forEach(function (p) {
+      add('オノマトペ 強弱ペア', p.titleJa || '', p.titleKo || '', textOf(p) + ' オノマトペ 強弱 比較',
+        ROOT + 'tools/onomatopoeia.html#ono-pairs');
+    });
+  }
+
+  /* ---- 漢字の音読み・訓読み入門（data/kanji-reading.json） ---- */
+  function buildKanjiReadingEntries(K) {
+    if (!K) return;
+    var pageUrl = ROOT + 'tools/kanji-reading.html';
+    var n = (K.kanji || []).length, qn = (K.quiz || []).length;
+    add('ページ', '漢字の音読み・訓読み入門（同字異読' + n + '字）',
+      '音読みと訓読みの違い・韓国語話者が得する法則・同字異読' + n + '字のカード・ミニクイズ' + qn + '問',
+      '漢字 かんじ 音読み 訓読み おんよみ くんよみ 同字異読 どうじいどく 音 訓 漢字音 韓国語 音読みと訓読み ' +
+        (K.kanji || []).map(function (k) { return k.char + ' ' + k.ko; }).join(' '),
+      pageUrl);
+    ((K.rules && K.rules.cards) || []).forEach(function (c) {
+      add('漢字 音読み・訓読み', c.titleJa, cut(plain(c.bodyJa || ''), 90), textOf(c) + ' 音読み 訓読み 同字異読 漢字', pageUrl + '#kr-rules');
+    });
+    ((K.points && K.points.items) || []).forEach(function (c) {
+      add('漢字 韓国語話者の法則', c.titleJa, cut(plain(c.bodyJa || ''), 90), textOf(c) + ' 漢字 音読み 訓読み 同字異読', pageUrl + '#kr-points');
+    });
+    ((K.cautions && K.cautions.items) || []).forEach(function (c) {
+      add('漢字 例外・注意', c.titleJa, cut(plain(c.bodyJa || ''), 90), textOf(c) + ' 漢字 音読み 訓読み 同字異読', pageUrl + '#kr-points');
+    });
+    (K.kanji || []).forEach(function (k) {
+      var ex = (k.examples || []).map(function (e) { return stripRuby(e.word || '') + ' ' + (e.ko || ''); }).join(' ');
+      add('漢字 同字異読', k.char + '（' + k.ko + '）',
+        ['音読み：' + (k.onReadings || []).join('・'), '訓読み：' + (k.kunReadings || []).join('・')].join(' / '),
+        [k.char, k.ko, (k.onReadings || []).join(' '), (k.kunReadings || []).join(' '), ex,
+          stripRuby(k.sentenceJa || ''), k.sentenceKo || '', k.tipJa || '', k.tipKo || '', '漢字 音読み 訓読み 同字異読 한자'].join(' '),
+        pageUrl + '?q=' + encodeURIComponent(k.char));
+    });
+    (K.quiz || []).forEach(function (q) {
+      add('漢字 クイズ', plain(q.questionJa || ''), q.contextKo || q.questionKo || '',
+        textOf(q) + ' 漢字 音読み 訓読み クイズ', pageUrl + '#kr-quiz');
+    });
+  }
+
   /* ---- 各ページ・コーナーへの入口 ---- */
   function buildSectionEntries(vocabCount) {
     var B = ROOT + 'levels/beginner.html?sub=';
@@ -475,7 +534,8 @@
     var S = ROOT + 'scenes/';
     add('ページ', 'レベル別（初級・中級・上級）', '五十音表・文法・会話・読み物を、レベルに合わせて', 'レベル別 初級 中級 上級', ROOT + 'levels/index.html');
     add('ページ', 'シーン別（旅行・ビジネス・ドラマ・ニュース）', '旅行・ビジネス・ドラマ・ニュースの会話や記事', 'シーン別 旅行 ビジネス ドラマ ニュース', ROOT + 'scenes/index.html');
-    add('ページ', '辞書・ツール（語彙帳・い形容詞・な形容詞・敬語早見表・助詞・数字）', '語彙帳・い形容詞・な形容詞・敬語早見表・助詞・数字・旅行用語集', '辞書 ツール 語彙帳 い形容詞 な形容詞 形容詞 敬語早見表 助詞 数字 旅行用語集', ROOT + 'tools/index.html');
+    add('ページ', '辞書・ツール（語彙帳・オノマトペ・漢字音訓・い形容詞・な形容詞・敬語早見表・助詞・数字）', '語彙帳・オノマトペ40語・漢字の音読み・訓読み入門・い形容詞・な形容詞・敬語早見表・助詞・数字・旅行用語集', '辞書 ツール 語彙帳 オノマトペ 擬音語 擬態語 漢字 音読み 訓読み 同字異読 い形容詞 な形容詞 形容詞 敬語早見表 助詞 数字 旅行用語集', ROOT + 'tools/index.html');
+    add('ページ', '毎朝の読み物アーカイブ（中級・上級）', '毎朝07:15更新の読み物。年・レベルで絞り込み、要約・語彙・質問つき', '毎朝 読み物 アーカイブ 中級 上級 読み物', ROOT + 'levels/index.html#daily-readings');
     add('ページ', 'JLPT 予想試験問題（N3・N2・N1 全210問・3回分）', '2027年 予想試験問題1・2・3。全体問題（模擬セット）とカテゴリー別で演習', 'JLPT N3 N2 N1 予想試験問題 予想問題 練習 模擬 文字 語彙 文法 読解 漢字 聴解 2027', ROOT + 'jlpt/index.html');
     add('JLPT', 'JLPT N3 予想試験問題1（50問）', '文字・語彙20・文法20・読解10／全体問題・カテゴリー別', 'JLPT N3 予想試験問題 予想問題 練習 文字 語彙 文法 読解', ROOT + 'jlpt/index.html?level=N3');
     add('JLPT', 'JLPT N3 予想試験問題2（10問）', '文字・語彙4・文法4・読解2／全体問題・カテゴリー別', 'JLPT N3 予想試験問題2 予想問題 練習 文字 語彙 文法 読解', ROOT + 'jlpt/index.html?level=N3&exam=exam-2027-02');
@@ -520,7 +580,9 @@
       Site.Data.compound(),
       Site.loadJSON('data/business-2026.json'),
       Site.Data.adjectives(),
-      Site.loadJSON('data/mid-native.json')
+      Site.loadJSON('data/mid-native.json'),
+      Site.loadJSON('data/onomatopoeia.json'),
+      Site.loadJSON('data/kanji-reading.json')
     ]).then(function (res) {
       entries.length = 0;
       var DATA = res[0];
@@ -537,6 +599,8 @@
       buildBiz26Entries(res[7]);
       buildAdjectiveEntries(res[8]);
       buildMidNativeEntries(res[9]);
+      buildOnomatopoeiaEntries(res[10]);
+      buildKanjiReadingEntries(res[11]);
       buildBeginnerEntries(DATA);
       buildLevelEntries(DATA);
       buildReadingEntries(DATA);

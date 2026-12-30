@@ -1828,6 +1828,20 @@ a.hs-item:active { transform: scale(.99); }
 .home-search + .home-section-title { margin-top: 16px; }
 .home-section-title { display: flex; align-items: baseline; gap: 8px; margin: 22px 4px 10px; font-size: 18px; font-weight: 800; }
 .home-section-title small { font-size: 12px; font-weight: 600; color: var(--quiet); }
+/* ---- トップ：はじめての方へ（ワンタップ入口） ---- */
+.home-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 720px) { .home-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+a.quick-link {
+  display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text);
+  padding: 10px 11px; border-radius: 16px; background: var(--card);
+  border: 1px solid var(--key); box-shadow: var(--shadow);
+  font-size: 13px; font-weight: 800; line-height: 1.35; min-width: 0;
+}
+a.quick-link .ql-ico { font-size: 20px; line-height: 1; flex: 0 0 auto; }
+a.quick-link .ql-text { min-width: 0; overflow-wrap: anywhere; }
+a.quick-link small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+a.quick-link:hover { background: var(--key-soft); }
+a.quick-link:active { transform: scale(.98); }
 .home-purpose-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 720px) { .home-purpose-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 a.home-purpose {

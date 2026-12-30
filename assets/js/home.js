@@ -7,18 +7,42 @@
 
   var Site = window.Site;
 
-  function buildVocabCount(DATA) {
-    var n = 0;
-    (DATA.drama || []).filter(function (x) { return x.level === '初級'; }).forEach(function (x) { n += (x.vocab || []).length; });
-    (DATA.readings || []).forEach(function (r) { n += (r.vocab || []).length; });
-    (DATA.businessArticles || []).forEach(function (a) { n += (a.vocab || []).length; });
-    (DATA.news || []).forEach(function (x) { n += (x.vocab || []).length; });
-    return n;
+  /* 語彙帳の1語ずつを、語彙帳ページ（vocab.js）と同じルールで組み立てる */
+  function buildVocabList(DATA) {
+    var list = [];
+    (DATA.drama || []).filter(function (x) { return x.level === '初級'; }).forEach(function (x) {
+      (x.vocab || []).forEach(function () { list.push({ level: '初級', category: '日常会話' }); });
+    });
+    (DATA.readings || []).forEach(function (r) {
+      (r.vocab || []).forEach(function (v) {
+        list.push({ level: v.level || r.level || '中級', category: v.category || r.category || '読み物' });
+      });
+    });
+    (DATA.businessArticles || []).forEach(function (a) {
+      (a.vocab || []).forEach(function () { list.push({ level: 'ビジネス', category: 'ビジネス記事' }); });
+    });
+    (DATA.news || []).forEach(function (x) {
+      (x.vocab || []).forEach(function () { list.push({ level: 'ニュース', category: x.category || 'ニュース記事' }); });
+    });
+    return list;
   }
+  function safe(p) { return p && typeof p.then === 'function' ? p.catch(function () { return null; }) : Promise.resolve(p); }
 
   async function init() {
-    var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers(), Site.Data.travel(), Site.Data.adjectives()]);
+    var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers(), Site.Data.travel(), Site.Data.adjectives(),
+      safe(Site.loadJSON('data/mid-native.json')), safe(Site.loadJSON('data/mid-discussions.json')), safe(Site.loadJSON('data/discussions.json')),
+      safe(Site.loadJSON('data/daily-readings.json')), safe(Site.loadJSON('data/onomatopoeia.json')), safe(Site.loadJSON('data/kanji-reading.json'))]);
     var DATA = res[0], GOJUON = res[1], JOSHI = res[2], NUM = res[3], TRAVEL = res[4], ADJ = res[5];
+    var MIDNATIVE = res[6], MIDDISC = res[7], DISC = res[8], DAILYREAD = res[9], ONO = res[10], KANJI = res[11];
+    var vocabList = buildVocabList(DATA);
+    var vocabByLevel = {}, vocabByGenre = {};
+    vocabList.forEach(function (v) {
+      if (v.level) vocabByLevel[v.level] = (vocabByLevel[v.level] || 0) + 1;
+      if (v.category) vocabByGenre[v.category] = (vocabByGenre[v.category] || 0) + 1;
+    });
+    var drList = (DAILYREAD && DAILYREAD.readings) ? DAILYREAD.readings : [];
+    var midDiscThemes = 0;
+    ((MIDDISC && MIDDISC.categories) || []).forEach(function (c) { midDiscThemes += (c.items || c.themes || []).length; });
 
     var gradeOf = function (g) { return g.grade || (String(g.level || '').indexOf('N1') !== -1 ? '上級' : '中級'); };
     var grammar = DATA.grammar || [];
@@ -63,7 +87,31 @@
       'news-all': (DATA.news || []).length,
       'travel-scenes': (TRAVEL.scenes || []).length,
       'travel-vocab': (TRAVEL.vocab || []).length,
-      'vocab-all': buildVocabCount(DATA),
+      'vocab-all': vocabList.length,
+      'vocab-lv-beginner': vocabByLevel['初級'] || 0,
+      'vocab-lv-middle': vocabByLevel['中級'] || 0,
+      'vocab-lv-advanced': vocabByLevel['上級'] || 0,
+      'vocab-lv-business': vocabByLevel['ビジネス'] || 0,
+      'vocab-lv-news': vocabByLevel['ニュース'] || 0,
+      'vocab-g-文化・紀行': vocabByGenre['文化・紀行'] || 0,
+      'vocab-g-ビジネス記事': vocabByGenre['ビジネス記事'] || 0,
+      'vocab-g-日常会話': vocabByGenre['日常会話'] || 0,
+      'vocab-g-科学・環境': vocabByGenre['科学・環境'] || 0,
+      'vocab-g-学び・キャリア': vocabByGenre['学び・キャリア'] || 0,
+      'vocab-g-ことば・教育': vocabByGenre['ことば・教育'] || 0,
+      'vocab-g-社会・ビジネス': vocabByGenre['社会・ビジネス'] || 0,
+      'vocab-g-ヘルス・暮らし': vocabByGenre['ヘルス・暮らし'] || 0,
+      'm-native': (MIDNATIVE && MIDNATIVE.lessons) ? MIDNATIVE.lessons.length : 0,
+      'm-disc': midDiscThemes,
+      'a-disc': (DISC && DISC.themes) ? DISC.themes.length : 0,
+      'dr-total': drList.length,
+      'dr-mid': drList.filter(function (r) { return r.level === '中級'; }).length,
+      'dr-adv': drList.filter(function (r) { return r.level === '上級'; }).length,
+      'ono-all': (ONO && ONO.words) ? ONO.words.length : 0,
+      'ono-cat': (ONO && ONO.categories) ? ONO.categories.length : 0,
+      'ono-pairs': (ONO && ONO.contrastPairs) ? ONO.contrastPairs.length : 0,
+      'kr-kanji': (KANJI && KANJI.kanji) ? KANJI.kanji.length : 0,
+      'kr-quiz': (KANJI && KANJI.quiz) ? KANJI.quiz.length : 0,
       'adj-all': (ADJ.iWords || []).length + (ADJ.naWords || []).length,
       'adj-i': (ADJ.iWords || []).length,
       'adj-na': (ADJ.naWords || []).length,

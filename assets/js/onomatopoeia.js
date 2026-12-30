@@ -334,6 +334,18 @@
       (err && err.message ? '<br><small>' + esc(err.message) + '</small>' : '') + '</div>';
   }
 
+  /* ---- URL の ?q= を検索欄へ引き継ぐ（トップ検索の結果からそのまま絞り込める） ---- */
+  function applyInitialQuery() {
+    try {
+      var q = new URLSearchParams(window.location.search).get('q');
+      if (q) {
+        state.q = q;
+        var input = el('ono-search');
+        if (input) input.value = q;
+      }
+    } catch (e) {}
+  }
+
   function init() {
     var app = el('ono-app');
     if (!app) return;
@@ -343,6 +355,7 @@
       DATA = data;
       app.innerHTML = shellHtml();
       bind();
+      applyInitialQuery();
       renderAll();
       document.addEventListener('site:langchange', function () { renderAll(); });
     }).catch(showError);
