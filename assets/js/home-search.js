@@ -249,7 +249,9 @@
   function buildBeginnerEntries(DATA) {
     var u = ROOT + 'levels/beginner.html?sub=grammar&q=';
     (DATA.beginnerLessons || []).forEach(function (l) {
-      add('初級 文法', l.title, l.titleKo || '', textOf(l), u + encodeURIComponent(l.title));
+      /* 使い分けガイドはふりがな付きのため、ふりがなを外したつながった表記も検索キーに入れる（例：言いづらい・信じ難い） */
+      var guidePlain = [l.potentialGuide, l.difficultyGuide].filter(Boolean).map(function (g) { return plain(textOf(g)); }).join(' ');
+      add('初級 文法', l.title, l.titleKo || '', textOf(l) + (guidePlain ? ' ' + guidePlain : ''), u + encodeURIComponent(l.title));
       (l.grammar || []).forEach(function (g) {
         add('初級 文法', g.pattern, [plain(g.meaning || ''), g.ko || ''].filter(Boolean).join(' / '),
           textOf(g) + ' ' + l.title + ' ' + (l.titleKo || ''), u + encodeURIComponent(g.pattern));
