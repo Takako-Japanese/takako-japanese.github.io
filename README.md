@@ -21,15 +21,15 @@
 | `scenes/drama.html` | ドラマ・映画：作品別会話教材12＋すぐ使える日常セリフ54（初級19・中級21・上級14・6カテゴリ） |
 | `scenes/news.html` | ニュース記事：📰 毎朝のニュース15本（`data/daily-news.json`）＋ 📖 雑学記事6本（要約・語彙・質問・元記事リンク） |
 | `scenes/graph30.html` | 上級グラフ説明・口頭練習30選（6分野×5テーマ、`data/graph30.json`） |
-| `tools/index.html` | 辞書・ツールの入口（クイック入口＋語彙帳・い形容詞・な形容詞・オノマトペ52語・漢字音訓入門・敬語早見表・助詞・数字・旅行用語集・五十音表のカード） |
+| `tools/index.html` | 辞書・ツールの入口（クイック入口＋語彙帳・い形容詞・な形容詞・オノマトペ82語・漢字音訓入門・敬語早見表・助詞・数字・旅行用語集・五十音表のカード） |
 | `tools/vocab.html` | 語彙帳：200語（初級24・中級64・上級32・ビジネス32・ニュース48、レベル別・ジャンル別・検索・テスト）＋ 🎨 い形容詞・な形容詞（`?sub=adj`、97語＝い形容詞57・な形容詞40・い終わり6） |
-| `tools/onomatopoeia.html` | 🔊 オノマトペ52語（5カテゴリ：4カテゴリ×10語＋📱 ウェブトゥーン・漫画12語・強弱ペア6組・検索・「覚えた」保存 `onomatopoeia:done:v1`） |
+| `tools/onomatopoeia.html` | 🔊 オノマトペ82語（5カテゴリ：4カテゴリ×10語＋📱 ウェブトゥーン・漫画42語・強弱ペア9組・検索・「覚えた」保存 `onomatopoeia:done:v1`） |
 | `tools/kanji-reading.html` | 🈴 漢字の音読み・訓読み入門（3分ルール・同字異読12字・ミニクイズ6問） |
 | `jlpt/index.html` | JLPT：N3〜N1 2027年 予想試験問題1・2・3（全450問・3回分：予想試験問題1・2・3とも各レベル50問）／全体問題（模擬セット・まとめて採点／1問ずつ即解説）・カテゴリー別（文字・語彙・文法・読解・間違えた問題だけ）／韓国語解説つき |
 
 各ページのサブ表示は URL の `?sub=` で直接開けます（例：`levels/beginner.html?sub=joshi`、`levels/beginner.html?sub=position`、`levels/beginner.html?sub=compound`、`levels/beginner.html?sub=compare`、`levels/intermediate.html?sub=discussion`、`levels/intermediate.html?sub=native`、`levels/advanced.html?sub=discussion`、`scenes/business.html?sub=graph`、`scenes/business.html?sub=email`、`scenes/business.html?sub=chat`、`scenes/travel.html?sub=terms`、`scenes/travel.html?sub=real`、`tools/vocab.html?sub=adj`）。
 
-トップ最上段の検索バーはサイト内検索です（`assets/js/home-search.js`）。語彙帳・い形容詞・な形容詞・五十音・数字・位置表現・複合動詞・助詞・初級／中級／上級の文法と読み物・中級ネイティブ表現・ドラマ・ニュース・ビジネス・旅行・オノマトペ52語・漢字音訓12字（ルール・法則・例外・クイズ含む）の各データを横断して検索し、結果から各ページの該当タブへ移動します。`?q=` で検索語を引き継げるページ：`levels/beginner.html?sub=grammar&q=…`、`levels/intermediate.html?sub=grammar&q=…`、`levels/intermediate.html?sub=readings&q=…`、`levels/intermediate.html?sub=native&q=…`、`levels/advanced.html?sub=readings&q=…`、`scenes/travel.html?sub=terms&q=…`、`tools/vocab.html?q=…`、`tools/vocab.html?sub=adj&q=…`、`tools/onomatopoeia.html?q=…`、`tools/kanji-reading.html?q=…`。
+トップ最上段の検索バーはサイト内検索です（`assets/js/home-search.js`）。語彙帳・い形容詞・な形容詞・五十音・数字・位置表現・複合動詞・助詞・初級／中級／上級の文法と読み物・中級ネイティブ表現・ドラマ・ニュース・ビジネス・旅行・オノマトペ82語・漢字音訓12字（ルール・法則・例外・クイズ含む）の各データを横断して検索し、結果から各ページの該当タブへ移動します。`?q=` で検索語を引き継げるページ：`levels/beginner.html?sub=grammar&q=…`、`levels/intermediate.html?sub=grammar&q=…`、`levels/intermediate.html?sub=readings&q=…`、`levels/intermediate.html?sub=native&q=…`、`levels/advanced.html?sub=readings&q=…`、`scenes/travel.html?sub=terms&q=…`、`tools/vocab.html?q=…`、`tools/vocab.html?sub=adj&q=…`、`tools/onomatopoeia.html?q=…`、`tools/kanji-reading.html?q=…`。
 
 件数表示は `assets/js/home.js` が `data/*.json` から計算して `[data-count]` に反映します（静的値はフォールバック）。韓国語／日本語切替は全ページ右上（`assets/js/i18n.js`、`localStorage` `site:lang`、`?lang=ko`）。
 
@@ -62,7 +62,7 @@
 │   ├── weekly-readings.json … 中級 40分読み物5本
 │   ├── daily-news.json      … 毎朝のニュース15本（7ジャンル）
 │   ├── drama-daily.json     … すぐ使える日常セリフ54（初級19・中級21・上級14・6カテゴリ）
-│   ├── onomatopoeia.json    … オノマトペ52語（5カテゴリ：4カテゴリ×10語＋ウェブトゥーン・漫画12語・強弱ペア6組）
+│   ├── onomatopoeia.json    … オノマトペ82語（5カテゴリ：4カテゴリ×10語＋ウェブトゥーン・漫画42語・強弱ペア9組）
 │   ├── kanji-reading.json   … 漢字の音読み・訓読み入門（ルール3・法則3・注意2・同字異読12字・クイズ6問）
 │   ├── graph30.json         … 上級グラフ説明30選（6分野×5テーマ）
 │   └── jlpt-practice.json   … JLPT 予想試験問題（exams[] の回次構造。exam-2027-01＝2027年 予想試験問題1、N3・N2・N1 各50問・計150問／exam-2027-02＝2027年 予想試験問題2、各50問・計150問／exam-2027-03＝2027年 予想試験問題3、各50問・計150問。累計450問・3回分。日本語＋韓国語解説）
@@ -94,7 +94,7 @@
         ├── graph30.js         … 上級グラフ説明30選ページ
         ├── vocab.js           … 語彙帳ページ（200語＋タブ切替）
         ├── adjectives.js      … 語彙帳「い形容詞・な形容詞」タブ
-        ├── onomatopoeia.js    … オノマトペ52語ページ
+        ├── onomatopoeia.js    … オノマトペ82語ページ
         ├── kanji-reading.js   … 漢字の音読み・訓読み入門ページ
         └── jlpt.js            … JLPT 予想試験問題ページ（全体問題／カテゴリー別・即解説／まとめて採点・成績保存 jlpt:practice:v1）
 ```
