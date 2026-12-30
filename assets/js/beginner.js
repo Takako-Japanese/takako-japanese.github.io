@@ -313,10 +313,28 @@
   }
 
   /* ============ 助詞一覧表 ============ */
+  /* 韓国語での読み方バッジ（表示中の言語に合わせて「읽는 법／読み方」を出し分け） */
+  function joshiReadBadgeHtml() {
+    return '<span class="joshi-read-badge"><span class="joshi-badge-ko" lang="ko">읽는 법</span><span class="joshi-badge-ja" lang="ja">読み方</span></span>';
+  }
+
+  function joshiReadCellHtml(r) {
+    var key = !!r.readKey;
+    return '<td class="joshi-read' + (key ? ' is-key' : '') + '">' +
+      '<div class="joshi-read-top">' +
+      (key ? joshiReadBadgeHtml() : '') +
+      '<span class="joshi-read-main" lang="ko">' + esc(r.readKo) + '</span>' +
+      (r.readJa ? '<span class="joshi-read-ja" lang="ja">(' + esc(r.readJa) + ')</span>' : '') +
+      '</div>' +
+      (r.readTip ? '<div class="joshi-read-tip" lang="ko">' + esc(r.readTip) + '</div>' : '') +
+      '</td>';
+  }
+
   function joshiRowHtml(r) {
-    var hay = [r.particle, r.usage, r.ko, r.jp, r.kr, r.note].join(' ').toLowerCase();
-    return '\n      <tr data-joshi-hay="' + esc(hay) + '">\n' +
+    var hay = [r.particle, r.readKo, r.readJa, r.readTip, r.usage, r.ko, r.jp, r.kr, r.note].join(' ').toLowerCase();
+    return '\n      <tr' + (r.readKey ? ' class="is-readkey"' : '') + ' data-joshi-hay="' + esc(hay) + '">\n' +
       '        <td><span class="joshi-particle" lang="ja">' + esc(r.particle) + '</span></td>\n' +
+      '        ' + joshiReadCellHtml(r) + '\n' +
       '        <td>' + esc(r.usage) + '</td>\n' +
       '        <td lang="ko">' + esc(r.ko) + '</td>\n' +
       '        <td>\n' +
@@ -347,7 +365,10 @@
   function renderJoshi() {
     var box = el('beg-joshi-view');
     if (!box) return;
-    var joshiHay = function (t) { return [t.title, t.subtitle].concat(t.headers || []).concat((t.rows || []).reduce(function (a, r) { return a.concat(r); }, [])).concat([t.tip || '']).join(' ').toLowerCase(); };
+    var joshiHay = function (t) {
+      var readHay = ((t.readingKo && t.readingKo.items) || []).map(function (it) { return [it.particle, it.readKo, it.readJa, it.tip].join(' '); }).join(' ');
+      return [t.title, t.subtitle].concat(t.headers || []).concat((t.rows || []).reduce(function (a, r) { return a.concat(r); }, [])).concat([t.tip || '', readHay]).join(' ').toLowerCase();
+    };
     var secHtml = [JOSHI.kaku, JOSHI.fuku].map(joshiTableHtml).join('');
     var cmpHtml = (JOSHI.comparisons || []).map(function (t) { return UI.cmpTableHtml(t, { anchor: t.id, dataHay: joshiHay(t) }); }).join('');
     box.innerHTML =
@@ -356,10 +377,15 @@
       '          <span class="tag cat">初級・基礎</span>\n' +
       '          <span class="tag">格助詞10・副助詞・終助詞10・使い分け4組</span>\n' +
       '        </div>\n' +
-      '        <h2 style="margin:0 0 6px;font-size:18px;">助詞一覧表（韓国語解説付き）</h2>\n' +
-      '        <p style="margin:0;font-size:13.5px;color:var(--quiet);line-height:1.65;">初級でよく使う助詞を「① 基本の格助詞・頻出助詞10個」「② よく使う副助詞・並立・終助詞10個」と、「③ 韓国語話者がよく迷う使い分け4組」のミニ比較表にまとめました。検索ボックスに助詞・韓国語・例文の言葉を入れると、該当する行だけに絞り込めます。</p>\n' +
+      '        <h2 style="margin:0 0 6px;font-size:18px;">助詞一覧表（韓国語解説・読み方付き）</h2>\n' +
+      '        <p style="margin:0;font-size:13.5px;color:var(--quiet);line-height:1.65;">初級でよく使う助詞を「① 基本の格助詞・頻出助詞10個」「② よく使う副助詞・並立・終助詞10個」と、「③ 韓国語話者がよく迷う使い分け4組」のミニ比較表にまとめました。各助詞には韓国語での読み方と発音のワンポイントも付けました。検索ボックスに助詞・韓国語・例文の言葉を入れると、該当する行だけに絞り込めます。</p>\n' +
+      '        <div class="joshi-read-legend">\n' +
+      '          ' + joshiReadBadgeHtml() + '\n' +
+      '          <span class="joshi-legend-ja" lang="ja">助詞の「は」は「わ」、「を」は「お」、「へ」は「え」と読みます。ほかの助詞にも、韓国語での読み方と発音のポイントを付けました。</span>\n' +
+      '          <span class="joshi-legend-ko" lang="ko">조사 「は」는 「와」, 「を」는 「お」, 「へ」는 「え」로 읽어요. 다른 조사에도 한국어 읽는 법과 발음 포인트를 붙였어요.</span>\n' +
+      '        </div>\n' +
       '        <div class="joshi-toolbar">\n' +
-      '          <input id="joshi-search" class="search-input joshi-search" type="search" placeholder="助詞・用法・韓国語・例文で探す（例：に、밖에、場所）">\n' +
+      '          <input id="joshi-search" class="search-input joshi-search" type="search" placeholder="助詞・読み方・用法・韓国語・例文で探す（例：に、와、밖에、場所）">\n' +
       '        </div>\n' +
       '        <div class="joshi-jump" aria-label="各表へ移動">\n' +
       '          <button type="button" class="chip" data-joshi-jump="joshi-kaku">格助詞10</button>\n' +

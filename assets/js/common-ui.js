@@ -25,6 +25,23 @@
     var rows = (t.rows || []).map(function (r) {
       return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
     }).join('');
+    /* 韓国語での読み方の補足（data/joshi.json の comparisons[].readingKo があるときだけ表示） */
+    var readItems = (t.readingKo && t.readingKo.items) || [];
+    var readHtml = readItems.length ?
+      '        <div class="cmp-reading" data-no-i18n>\n' +
+      '          <div class="cmp-reading-head">\n' +
+      '            <span class="joshi-read-badge"><span class="joshi-badge-ko" lang="ko">읽는 법</span><span class="joshi-badge-ja" lang="ja">読み方</span></span>\n' +
+      '            <span class="cmp-reading-title"><span class="joshi-legend-ja" lang="ja">この比較表の助詞の読み方</span><span class="joshi-legend-ko" lang="ko">이 비교표 조사의 읽는 법</span></span>\n' +
+      '          </div>\n' +
+      '          <ul class="cmp-reading-list">' + readItems.map(function (it) {
+        return '<li>' +
+          '<span class="cmp-reading-particle" lang="ja">「' + esc(it.particle) + '」</span>' +
+          '<span class="joshi-read-main" lang="ko">' + esc(it.readKo) + '</span>' +
+          (it.readJa ? '<span class="joshi-read-ja" lang="ja">(' + esc(it.readJa) + ')</span>' : '') +
+          (it.tip ? '<span class="cmp-reading-tip" lang="ko">' + esc(it.tip) + '</span>' : '') +
+          '</li>';
+      }).join('') + '</ul>\n' +
+      '        </div>\n' : '';
     return '\n      <div class="cmp-card"' + (o.anchor ? ' id="' + esc(o.anchor) + '"' : '') + (o.dataHay ? ' data-joshi-hay="' + esc(o.dataHay) + '"' : '') + '>\n' +
       '        <div class="cmp-head">\n' +
       '          <h3 class="cmp-title">' + esc(t.title || '') + '</h3>\n' +
@@ -37,6 +54,7 @@
       '          </table>\n' +
       '        </div>\n' +
       '        <div class="cmp-hint">表は横にスクロールできます（→）</div>\n' +
+      readHtml +
       (t.tip ? '        <div class="cmp-tip"><strong>使い分けのポイント：</strong>' + esc(t.tip) + '</div>\n' : '') +
       '      </div>\n    ';
   }

@@ -982,7 +982,7 @@ ruby rt {
 .joshi-scroll:focus { outline: 2px solid var(--key); outline-offset: 2px; }
 .joshi-hint { font-size: 11.5px; color: var(--quiet); margin: 6px 2px 0; }
 @media (min-width: 1000px) { .joshi-hint { display: none; } }
-.joshi-table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 900px; font-size: 13.5px; line-height: 1.65; color: var(--text); }
+.joshi-table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1120px; font-size: 13.5px; line-height: 1.65; color: var(--text); }
 .joshi-table th, .joshi-table td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; color: var(--text); }
 .joshi-table th:last-child, .joshi-table td:last-child { border-right: 0; }
 .joshi-table tbody tr:last-child td { border-bottom: 0; }
@@ -996,6 +996,64 @@ ruby rt {
 .joshi-particle { display: inline-block; font-size: 17px; font-weight: 800; line-height: 1.4; color: var(--key-ink); background: var(--key-soft); border: 1px solid var(--key); border-radius: 8px; padding: 1px 8px; white-space: nowrap; }
 .joshi-ex-jp { font-weight: 600; }
 .joshi-ex-ko { font-size: 12.5px; color: var(--quiet); margin-top: 1px; }
+
+/* 助詞一覧：韓国語での読み方（は・を・へは「읽는 법／読み方」バッジで強調） */
+.joshi-table td.joshi-read { min-width: 200px; max-width: 280px; }
+.joshi-read-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.joshi-read-main { font-size: 15.5px; font-weight: 800; line-height: 1.45; color: var(--key-ink); }
+.joshi-read-ja { font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+.joshi-read-tip { margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--text); word-break: keep-all; }
+.joshi-read-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.6; letter-spacing: .01em; white-space: nowrap;
+  color: #54452F; background: #F8F3EA; border: 1px solid #E0D0B4;
+}
+.joshi-read-badge .joshi-badge-ja { display: none; }
+html[data-lang="ja"] .joshi-read-badge .joshi-badge-ja { display: inline; }
+html[data-lang="ja"] .joshi-read-badge .joshi-badge-ko { display: none; }
+/* 例外発音（は・を・へ）の行を低彩度パステルでやわらかく強調 */
+.joshi-table tbody tr.is-readkey td,
+.joshi-table tbody tr.is-readkey td:first-child,
+.joshi-table tbody tr.is-readkey td:not(:first-child) { background: #FBF8F1; }
+.joshi-table tbody tr.is-readkey td.joshi-read.is-key { box-shadow: inset 3px 0 0 #E0D0B4; }
+.joshi-table tbody tr.is-readkey .joshi-read-tip { color: #54452F; }
+/* 表示中の言語に合わせて読み分け（凡例・比較表の読み方見出し） */
+.joshi-read-legend {
+  display: flex; align-items: flex-start; flex-wrap: wrap; gap: 4px 8px;
+  margin: 8px 0 0; padding: 8px 10px; border-radius: 12px;
+  background: #FBF8F1; border: 1px solid #EAE3D7;
+  font-size: 12.5px; line-height: 1.65; color: var(--quiet);
+}
+.joshi-read-legend .joshi-read-badge { flex: 0 0 auto; margin-top: 1px; }
+.joshi-read-legend .joshi-legend-ko { display: none; }
+html[data-lang="ko"] .joshi-read-legend .joshi-legend-ja,
+html[data-lang="ko"] .cmp-reading-title .joshi-legend-ja { display: none; }
+html[data-lang="ko"] .joshi-read-legend .joshi-legend-ko,
+html[data-lang="ko"] .cmp-reading-title .joshi-legend-ko { display: inline; }
+.cmp-reading-title .joshi-legend-ko { display: none; }
+
+/* 比較表の韓国語での読み方補足 */
+.cmp-reading {
+  margin-top: 10px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+}
+.cmp-reading-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 5px; }
+.cmp-reading-title { font-size: 12.5px; font-weight: 800; color: var(--quiet); }
+.cmp-reading-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cmp-reading-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12.5px; line-height: 1.6; }
+.cmp-reading-particle { font-size: 14px; font-weight: 800; color: var(--key-ink); white-space: nowrap; }
+.cmp-reading-tip { flex: 1 1 200px; min-width: 0; color: var(--text); word-break: keep-all; }
+@media (prefers-color-scheme: dark) {
+  .joshi-read-badge { color: #D9CFBC; background: #2D2922; border-color: #4B4133; }
+  .joshi-table tbody tr.is-readkey td,
+  .joshi-table tbody tr.is-readkey td:first-child,
+  .joshi-table tbody tr.is-readkey td:not(:first-child) { background: rgba(248, 196, 108, .09); }
+  .joshi-table tbody tr.is-readkey td.joshi-read.is-key { box-shadow: inset 3px 0 0 #6B5A3C; }
+  .joshi-table tbody tr.is-readkey .joshi-read-tip { color: #E7DCC7; }
+  .joshi-read-legend { background: rgba(248, 196, 108, .09); border-color: var(--line); }
+  .cmp-reading { background: var(--fill); }
+}
 
 /* 数字・助数詞・カレンダー一覧 */
 .num-top { margin-bottom: 14px; }
