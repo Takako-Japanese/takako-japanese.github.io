@@ -2277,7 +2277,9 @@
         '<p lang="ja" style="line-height:1.95;"><strong>⚠️ 韓国語話者が間違えやすい一言：</strong>' + dgRich(p.mistakeJa || '') + '</p>' +
         (p.mistakeKo ? '<p class="ko" lang="ko">' + esc(p.mistakeKo) + '</p>' : '') +
       '</div>' +
-      '<div class="dg-quiz-item" style="margin-top:8px;padding:8px 9px;">' + cmpQuizHtml(p.quiz || {}, '', '') + '</div>' +
+      '<div class="dg-quiz-item" style="margin-top:8px;padding:8px 9px;">' +
+        '<div class="dg-quiz-q" style="font-weight:800;color:var(--key-ink);margin-bottom:2px;">チェック問題 <span lang="ko" style="font-weight:700;font-size:11px;color:var(--quiet);">확인 문제</span></div>' +
+        cmpQuizHtml(p.quiz || {}, '', '') + '</div>' +
     '</article>';
   }
 
@@ -2306,7 +2308,7 @@
         '<div class="cmp-hint">表は横にスクロールできます（→）</div>' +
         (t.tip ? '<div class="cmp-tip"><strong>使い分けのポイント：</strong><span lang="ja">' + dgRich(t.tip) + '</span>' +
           (t.tipKo ? '<span lang="ko" style="display:block;margin-top:3px;font-size:12px;line-height:1.6;word-break:keep-all;">' + esc(t.tipKo) + '</span>' : '') + '</div>' : '') +
-        '<div class="chip-row" style="margin-top:10px;" aria-label="8組へジャンプ">' + chips + '</div>' +
+        '<div class="chip-row" style="margin-top:10px;flex-wrap:wrap;overflow-x:visible;" aria-label="8組へジャンプ">' + chips + '</div>' +
       '</div>' +
       '<div class="joken-detail" style="margin-top:12px;">' +
         '<div class="joken-head">' +
