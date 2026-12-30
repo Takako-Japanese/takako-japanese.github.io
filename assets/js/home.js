@@ -29,11 +29,20 @@
   function safe(p) { return p && typeof p.then === 'function' ? p.catch(function () { return null; }) : Promise.resolve(p); }
 
   async function init() {
+    // トップ／シーン別ハブの色別チップ用の件数：そのページにデータ先があるときだけ読み込む
+    function wants(key) { return !!document.querySelector('[data-count="' + key + '"]'); }
+    var wantAdvNative = wants('a-native');
+    var wantDramaDaily = wants('drama-daily');
+    var wantDnAll = wants('dn-all');
     var res = await Promise.all([Site.Data.portal(), Site.Data.gojuon(), Site.Data.joshi(), Site.Data.numbers(), Site.Data.travel(), Site.Data.adjectives(),
       safe(Site.loadJSON('data/mid-native.json')), safe(Site.loadJSON('data/mid-discussions.json')), safe(Site.loadJSON('data/discussions.json')),
-      safe(Site.loadJSON('data/daily-readings.json')), safe(Site.loadJSON('data/onomatopoeia.json')), safe(Site.loadJSON('data/kanji-reading.json'))]);
+      safe(Site.loadJSON('data/daily-readings.json')), safe(Site.loadJSON('data/onomatopoeia.json')), safe(Site.loadJSON('data/kanji-reading.json')),
+      wantAdvNative ? safe(Site.loadJSON('data/adv-native.json')) : Promise.resolve(null),
+      wantDramaDaily ? safe(Site.loadJSON('data/drama-daily.json')) : Promise.resolve(null),
+      wantDnAll ? safe(Site.loadJSON('data/daily-news.json')) : Promise.resolve(null)]);
     var DATA = res[0], GOJUON = res[1], JOSHI = res[2], NUM = res[3], TRAVEL = res[4], ADJ = res[5];
     var MIDNATIVE = res[6], MIDDISC = res[7], DISC = res[8], DAILYREAD = res[9], ONO = res[10], KANJI = res[11];
+    var ADVNATIVE = res[12], DRAMADAILY = res[13], DAILYNEWS = res[14];
     var vocabList = buildVocabList(DATA);
     var vocabByLevel = {}, vocabByGenre = {};
     vocabList.forEach(function (v) {
@@ -117,6 +126,14 @@
       'adj-na': (ADJ.naWords || []).length,
       'adj-iend': (ADJ.naWords || []).filter(function (w) { return w.iEnd; }).length
     };
+
+    /* 追加の件数：データが読めたときだけ上書き（読めなければHTMLの表記をそのまま残す） */
+    if (TRAVEL && TRAVEL.realTalk && TRAVEL.realTalk.groups) counts['travel-real'] = TRAVEL.realTalk.groups.length;
+    if (ADVNATIVE && ADVNATIVE.lessons) counts['a-native'] = ADVNATIVE.lessons.length;
+    if (DRAMADAILY && DRAMADAILY.categories) {
+      counts['drama-daily'] = DRAMADAILY.categories.reduce(function (a, c) { return a + ((c.items || []).length); }, 0);
+    }
+    if (DAILYNEWS && DAILYNEWS.articles) counts['dn-all'] = DAILYNEWS.articles.length;
 
     document.querySelectorAll('[data-count]').forEach(function (node) {
       var k = node.getAttribute('data-count');
