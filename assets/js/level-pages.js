@@ -1,6 +1,6 @@
 /* ============================================================
    日本語レッスン — 中級・上級ページ
-   文法・表現／会話（文化トーク・会話教材・ディスカッショントピック）／読み物
+   文法・表現／会話（文化トーク・会話教材・ディスカッショントピック）／コラム
    ============================================================ */
 (function () {
   'use strict';
@@ -334,7 +334,7 @@
       '        <ol class="q-list">' + t.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>\n' +
       '        <div class="action-bar">\n' +
       '          <button id="topic-done-btn" class="btn ' + (done ? 'done-on' : 'primary') + '" type="button">' + (done ? '授業済（解除する）' : 'このトピックを「授業済」にする') + '</button>\n' +
-      '          <button id="topic-open-reading" class="btn" type="button">このテーマの読み物を開く</button>\n' +
+      '          <button id="topic-open-reading" class="btn" type="button">このテーマのコラムを開く</button>\n' +
       '        </div>\n' +
       '      </article>\n    ';
     el('topic-back').addEventListener('click', function () {
@@ -359,7 +359,7 @@
     if (!l) return;
     var done = Progress.isMidDone(l.id);
     var body = l.kind === '文化・時事'
-      ? '\n        <h3 class="section-h">読み物小話</h3>\n        <div>\n' +
+      ? '\n        <h3 class="section-h">コラム小話</h3>\n        <div>\n' +
         (l.passage || []).map(function (p) {
           return '            <p class="mid-passage-jp">' + esc(p[0]) + '</p>\n            <p class="mid-passage-ko">' + esc(p[1]) + '</p>\n';
         }).join('') + '        </div>'
@@ -408,7 +408,7 @@
     });
   }
 
-  /* ---- 読み物（中級・上級） ---- */
+  /* ---- コラム（中級・上級） ---- */
   function renderReadings() {
     el('readings-list-view').style.display = 'block';
     el('reading-detail-view').style.display = 'none';
@@ -425,12 +425,12 @@
       return true;
     });
     var doneTotal = levelReadings.filter(function (r) { return Progress.isDone(r.id); }).length;
-    el('readings-count').textContent = level + 'の読み物 ' + filtered.length + '編を表示中';
+    el('readings-count').textContent = level + 'のコラム ' + filtered.length + '編を表示中';
     el('readings-done-count').textContent = '授業済 ' + doneTotal + ' / ' + levelReadings.length;
 
     var grid = el('readings-grid');
     if (!filtered.length) {
-      grid.innerHTML = '<div class="empty-note card">条件に合う読み物が見つかりませんでした。</div>';
+      grid.innerHTML = '<div class="empty-note card">条件に合うコラムが見つかりませんでした。</div>';
       return;
     }
     grid.innerHTML = '';
@@ -478,7 +478,7 @@
       '        <h3 class="section-h">会話・ディスカッション質問</h3>\n' +
       '        <ol class="q-list">' + r.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>\n' +
       '        <div class="action-bar">\n' +
-      '          <button id="mark-done-btn" class="btn ' + (done ? 'done-on' : 'primary') + '" type="button">' + (done ? '授業済（解除する）' : 'この読み物を「授業済」にする') + '</button>\n' +
+      '          <button id="mark-done-btn" class="btn ' + (done ? 'done-on' : 'primary') + '" type="button">' + (done ? '授業済（解除する）' : 'このコラムを「授業済」にする') + '</button>\n' +
       (r.url ? '          <a class="btn" href="' + esc(r.url) + '" target="_blank" rel="noopener">元の記事を見る</a>\n' : '') +
       '        </div>\n' +
       '      </article>\n    ';
@@ -861,7 +861,7 @@
     el('sub-conversation').textContent = isMid ? ('💬 会話（' + (MID_CULTURE.length + DRAMA_MID.length) + '）') : ('💬 会話（' + (DRAMA_ADV.length + ADV_TOPICS.length) + '）');
     var discBtn = el('sub-discussion');
     if (discBtn) discBtn.textContent = DISCUSSIONS ? ('🗣️ ディスカッション（' + DISCUSSIONS.themes.length + '）') : '🗣️ ディスカッション';
-    el('sub-readings').textContent = '📖 読み物（' + (isMid ? READINGS_MID.length : READINGS_ADV.length) + '）';
+    el('sub-readings').textContent = '📖 コラム（' + (isMid ? READINGS_MID.length : READINGS_ADV.length) + '）';
 
     // 中級専用の見出し（文化トーク・会話教材の分け）
     if (isMid) {
@@ -873,7 +873,7 @@
     var allowedSubs = ['conversation', 'readings', 'grammar'];
     if (!isMid && DISCUSSIONS) allowedSubs.push('discussion');
     state.sub = allowedSubs.indexOf(sub) !== -1 ? sub : 'grammar';
-    // URL の ?q= は読み物・文法・ディスカッションの検索の初期値（トップの検索結果から移動したとき）
+    // URL の ?q= はコラム・文法・ディスカッションの検索の初期値（トップの検索結果から移動したとき）
     var q0 = params.get('q');
     if (q0) {
       state.query = q0;
@@ -912,7 +912,7 @@
     host.appendChild(div);
   }
 
-  /* 共通の「← 前のページへ戻る」：詳細画面（文法・会話・ディスカッション・読み物）を開いていれば、先に一覧へ閉じる */
+  /* 共通の「← 前のページへ戻る」：詳細画面（文法・会話・ディスカッション・コラム）を開いていれば、先に一覧へ閉じる */
   document.addEventListener('site:back', function (e) {
     function shown(id) { var n = el(id); return !!(n && n.style.display !== 'none'); }
     var closed = false;

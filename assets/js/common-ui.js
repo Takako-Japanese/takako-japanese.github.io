@@ -142,7 +142,7 @@
       '      </article>\n    ';
   }
 
-  /* ---- 読み物の詳細ビュー ---- */
+  /* ---- コラムの詳細ビュー ---- */
   function readingHeadHtml(backId, backLabel) {
     return '\n      <div class="reader-head">\n' +
       '        <button id="' + backId + '" class="btn" type="button">' + esc(backLabel) + '</button>\n' +
@@ -154,7 +154,7 @@
       '      </div>\n    ';
   }
 
-  /* 読み物詳細のボタン類を配線する */
+  /* コラム詳細のボタン類を配線する */
   function bindReadingDetail(box, opts) {
     var back = box.querySelector('#' + opts.backId);
     if (back) back.addEventListener('click', opts.onBack);

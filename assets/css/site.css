@@ -1172,7 +1172,7 @@ ruby rt {
 }
 .news-guide .action-bar { margin-top: 10px; }
 
-/* レベル別サブ切替（初級／中級／上級：文法・会話・読み物 など） */
+/* レベル別サブ切替（初級／中級／上級：文法・会話・コラム など） */
 .level-seg {
   display: flex;
   flex-wrap: wrap;
@@ -1873,7 +1873,7 @@ a.quick-link:active { transform: scale(.98); }
 /* ---- 色別のクリックできるチップ（トップ「目的から探す」・シーン別ハブ） ---- */
 /* 同じジャンルは同じ色・絵文字・名前で統一する:
    初級=green / 中級=blue / 上級=purple / 旅行=teal / ビジネス=navy /
-   ドラマ・映画=rose / ニュース・読み物=amber / JLPT全体=crimson /
+   ドラマ・映画=rose / ニュース・コラム=amber / JLPT全体=crimson /
    語彙帳=brown / オノマトペ=plum / 漢字音訓=slate */
 .hp-c-green   { --c-bg: #E7F6ED; --c-bd: #8FD3AE; --c-ink: #0C5A34; --c-ac: #14804A; }
 .hp-c-blue    { --c-bg: #E6F2FC; --c-bd: #9CC8EC; --c-ink: #134E78; --c-ac: #1D6FA5; }
@@ -3805,7 +3805,7 @@ html[data-lang="ko"] .beg-to-top .top-ko { font-size: 13.5px; color: var(--text)
 #news-daily-view .stats-line { flex-wrap: wrap; gap: 2px 12px; }
 
 /* ============================================================
-   レベル別：📖 毎朝の読み物アーカイブ（data/daily-readings.json）— .dr-*
+   レベル別：📖 毎朝のコラムアーカイブ（data/daily-readings.json）— .dr-*
    年次タブ・レベルチップ・配信日/月タグ・日韓要約・重要語彙・質問・元記事リンク
    ============================================================ */
 .dr-section { margin-top: 22px; }

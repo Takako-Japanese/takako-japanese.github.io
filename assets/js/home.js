@@ -15,7 +15,7 @@
     });
     (DATA.readings || []).forEach(function (r) {
       (r.vocab || []).forEach(function (v) {
-        list.push({ level: v.level || r.level || '中級', category: v.category || r.category || '読み物' });
+        list.push({ level: v.level || r.level || '中級', category: v.category || r.category || 'コラム' });
       });
     });
     (DATA.businessArticles || []).forEach(function (a) {

@@ -1,5 +1,5 @@
 /* ============================================================
-   日本語レッスン — 📖 毎朝の読み物アーカイブ（data/daily-readings.json）
+   日本語レッスン — 📖 毎朝のコラムアーカイブ（data/daily-readings.json）
    レベル別ハブ（levels/index.html）に表示
    ・年次タブ（すべて / YYYY年・データから自動生成）
    ・レベル切替（すべて / 中級 / 上級）
@@ -177,7 +177,7 @@
           '</li>';
       }).join('') + '</ol>\n' +
       '        <div class="action-bar">\n' +
-      '          <button id="dr-done-btn" class="btn ' + (done ? 'done-on' : 'primary') + '" type="button">' + (done ? '授業済（解除する）' : 'この読み物を「授業済」にする') + '</button>\n' +
+      '          <button id="dr-done-btn" class="btn ' + (done ? 'done-on' : 'primary') + '" type="button">' + (done ? '授業済（解除する）' : 'このコラムを「授業済」にする') + '</button>\n' +
       '          <a class="btn" href="' + esc(r.url) + '" target="_blank" rel="noopener">元の記事を読む</a>\n' +
       '        </div>\n' +
       '      </article>\n    ';
@@ -231,7 +231,7 @@
 
     var box = el('dr-list');
     if (!filtered.length) {
-      box.innerHTML = '<div class="empty-note card">条件に合う毎朝の読み物が見つかりませんでした。年とレベルを「すべて」に戻すか、別のキーワードで探してみてください。</div>';
+      box.innerHTML = '<div class="empty-note card">条件に合う毎朝のコラムが見つかりませんでした。年とレベルを「すべて」に戻すか、別のキーワードで探してみてください。</div>';
       return;
     }
     var dates = [], groups = {};
@@ -314,7 +314,7 @@
   function showError(err) {
     var box = el('dr-list');
     if (!box) return;
-    box.innerHTML = '<div class="empty-note card">読み物アーカイブのデータを読み込めませんでした。ページを再読み込みしてください。（' + esc(err && err.message ? err.message : err) + '）</div>';
+    box.innerHTML = '<div class="empty-note card">コラムアーカイブのデータを読み込めませんでした。ページを再読み込みしてください。（' + esc(err && err.message ? err.message : err) + '）</div>';
   }
 
   /* 共通の「← 前のページへ戻る」：詳細を開いていれば、先に一覧へ閉じる */

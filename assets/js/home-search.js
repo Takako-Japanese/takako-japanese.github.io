@@ -322,12 +322,12 @@
     });
   }
 
-  /* ---- 読み物 ---- */
+  /* ---- コラム ---- */
   function buildReadingEntries(DATA) {
     (DATA.readings || []).forEach(function (r) {
       var isAdv = r.level === '上級';
       var url = (isAdv ? ROOT + 'levels/advanced.html?sub=readings&q=' : ROOT + 'levels/intermediate.html?sub=readings&q=') + encodeURIComponent(r.title);
-      add(r.level + ' 読み物', r.title, [r.category, r.source].filter(Boolean).join('・'), textOf(r), url);
+      add(r.level + ' コラム', r.title, [r.category, r.source].filter(Boolean).join('・'), textOf(r), url);
     });
   }
 
@@ -532,10 +532,10 @@
     var I = ROOT + 'levels/intermediate.html?sub=';
     var A = ROOT + 'levels/advanced.html?sub=';
     var S = ROOT + 'scenes/';
-    add('ページ', 'レベル別（初級・中級・上級）', '五十音表・文法・会話・読み物を、レベルに合わせて', 'レベル別 初級 中級 上級', ROOT + 'levels/index.html');
+    add('ページ', 'レベル別（初級・中級・上級）', '五十音表・文法・会話・コラムを、レベルに合わせて', 'レベル別 初級 中級 上級', ROOT + 'levels/index.html');
     add('ページ', 'シーン別（旅行・ビジネス・ドラマ・ニュース）', '旅行・ビジネス・ドラマ・ニュースの会話や記事', 'シーン別 旅行 ビジネス ドラマ ニュース', ROOT + 'scenes/index.html');
     add('ページ', '辞書・ツール（語彙帳・オノマトペ・漢字音訓・い形容詞・な形容詞・敬語早見表・助詞・数字）', '語彙帳・オノマトペ82語・漢字の音読み・訓読み入門・い形容詞・な形容詞・敬語早見表・助詞・数字・旅行用語集', '辞書 ツール 語彙帳 オノマトペ 擬音語 擬態語 漢字 音読み 訓読み 同字異読 い形容詞 な形容詞 形容詞 敬語早見表 助詞 数字 旅行用語集', ROOT + 'tools/index.html');
-    add('ページ', '毎朝の読み物アーカイブ（中級・上級）', '毎朝07:15更新の読み物。年・レベルで絞り込み、要約・語彙・質問つき', '毎朝 読み物 アーカイブ 中級 上級 読み物', ROOT + 'levels/index.html#daily-readings');
+    add('ページ', '毎朝のコラムアーカイブ（中級・上級）', '毎朝07:15更新のコラム。年・レベルで絞り込み、要約・語彙・質問つき', '毎朝 コラム アーカイブ 中級 上級 コラム', ROOT + 'levels/index.html#daily-readings');
     add('ページ', 'JLPT 予想試験問題（N3・N2・N1 全450問・3回分）', '2027年 予想試験問題1・2・3。全体問題（模擬セット）とカテゴリー別で演習', 'JLPT N3 N2 N1 予想試験問題 予想問題 練習 模擬 文字 語彙 文法 読解 漢字 聴解 2027', ROOT + 'jlpt/index.html');
     add('JLPT', 'JLPT N3 予想試験問題1（50問）', '文字・語彙20・文法20・読解10／全体問題・カテゴリー別', 'JLPT N3 予想試験問題 予想問題 練習 文字 語彙 文法 読解', ROOT + 'jlpt/index.html?level=N3');
     add('JLPT', 'JLPT N3 予想試験問題2（50問）', '文字・語彙20・文法20・読解10／全体問題・カテゴリー別', 'JLPT N3 予想試験問題2 予想問題 練習 文字 語彙 文法 読解', ROOT + 'jlpt/index.html?level=N3&exam=exam-2027-02');
@@ -556,10 +556,10 @@
     add('初級 ページ', '助詞一覧表（韓国語解説つき）', '基本の助詞10・副助詞など10・使い分け4組', '助詞一覧 助詞 じょし', B + 'joshi');
     add('中級 ページ', '中級 文法・表現', '文法・表現35（表現15・文法ノート20）', '中級 文法 表現', I + 'grammar');
     add('中級 ページ', '中級 会話', '文化トーク・ドラマ風会話', '中級 会話', I + 'conversation');
-    add('中級 ページ', '中級 読み物', '読み物8編', '中級 読み物', I + 'readings');
+    add('中級 ページ', '中級 コラム', 'コラム8編', '中級 コラム', I + 'readings');
     add('上級 ページ', '上級 文法', 'N1重要文法', '上級 文法', A + 'grammar');
     add('上級 ページ', '上級 会話', 'ドラマ風会話＋ディスカッショントピック', '上級 会話 ディスカッション', A + 'conversation');
-    add('上級 ページ', '上級 読み物', '読み物4編', '上級 読み物', A + 'readings');
+    add('上級 ページ', '上級 コラム', 'コラム4編', '上級 コラム', A + 'readings');
     add('ページ', '旅行 — 3泊4日の日本旅行', 'シーン別会話11・リアル表現11テーマ・旅行用語集72語', '旅行 3泊4日 日本旅行', S + 'travel.html');
     add('ページ', 'ビジネス — 2026年基準の実務表現', '会話・敬語・記事・メール・チャット・ミーティング・プレゼン・グラフ説明', 'ビジネス 敬語 メール チャット ミーティング プレゼンテーション グラフ', S + 'business.html');
     add('ページ', 'ドラマ・映画 — ひとこと表現と会話', '12教材', 'ドラマ 映画', S + 'drama.html');

@@ -1,6 +1,6 @@
 /* ============================================================
-   日本語レッスン — 中級：📚 40分読み物（weekly-readings）
-   ・levels/intermediate.html に新タブ「📚 40分読み物」（?sub=reading40）
+   日本語レッスン — 中級：📚 40分コラム（weekly-readings）
+   ・levels/intermediate.html に新タブ「📚 40分コラム」（?sub=reading40）
    ・data/weekly-readings.json（ことばコラム3本＋ストーリー2本／毎週金曜追加）
    ・年次タブ（すべて／YYYY年・データから自動生成）・カテゴリ絞り込み
    ・月タグ（YYYY-MM）・配信日タグ（YYYY-MM-DD）・検索
@@ -133,7 +133,7 @@
     return '<div class="reader-head wr-detail-head">' +
         '<button id="wr-back" class="btn" type="button">' + esc(tr('← 一覧へ戻る', '← 목록으로')) + '</button>' +
         '<button id="wr-done" class="btn wr-done-btn ' + (done ? 'done-on' : 'primary') + '" type="button" aria-pressed="' + (done ? 'true' : 'false') + '">' +
-          esc(done ? tr('授業済（解除する）', '수업 완료(해제)') : tr('この読み物を「授業済」にする', '이 읽기 자료를 「수업 완료」로 표시')) +
+          esc(done ? tr('授業済（解除する）', '수업 완료(해제)') : tr('このコラムを「授業済」にする', '이 칼럼을 「수업 완료」로 표시')) +
         '</button>' +
       '</div>' +
       '<article class="card wr-article">' +
@@ -315,8 +315,8 @@
     if (!box) return;
     if (!shown.length) {
       box.innerHTML = '<div class="empty-note card wr-empty">' +
-        esc(tr('条件に合う読み物が見つかりませんでした。年・カテゴリを「すべて」に戻すか、別のキーワードで探してみてください。',
-               '조건에 맞는 읽기 자료를 찾지 못했습니다. 연도·카테고리를 「전체」로 되돌리거나 다른 키워드로 찾아보세요.')) + '</div>';
+        esc(tr('条件に合うコラムが見つかりませんでした。年・カテゴリを「すべて」に戻すか、別のキーワードで探してみてください。',
+               '조건에 맞는 칼럼을 찾지 못했습니다. 연도·카테고리를 「전체」로 되돌리거나 다른 키워드로 찾아보세요.')) + '</div>';
       return;
     }
     box.innerHTML = shown.map(cardHtml).join('');
@@ -349,7 +349,7 @@
         '<div class="controls wr-controls">' +
           '<input id="wr-search" class="search-input" type="search" value="' + esc(state.query) + '" placeholder="' +
             esc(tr('タイトル・著者・キーワードで探す（日本語・韓国語）', '제목·저자·키워드로 찾기(일본어·한국어)')) + '" aria-label="' +
-            esc(tr('40分読み物を検索', '40분 읽기 검색')) + '">' +
+            esc(tr('40分コラムを検索', '40분 칼럼 검색')) + '">' +
           '<div class="wr-filter-label" id="wr-year-label">' +
             esc(tr('年で絞り込み（データに新しい年が増えるとタブが自動で増えます）', '연도로 필터링(데이터에 새 연도가 생기면 탭이 자동으로 늘어납니다)')) + '</div>' +
           '<div id="wr-year-row" class="wr-year-row" role="group" aria-labelledby="wr-year-label"></div>' +
@@ -381,8 +381,8 @@
     var tab = el(TAB_ID);
     if (!tab) return;
     tab.textContent = isKo()
-      ? ('📚 40분 읽기(' + items().length + ')')
-      : ('📚 40分読み物（' + items().length + '）');
+      ? ('📚 40분 칼럼(' + items().length + ')')
+      : ('📚 40分コラム（' + items().length + '）');
   }
   function ensureTabVisible() {
     var tab = el(TAB_ID), seg = el('sub-seg');
