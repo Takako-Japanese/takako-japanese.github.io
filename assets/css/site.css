@@ -2714,6 +2714,19 @@ a.chip-link:active { transform: scale(.97); }
 .dg-quiz-ans { font-size: 13px; font-weight: 800; color: var(--key-ink); }
 
 /* ---- 文法 bl16：希望・願望（〜たい・〜たがる／ほしい・欲しがる） ---- */
+.dg-mx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.dg-mx-corner, .dg-mx-col { display: none; }
+.dg-mx-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; font-size: 13px; font-weight: 800; color: var(--key-ink); background: var(--card); border: 1px solid var(--key); border-radius: 10px; padding: 5px 10px; line-height: 1.5; }
+.dg-mx-row span { font-size: 11px; font-weight: 700; color: var(--quiet); }
+.dg-mx-tag { font-size: 10.5px; font-weight: 800; color: var(--sky); background: var(--sky-soft); border-radius: 999px; padding: 1px 8px; line-height: 1.7; }
+.dg-mx-tag span { font-weight: 700; }
+@media (min-width: 900px) {
+  .dg-mx { grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .dg-mx-corner { display: block; }
+  .dg-mx-col { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 13px; font-weight: 800; color: var(--key-ink); background: var(--key-soft); border-radius: 10px; padding: 6px 8px; line-height: 1.5; }
+  .dg-mx-col span { font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .dg-mx-row { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1px; }
+}
 .dg-ngok-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
 @media (min-width: 760px) { .dg-ngok-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .dg-ngok-item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
