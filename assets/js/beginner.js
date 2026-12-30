@@ -1,6 +1,6 @@
 /* ============================================================
    日本語レッスン — 初級ページ
-   五十音表（音声再生）・数字・助数詞・位置表現・助詞一覧・複合動詞・文法31・比較表10・会話6
+   五十音表（音声再生）・数字・助数詞・位置表現・助詞一覧・複合動詞・文法31・比較表12・会話6
    ============================================================ */
 (function () {
   'use strict';
@@ -23,6 +23,7 @@
     begSub: 'gojuon',
     begLevel: 'すべて',
     begQuery: '',
+    begCmpQuery: '',
     activeBegId: null,
     activeBegConvId: null,
     gojuonScript: (function () { var v = sessionStorage.getItem('ui:gojuonScript'); return (v === 'hira' || v === 'kata' || v === 'both') ? v : 'both'; })()
@@ -2100,7 +2101,292 @@
       '      </section>\n    ';
   }
 
-  /* ============ 初級：比較表（10種） ============ */
+  /* ============ 初級：比較表（12種） ============ */
+  /* ⑤ 相対敬語・⑥ 使い分けペア8組：ふりがな {漢字|かな} と強調 «…» は dgRich で描画 */
+  function cmpRuleBoxHtml(ruleJa, ruleKo) {
+    return '<div class="cmp-tip" style="margin-top:0;margin-bottom:9px;line-height:1.95;">' +
+      '<strong>1行ルール：</strong><span lang="ja">' + dgRich(ruleJa) + '</span>' +
+      (ruleKo ? '<span lang="ko" style="display:block;margin-top:3px;font-size:12px;line-height:1.6;font-weight:600;word-break:keep-all;">' + esc(ruleKo) + '</span>' : '') +
+      '</div>';
+  }
+
+  function cmpBiCellHtml(ja, ko) {
+    return '<div lang="ja" style="line-height:1.95;">' + dgRich(ja) + '</div>' +
+      (ko ? '<div lang="ko" style="margin-top:2px;font-size:11.5px;line-height:1.55;color:var(--quiet);font-weight:600;word-break:keep-all;">' + esc(ko) + '</div>' : '');
+  }
+
+  function cmpSubHeadHtml(ja, ko) {
+    return '<div class="cmp-head"><h4 class="cmp-title" style="font-size:14.5px;">' +
+      '<span lang="ja">' + dgRich(ja || '') + '</span>' +
+      (ko ? '<span lang="ko" style="display:block;font-size:11.5px;font-weight:700;color:var(--key-ink);margin-top:2px;word-break:keep-all;">' + esc(ko) + '</span>' : '') +
+      '</h4></div>';
+  }
+
+  function cmpQuizHtml(q, no, itemKey) {
+    var choices = (q.choices || []).map(function (c, i) {
+      var letter = String.fromCharCode(65 + i);
+      return '<div style="margin-top:3px;">' +
+        '<span lang="ja" style="font-size:12.5px;font-weight:700;line-height:1.95;">' + letter + '. ' + dgRich(c.ja) + '</span>' +
+        (c.ko ? '<span lang="ko" style="display:block;font-size:11px;line-height:1.5;color:var(--quiet);word-break:keep-all;">' + esc(c.ko) + '</span>' : '') +
+        '</div>';
+    }).join('');
+    return '<div class="dg-quiz-item"' + (itemKey ? ' data-cmp-item="' + esc(itemKey) + '"' : '') + '>' +
+      '<div class="dg-quiz-q" lang="ja" style="line-height:1.95;">' +
+        (no ? '<span style="color:var(--key-ink);font-weight:800;">' + esc(no) + '</span> ' : '') +
+        dgRich(q.qJa || q.q) + '</div>' +
+      (q.qKo ? '<div class="dg-quiz-qko" lang="ko">' + esc(q.qKo) + '</div>' : '') +
+      '<div style="margin-top:4px;padding:5px 8px;border-radius:9px;background:var(--fill);">' + choices + '</div>' +
+      '<div class="dg-quiz-a"><span class="dg-quiz-a-lbl">答え <span lang="ko">정답</span></span>' +
+        '<span class="dg-quiz-ans" lang="ja" style="line-height:1.95;">→ ' + dgRich(q.answerJa || '') + '</span></div>' +
+      (q.explainJa ? '<div class="dg-use-note" lang="ja" style="margin-top:3px;line-height:1.95;font-weight:600;">解説：' + dgRich(q.explainJa) + '</div>' : '') +
+      (q.explainKo ? '<div class="dg-use-noteko" lang="ko">' + esc(q.explainKo) + '</div>' : '') +
+    '</div>';
+  }
+
+  /* ⑤ 相対敬語（ウチとソト）：1行ルール → まとめ表 → 場面別マトリクス → NG→OK → ミニ確認 */
+  function uchiSotoHtml(t) {
+    var d = t.detail || {};
+    var heads = (t.headers || []).map(function (h) {
+      return '<th lang="ja">' + dgRich(h) + '</th>';
+    }).join('');
+    var rows = (t.rows || []).map(function (r) {
+      return '<tr>' + r.map(function (c, i) {
+        if (i === 3) return '<td lang="ko"><span style="font-size:12px;line-height:1.65;word-break:keep-all;">' + esc(c) + '</span></td>';
+        return '<td lang="ja" style="line-height:1.95;">' + dgRich(c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var html = '<section class="cmp-rich" id="cmp-uchi-soto">' +
+      '<div class="cmp-card" style="margin-top:12px;">' +
+        '<div class="cmp-head">' +
+          '<h3 class="cmp-title" lang="ja">' + esc(t.title) + '</h3>' +
+          (t.subtitle ? '<span class="cmp-sub" lang="ja">' + esc(t.subtitle) + '</span>' : '') +
+        '</div>' +
+        cmpRuleBoxHtml(d.ruleJa, d.ruleKo) +
+        '<div class="cmp-scroll" tabindex="0" role="region" aria-label="相対敬語 ウチとソト 比較表">' +
+          '<table class="cmp-table" style="min-width:560px;">' +
+            '<thead><tr>' + heads + '</tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="cmp-hint">表は横にスクロールできます（→）</div>' +
+        (t.tip ? '<div class="cmp-tip"><strong>使い分けのポイント：</strong><span lang="ja">' + dgRich(t.tip) + '</span>' +
+          (t.tipKo ? '<span lang="ko" style="display:block;margin-top:3px;font-size:12px;line-height:1.6;word-break:keep-all;">' + esc(t.tipKo) + '</span>' : '') + '</div>' : '') +
+      '</div>';
+
+    var mx = d.matrix || {};
+    if (mx.rows && mx.rows.length) {
+      var mHeads = (mx.headers || []).map(function (h) {
+        return '<th lang="ja">' + dgRich(h.ja) +
+          '<span lang="ko" style="display:block;font-size:10.5px;font-weight:700;color:var(--quiet);white-space:normal;word-break:keep-all;">' + esc(h.ko) + '</span></th>';
+      }).join('');
+      var mRows = mx.rows.map(function (r, ri) {
+        var cells = (r.cells || []).map(function (c) {
+          return '<td>' + cmpBiCellHtml(c.ja, c.ko) + '</td>';
+        }).join('');
+        return '<tr data-cmp-item="matrix-' + ri + '">' +
+          '<td lang="ja" style="line-height:1.9;">' + dgRich(r.labelJa) +
+            '<span lang="ko" style="display:block;font-size:10.5px;font-weight:700;color:var(--quiet);white-space:normal;word-break:keep-all;">' + esc(r.labelKo) + '</span></td>' +
+          cells + '</tr>';
+      }).join('');
+      html += '<div class="cmp-card" data-cmp-group="matrix" style="margin-top:12px;">' +
+        cmpSubHeadHtml(mx.titleJa, mx.titleKo) +
+        '<div class="cmp-scroll" tabindex="0" role="region" aria-label="場面別マトリクス">' +
+          '<table class="cmp-table" style="min-width:560px;">' +
+            '<thead><tr>' + mHeads + '</tr></thead><tbody>' + mRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="cmp-hint">表は横にスクロールできます（→）</div>' +
+      '</div>';
+    }
+
+    var ng = d.ngok || {};
+    if (ng.items && ng.items.length) {
+      var ngItems = ng.items.map(function (p, i) {
+        return '<div class="dg-ngok-item" data-cmp-item="ngok-' + i + '">' +
+          '<div class="nog-ng" lang="ja" style="line-height:1.9;">' + dgRich(p.ng) + '</div>' +
+          (p.ngKo ? '<div class="dg-ngok-ko" lang="ko">' + esc(p.ngKo) + '</div>' : '') +
+          '<div class="nog-ok" lang="ja" style="line-height:1.9;margin-top:3px;">' + dgRich(p.ok) + '</div>' +
+          (p.okKo ? '<div class="dg-ngok-ko" lang="ko">' + esc(p.okKo) + '</div>' : '') +
+          (p.pointJa ? '<div class="dg-use-note" lang="ja" style="line-height:1.9;font-weight:600;">' + dgRich(p.pointJa) + '</div>' : '') +
+          (p.pointKo ? '<div class="dg-use-noteko" lang="ko">' + esc(p.pointKo) + '</div>' : '') +
+        '</div>';
+      }).join('');
+      html += '<div class="cmp-card" data-cmp-group="ngok" style="margin-top:12px;">' +
+        cmpSubHeadHtml(ng.titleJa, ng.titleKo) +
+        '<div class="dg-ngok-list">' + ngItems + '</div>' +
+      '</div>';
+    }
+
+    var qz = d.quiz || {};
+    if (qz.items && qz.items.length) {
+      var qItems = qz.items.map(function (q, i) {
+        return cmpQuizHtml(q, q.no, 'quiz-' + i);
+      }).join('');
+      html += '<div class="cmp-card" data-cmp-group="quiz" style="margin-top:12px;">' +
+        cmpSubHeadHtml(qz.titleJa, qz.titleKo) +
+        '<div class="dg-quiz-list dg-quiz-4">' + qItems + '</div>' +
+      '</div>';
+    }
+    return html + '</section>';
+  }
+
+  /* ⑥ よく迷う使い分けペア集（厳選8組）：1行ルール → 比較表 → 対比例文 → 間違えやすい一言 → チェック問題 */
+  function cmpPairCardHtml(p) {
+    var t = p.table || {};
+    var ncol = Math.max(1, (t.headers || []).length - 1);
+    var theads = (t.headers || []).map(function (h) {
+      return '<th lang="ja">' + dgRich(h.ja || '') +
+        (h.ko ? '<span lang="ko" style="display:block;font-size:10.5px;font-weight:700;color:var(--quiet);white-space:normal;word-break:keep-all;">' + esc(h.ko) + '</span>' : '') +
+        '</th>';
+    }).join('');
+    var trows = (t.rows || []).map(function (r) {
+      var cells = (r.cells || []).map(function (c) {
+        return '<td>' + cmpBiCellHtml(c.ja, c.ko) + '</td>';
+      }).join('');
+      return '<tr><td lang="ja" style="line-height:1.9;">' + dgRich(r.labelJa || '') +
+        (r.labelKo ? '<span lang="ko" style="display:block;font-size:10.5px;font-weight:700;color:var(--quiet);white-space:normal;word-break:keep-all;">' + esc(r.labelKo) + '</span>' : '') +
+        '</td>' + cells + '</tr>';
+    }).join('');
+    var minw = ncol >= 3 ? 'min-width:520px;' : 'min-width:0;';
+    var exs = (p.examples || []).map(function (e) {
+      return '<li class="joken-ex">' +
+        '<span class="joken-tag" lang="ja" style="display:inline-block;margin-bottom:2px;">' + dgRich(e.tagJa || '') + '</span>' +
+        '<span class="joken-ex-ja" lang="ja">' + dgRich(e.ja || '') + '</span>' +
+        (e.ko ? '<span class="joken-ex-ko" lang="ko">' + esc(e.ko) + '</span>' : '') +
+      '</li>';
+    }).join('');
+    return '<article class="joken-card" id="' + esc(p.id) + '" data-cmp-item="' + esc(p.id) + '" data-cmp-keys="' + esc(p.keys || '') + '">' +
+      '<div class="joken-card-top">' +
+        '<span class="joken-badge" lang="ja">' + dgRich(p.badgeJa || '') + '</span>' +
+        (p.badgeKo ? '<span class="joken-tag" lang="ko">' + esc(p.badgeKo) + '</span>' : '') +
+      '</div>' +
+      '<h5 class="joken-catch" lang="ja" style="font-size:14.5px;margin-top:6px;">' + dgRich(p.titleJa || '') + '</h5>' +
+      (p.titleKo ? '<p class="joken-catch ko" lang="ko">' + esc(p.titleKo) + '</p>' : '') +
+      '<div class="joken-form">' +
+        '<span class="joken-form-main" lang="ja" style="line-height:1.95;">1行ルール：' + dgRich(p.ruleJa || '') + '</span>' +
+        (p.ruleKo ? '<span class="joken-form-note ko" lang="ko">' + esc(p.ruleKo) + '</span>' : '') +
+      '</div>' +
+      '<div class="cmp-scroll" style="margin-top:8px;" tabindex="0" role="region" aria-label="' + esc(dgPlain(p.badgeJa || '')) + ' 比較表">' +
+        '<table class="cmp-table" style="' + minw + '">' +
+          '<thead><tr>' + theads + '</tr></thead><tbody>' + trows + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<div class="cmp-hint">表は横にスクロールできます（→）</div>' +
+      '<ul class="joken-exs">' + exs + '</ul>' +
+      '<div class="joken-point">' +
+        '<p lang="ja" style="line-height:1.95;"><strong>⚠️ 韓国語話者が間違えやすい一言：</strong>' + dgRich(p.mistakeJa || '') + '</p>' +
+        (p.mistakeKo ? '<p class="ko" lang="ko">' + esc(p.mistakeKo) + '</p>' : '') +
+      '</div>' +
+      '<div class="dg-quiz-item" style="margin-top:8px;padding:8px 9px;">' + cmpQuizHtml(p.quiz || {}, '', '') + '</div>' +
+    '</article>';
+  }
+
+  function tsukaiwakeHtml(t) {
+    var d = t.detail || {};
+    var heads = (t.headers || []).map(function (h) { return '<th lang="ja">' + dgRich(h) + '</th>'; }).join('');
+    var rows = (t.rows || []).map(function (r) {
+      return '<tr>' + r.map(function (c) { return '<td lang="ja" style="line-height:1.95;">' + dgRich(c) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var chips = (d.pairs || []).map(function (p) {
+      return '<button type="button" class="chip cmp-jump-chip" data-cmp-jump="' + esc(p.id) + '">' + esc(dgPlain(p.badgeJa || '')) + '</button>';
+    }).join('');
+    var pairsHtml = (d.pairs || []).map(function (p) { return cmpPairCardHtml(p); }).join('');
+    return '<section class="cmp-rich" id="cmp-tsukaiwake">' +
+      '<div class="cmp-card" style="margin-top:12px;">' +
+        '<div class="cmp-head">' +
+          '<h3 class="cmp-title" lang="ja">' + esc(t.title) + '</h3>' +
+          (t.subtitle ? '<span class="cmp-sub" lang="ja">' + esc(t.subtitle) + '</span>' : '') +
+        '</div>' +
+        cmpRuleBoxHtml(d.ruleJa, d.ruleKo) +
+        '<div class="cmp-scroll" tabindex="0" role="region" aria-label="使い分けペア8組 一覧表">' +
+          '<table class="cmp-table" style="min-width:620px;">' +
+            '<thead><tr>' + heads + '</tr></thead><tbody>' + rows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="cmp-hint">表は横にスクロールできます（→）</div>' +
+        (t.tip ? '<div class="cmp-tip"><strong>使い分けのポイント：</strong><span lang="ja">' + dgRich(t.tip) + '</span>' +
+          (t.tipKo ? '<span lang="ko" style="display:block;margin-top:3px;font-size:12px;line-height:1.6;word-break:keep-all;">' + esc(t.tipKo) + '</span>' : '') + '</div>' : '') +
+        '<div class="chip-row" style="margin-top:10px;" aria-label="8組へジャンプ">' + chips + '</div>' +
+      '</div>' +
+      '<div class="joken-detail" style="margin-top:12px;">' +
+        '<div class="joken-head">' +
+          '<h4 class="joken-h" lang="ja">8組の詳解 <span lang="ko">8세트 상세 해설</span></h4>' +
+          (d.leadJa ? '<p class="joken-lead" lang="ja">' + dgRich(d.leadJa) + '</p>' : '') +
+          (d.leadKo ? '<p class="joken-lead ko" lang="ko">' + esc(d.leadKo) + '</p>' : '') +
+        '</div>' +
+        '<div class="joken-grid" style="grid-template-columns:1fr;">' + pairsHtml + '</div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* 比較表タブ内の絞り込み検索（表・ペア・NG・確認問題を横断） */
+  function cmpNorm(s) {
+    var t = String(s == null ? '' : s);
+    if (t.normalize) t = t.normalize('NFKC');
+    t = t.toLowerCase();
+    t = t.replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    return t;
+  }
+
+  function applyCmpFilter(qRaw) {
+    var box = el('beg-compare-view');
+    if (!box) return;
+    var q = cmpNorm(String(qRaw == null ? '' : qRaw).trim());
+    var terms = q.split(/\s+/).filter(Boolean);
+    var units = box.querySelectorAll('.cmp-unit');
+    var shownUnits = 0, shownCount = 0;
+    units.forEach(function (unit) {
+      var keyStr = unit.getAttribute('data-cmp-keys') || '';
+      var titleEl = unit.querySelector('.cmp-title');
+      var items = unit.querySelectorAll('[data-cmp-item]');
+      if (!terms.length) {
+        unit.style.display = '';
+        items.forEach(function (it) { it.style.display = ''; });
+        unit.querySelectorAll('[data-cmp-group]').forEach(function (g) { g.style.display = ''; });
+        shownUnits++;
+        return;
+      }
+      var titleHay = cmpNorm((titleEl ? titleEl.textContent : '') + ' ' + keyStr);
+      var titleMatch = terms.every(function (w) { return titleHay.indexOf(w) !== -1; });
+      if (!items.length) {
+        var hay = cmpNorm(unit.textContent + ' ' + keyStr);
+        var okU = terms.every(function (w) { return hay.indexOf(w) !== -1; });
+        unit.style.display = okU ? '' : 'none';
+        if (okU) { shownUnits++; shownCount++; }
+        return;
+      }
+      var any = false;
+      items.forEach(function (it) {
+        var ih = cmpNorm(it.textContent + ' ' + (it.getAttribute('data-cmp-keys') || ''));
+        var ok = titleMatch || terms.every(function (w) { return ih.indexOf(w) !== -1; });
+        it.style.display = ok ? '' : 'none';
+        if (ok) { any = true; shownCount++; }
+      });
+      unit.querySelectorAll('[data-cmp-group]').forEach(function (g) {
+        var its = g.querySelectorAll('[data-cmp-item]');
+        if (!its.length) return;
+        var anyVisible = false;
+        its.forEach(function (it) { if (it.style.display !== 'none') anyVisible = true; });
+        g.style.display = anyVisible ? '' : 'none';
+      });
+      unit.style.display = any ? '' : 'none';
+      if (any) shownUnits++;
+    });
+    var line = el('beg-cmp-count-line');
+    var countEl = el('beg-cmp-count');
+    if (!line || !countEl) return;
+    if (!terms.length) {
+      line.style.display = 'none';
+      countEl.textContent = '';
+    } else if (!shownUnits) {
+      line.style.display = 'flex';
+      countEl.textContent = '該当する比較表・ペアが見つかりませんでした。別の言葉で試してください（例：まで、から、ウチ）。';
+    } else {
+      line.style.display = 'flex';
+      countEl.textContent = '一致：' + shownCount + '件（' + shownUnits + '表を表示）';
+    }
+  }
+
   function renderBegCompare() {
     var box = el('beg-compare-view');
     if (!box) return;
@@ -2112,11 +2398,19 @@
       '<div class="card cmp-summary-card">\n' +
       '        <h2 style="margin:0 0 6px;font-size:16px;">初級 比較表まとめ（' + BEG_TABLES.length + '種）</h2>\n' +
       '        <p style="margin:0;font-size:13.5px;color:var(--quiet);line-height:1.6;">似ている表現の違いを一目で確認できる比較表です。チップを押すと、その表へ移動します。</p>\n' +
+      '        <div class="controls" style="margin:8px 0 0;">\n' +
+      '          <input id="beg-cmp-search" class="search-input" type="search" placeholder="比較表・使い分けペアを探す（例：まで、から、ウチ、敬語）" aria-label="比較表・使い分けペアを探す">\n' +
+      '        </div>\n' +
+      '        <div id="beg-cmp-count-line" class="stats-line" style="display:none;margin:4px 4px 2px;"><span id="beg-cmp-count"></span></div>\n' +
       '        <div class="chip-row" style="margin-top:10px;">\n' +
       BEG_TABLES.map(function (t, i) { return '<button type="button" class="chip cmp-jump-chip" data-cmp-jump="' + esc(t.id) + '">' + (i + 1) + '. ' + esc(t.shortTitle || t.title) + '</button>'; }).join('') +
       '\n        </div>\n      </div>\n' +
       BEG_TABLES.map(function (t) {
-      return UI.cmpTableHtml(t, { anchor: t.id }) + ((t.id === 'cmp-joken' && t.detail) ? jokenDetailHtml(t.detail) : '');
+      var inner;
+      if (t.id === 'cmp-uchi-soto') inner = uchiSotoHtml(t);
+      else if (t.id === 'cmp-tsukaiwake') inner = tsukaiwakeHtml(t);
+      else inner = UI.cmpTableHtml(t, { anchor: t.id }) + ((t.id === 'cmp-joken' && t.detail) ? jokenDetailHtml(t.detail) : '');
+      return '<div class="cmp-unit" data-cmp-block="' + esc(t.id) + '"' + (t.searchKeys ? ' data-cmp-keys="' + esc(t.searchKeys) + '"' : '') + '>' + inner + '</div>';
     }).join('');
     box.querySelectorAll('[data-cmp-jump]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -2124,6 +2418,26 @@
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
+    var cmpSearch = el('beg-cmp-search');
+    if (cmpSearch) {
+      cmpSearch.value = state.begCmpQuery || '';
+      cmpSearch.addEventListener('input', function () {
+        state.begCmpQuery = cmpSearch.value;
+        applyCmpFilter(state.begCmpQuery);
+      });
+    }
+    applyCmpFilter(state.begCmpQuery || '');
+    /* トップ検索などから ?sub=compare#cmp-… で来たときは、その表までスクロールする */
+    if (window.location && window.location.hash) {
+      var hid = window.location.hash.replace(/^#/, '');
+      var htarget = document.getElementById(hid);
+      if (htarget) {
+        setTimeout(function () { htarget.scrollIntoView({ block: 'start' }); }, 60);
+        try {
+          if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+      }
+    }
   }
 
   /* ============ 初級：会話（6教材） ============ */

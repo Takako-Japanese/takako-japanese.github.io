@@ -272,7 +272,33 @@
           ngKeys(l.noGuide) + ' ' + l.title + ' ' + (l.titleKo || ''), u + encodeURIComponent(plain(l.noGuide.title)));
       }
     });
+    /* ⑤ 相対敬語・⑥ 使い分けペア8組は専用エントリ（検索キーを厚くし、表・各ペアへ直接移動） */
+    var cmpUchi = null, cmpTsukai = null;
     (DATA.comparisonTables || []).forEach(function (t) {
+      if (t.id === 'cmp-uchi-soto') cmpUchi = t;
+      if (t.id === 'cmp-tsukaiwake') cmpTsukai = t;
+    });
+    if (cmpUchi) {
+      add('初級 比較表', '相対敬語（ウチとソト・家族や上司の呼び方）',
+        '外の人に話すときは、家族・自社・同僚に尊敬語・敬称を使わない。ウチは普通形・謙譲語、ソトにだけ尊敬語。韓国語の絶対敬語との違いを場面別マトリクスで',
+        '相対敬語 ウチとソト うちとそと ウチ ソト 呼び方 家族の呼び方 上司の呼び方 絶対敬語 韓国語 取引先 部長 社長 母 父 兄 姉 夫 妻 同僚 弊社 御社 敬語 NG OK ミニ確認 山田 佐藤 ' + textOf(cmpUchi),
+        ROOT + 'levels/beginner.html?sub=compare#cmp-uchi-soto');
+    }
+    if (cmpTsukai) {
+      add('初級 比較表', 'よく迷う使い分けペア集（厳選8組）',
+        'から/ので・ないで/なくて・まで/までに・は/が・知る/わかる・思う/考える・きっと/ぜひ/必ず・こと/もの/の — 1行ルール・比較表・例文・チェック問題',
+        '使い分け ペア 8組 使い分けペア からとので ないでとなくて までとまでに はとが 知るとわかる と思うと考える きっとぜひ必ず ことものの から ので ないで なくて まで までに は が 知る わかる 思う 考える きっと ぜひ 必ず こと もの の 1行ルール 比較表 例文 チェック問題 ' + textOf(cmpTsukai),
+        ROOT + 'levels/beginner.html?sub=compare#cmp-tsukaiwake');
+      ((cmpTsukai.detail && cmpTsukai.detail.pairs) || []).forEach(function (p) {
+        var badge = plain(p.badgeJa || '').replace(/[«»]/g, '').replace(/^[①-⑧]\s*/, '');
+        add('初級 比較表 使い分け', badge + ' — ' + plain(p.titleJa || '').replace(/[«»]/g, ''),
+          [plain(p.ruleJa || '').replace(/[«»]/g, ''), p.titleKo || ''].filter(Boolean).join(' / '),
+          (p.keys || '') + ' ' + textOf(p),
+          ROOT + 'levels/beginner.html?sub=compare#' + p.id);
+      });
+    }
+    (DATA.comparisonTables || []).forEach(function (t) {
+      if (t.id === 'cmp-uchi-soto' || t.id === 'cmp-tsukaiwake') return;
       add('初級 比較表', t.shortTitle || t.title, [t.title, t.subtitle].filter(Boolean).join(' / '),
         textOf(t), ROOT + 'levels/beginner.html?sub=compare');
     });
@@ -466,7 +492,7 @@
     add('初級 ページ', '複合動詞（後項動詞28個）', '〜始める・〜続ける・〜終わる など', '複合動詞 後項動詞', B + 'compound');
     add('初級 ページ', '初級 文法（31項目）', '基礎（上）15・応用（下）16', '初級 文法 基本文型', B + 'grammar');
     add('初級 ページ', '初級 会話（6教材）', 'あいさつ・買い物・道案内など', '初級 会話 日常会話', B + 'conversation');
-    add('初級 ページ', '初級 比較表（10種）', 'そうだ・ようだ・みたいだ・らしい など', '初級 比較表 比較', B + 'compare');
+    add('初級 ページ', '初級 比較表（12種）', 'そうだ・ようだ・みたいだ・らしい など＋相対敬語（ウチとソト）・使い分けペア8組', '初級 比較表 比較 相対敬語 ウチとソト 使い分けペア まで から ないで 敬語', B + 'compare');
     add('初級 ページ', '助詞一覧表（韓国語解説つき）', '基本の助詞10・副助詞など10・使い分け4組', '助詞一覧 助詞 じょし', B + 'joshi');
     add('中級 ページ', '中級 文法・表現', '文法・表現35（表現15・文法ノート20）', '中級 文法 表現', I + 'grammar');
     add('中級 ページ', '中級 会話', '文化トーク・ドラマ風会話', '中級 会話', I + 'conversation');
