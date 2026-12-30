@@ -18,7 +18,18 @@
 .su-tabs { margin-bottom: 0; padding: 2px 2px 6px; gap: 7px; }
 .su-tabs .tab.su-tab {
   font-size: 13.5px; padding: 10px 14px; min-height: 42px;
-  flex: 0 0 auto;
+  flex: 0 0 auto; width: auto;
+}
+/* site.css の 760px 以上グリッド（10列）を打ち消して、4タブを横一列のスクロールに */
+@media (min-width: 760px) {
+  .su-tabs {
+    display: flex; grid-template-columns: none; overflow-x: auto;
+    gap: 8px; padding: 2px 2px 6px;
+  }
+  .su-tabs .tab.su-tab {
+    width: auto; min-width: 0; padding: 10px 16px;
+    font-size: 13.5px; gap: 5px;
+  }
 }
 .su-tab:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
 .su-panel-lead {
